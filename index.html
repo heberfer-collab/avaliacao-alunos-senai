@@ -869,6 +869,11 @@
               <i class="fa-solid fa-mobile-screen-button text-amber-300"></i>
               <span class="hidden md:inline">Bancada / QR</span>
             </button>
+
+            <button onclick="abrirModoTotemSala()" class="bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-xs text-white px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition shadow-2xs whitespace-nowrap cursor-pointer" title="Abrir Modo Totem Kiosk na Sala para Alunos registrarem Saída/Retorno">
+              <i class="fa-solid fa-desktop text-amber-300"></i>
+              <span class="hidden md:inline">Totem de Sala</span>
+            </button>
           </div>
 
           <!-- Gestão da Turma e Sistema -->
@@ -956,6 +961,10 @@
           <button onclick="switchTab('diario')" id="tab-btn-diario" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
             <i class="fa-solid fa-calendar-days text-emerald-600"></i>
             <span>Diário de Frequência</span>
+          </button>
+          <button onclick="switchTab('saidasSala')" id="tab-btn-saidasSala" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70" title="Controle de Saídas de Sala, Tempo Fora e Totem Kiosk">
+            <i class="fa-solid fa-person-walking-arrow-right text-indigo-600"></i>
+            <span>Controle de Saídas (Totem)</span>
           </button>
           <button onclick="switchTab('boletim')" id="tab-btn-boletim" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
             <i class="fa-solid fa-table-list text-blue-600"></i>
@@ -2104,6 +2113,12 @@
           </div>
 
           <div class="flex items-center gap-2">
+            <button onclick="switchTab('saidasSala')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition shadow-sm">
+              <i class="fa-solid fa-person-walking-arrow-right"></i> Saídas de Sala (<span id="diarioBadgeAusentesAgora">0 fora</span>)
+            </button>
+            <button onclick="abrirModoTotemSala()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition shadow-sm" title="Abrir Totem Kiosk em tela cheia na sala">
+              <i class="fa-solid fa-desktop"></i> Totem Kiosk
+            </button>
             <button onclick="openDiarioDatesModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition shadow-sm">
               <i class="fa-solid fa-calendar-days"></i> Selecionar Datas & Dias da Semana
             </button>
@@ -2339,6 +2354,177 @@
             <tbody id="analisesTableBody" class="divide-y divide-slate-100">
             </tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB: CONTROLE DE SAÍDAS DE SALA & TOTEM (SESI / SENAI) -->
+    <!-- ========================================== -->
+    <section id="tab-saidasSala" class="tab-content hidden space-y-6">
+      <!-- Header do Módulo -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-indigo-900/50 rounded-2xl p-6 shadow-md text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-indigo-400 font-semibold text-xs uppercase tracking-wider mb-1">
+            <i class="fa-solid fa-person-walking-arrow-right"></i> Gestão de Tempo de Sala & Presença
+          </div>
+          <h2 class="font-display text-xl font-bold text-white">Controle de Saídas de Sala & Tempo Externo</h2>
+          <p class="text-xs text-slate-300 mt-1">Monitore o tempo de permanência fora de sala: Banheiro/Água, Atividades Práticas da UC e Demandas Institucionais do SESI.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="abrirModoTotemSala()" class="bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white px-4 py-2.5 rounded-xl font-extrabold text-xs flex items-center gap-2 transition shadow-md cursor-pointer border border-emerald-400/30">
+            <i class="fa-solid fa-desktop text-amber-300"></i> Abrir Modo Totem Kiosk (Tela Cheia)
+          </button>
+          <button onclick="abrirModalRegistrarSaidaManual()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+            <i class="fa-solid fa-plus-circle"></i> + Saída Manual
+          </button>
+          <button onclick="exportarRelatorioSaidasPDF()" class="bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Imprimir Relatório de Saídas / Ausências SESI">
+            <i class="fa-solid fa-print"></i> Relatório PDF
+          </button>
+          <button onclick="exportarRelatorioSaidasExcel()" class="bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Exportar CSV">
+            <i class="fa-solid fa-file-csv text-emerald-400"></i> Excel / CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards de Resumo & Métricas do Dia / Mês -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Alunos Fora Agora -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Alunos Fora da Sala Agora</span>
+            <div id="statSaidasForaAgora" class="text-2xl font-display font-extrabold text-blue-600 mt-0.5">0</div>
+            <span id="statSaidasForaAlerta" class="text-[10px] text-slate-400">Nenhum tempo excedido</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-door-open"></i>
+          </div>
+        </div>
+
+        <!-- Card 2: Tempo em Atividades da UC -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Atividades Práticas da UC</span>
+            <div id="statSaidasTempoUC" class="text-2xl font-display font-extrabold text-emerald-600 mt-0.5">0h 00m</div>
+            <span class="text-[10px] text-emerald-700 font-medium">Tempo formativo externo</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-clapperboard"></i>
+          </div>
+        </div>
+
+        <!-- Card 3: Tempo Absorvido pelo SESI -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Demandas / Chamados SESI</span>
+            <div id="statSaidasTempoSESI" class="text-2xl font-display font-extrabold text-amber-600 mt-0.5">0h 00m</div>
+            <span class="text-[10px] text-amber-800 font-medium">Ausências justificadas institucionalmente</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-school-flag"></i>
+          </div>
+        </div>
+
+        <!-- Card 4: Banheiro / Água (Tempo Médio) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Média Banheiro / Água</span>
+            <div id="statSaidasMediaBanheiro" class="text-2xl font-display font-extrabold text-slate-900 mt-0.5">0 min</div>
+            <span id="statSaidasTotalSaidas" class="text-[10px] text-slate-500">0 saídas registradas</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-restroom"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alunos Fora da Sala no Momento (Painel ao Vivo) -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h3 class="font-display font-extrabold text-slate-900 text-sm">Alunos Atualmente Fora da Sala (Em Tempo Real)</h3>
+          </div>
+          <span class="text-xs text-slate-500" id="saidasSalaContadorLiveTexto">Carregando status...</span>
+        </div>
+
+        <div id="saidasSalaListaAusentesLive" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+      </div>
+
+      <!-- Tabela de Histórico Completo com Filtros -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="font-display font-extrabold text-slate-900 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-senai-red"></i> Histórico Detalhado de Saídas e Retornos
+            </h3>
+            <p class="text-[11px] text-slate-500">Registro cronológico completo com duração exata em minutos e segundos.</p>
+          </div>
+
+          <!-- Filtros Rápidos -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filtroSaidasCategoria" onchange="renderizarPainelSaidasSala()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="todas">Todas as Categorias</option>
+              <option value="banheiro">🚻 Banheiro / Água</option>
+              <option value="atividade_uc">🎬 Atividade Externa da UC</option>
+              <option value="atividade_sesi">🏫 Atividade / Convocação SESI</option>
+              <option value="enfermaria">🩺 Enfermaria / Atendimento</option>
+            </select>
+
+            <select id="filtroSaidasPeriodo" onchange="renderizarPainelSaidasSala()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="hoje">Hoje</option>
+              <option value="semana">Últimos 7 dias</option>
+              <option value="mes" selected>Mês Atual</option>
+              <option value="todos">Todo o Histórico</option>
+            </select>
+
+            <input type="text" id="filtroSaidasBuscaAluno" oninput="renderizarPainelSaidasSala()" placeholder="Buscar aluno..." class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold text-[11px]">
+                <th class="py-2.5 px-3">Data</th>
+                <th class="py-2.5 px-3">Estudante</th>
+                <th class="py-2.5 px-3">Categoria</th>
+                <th class="py-2.5 px-3">Local / Detalhes</th>
+                <th class="py-2.5 px-3">Saída</th>
+                <th class="py-2.5 px-3">Retorno</th>
+                <th class="py-2.5 px-3 font-extrabold text-slate-900">Tempo Fora</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 text-center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="saidasSalaTabelaHistoricoBody" class="divide-y divide-slate-100">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Resumo Especial para Prestação de Contas ao SESI -->
+      <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm font-bold">
+              <i class="fa-solid fa-school-flag"></i>
+            </div>
+            <div>
+              <h4 class="font-display font-extrabold text-amber-950 text-sm">Resumo de Ausências por Demandas Institucionais do SESI</h4>
+              <p class="text-[11px] text-amber-800">Horas de aula técnica do SENAI em que estudantes foram retirados para atividades, reuniões ou coordenação do SESI.</p>
+            </div>
+          </div>
+          <button onclick="copiarParecerOficialSESI()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-copy"></i> Copiar Parecer para Coordenação SESI
+          </button>
+        </div>
+
+        <div id="saidasSalaTabelaSesiConsolidada" class="bg-white rounded-xl border border-amber-200/80 overflow-hidden text-xs">
+          <!-- Renderizado via JS -->
         </div>
       </div>
     </section>
@@ -4648,6 +4834,164 @@
     </div>
   </div>
 
+  <!-- ========================================================================= -->
+  <!-- MODAL: MODO TOTEM KIOSK DE SALA (AUTOATENDIMENTO TOUCH ALUNO - SAÍDA/RETORNO) -->
+  <!-- ========================================================================= -->
+  <div id="modalModoTotemSala" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex flex-col hidden select-none">
+    <!-- Topbar Kiosk -->
+    <div class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex items-center justify-between text-white flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
+          <i class="fa-solid fa-desktop text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-display font-black text-lg text-white tracking-wide">TOTEM DE SALA • SENAI</h2>
+            <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">Touch Ativo</span>
+          </div>
+          <p class="text-xs text-slate-400" id="totemTurmaInfo">Turma / Unidade Curricular</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <div id="totemHoraLive" class="font-mono text-2xl font-black text-amber-300 leading-tight">--:--:--</div>
+          <div id="totemDataLive" class="text-[11px] text-slate-400 font-medium">--/--/----</div>
+        </div>
+        <button type="button" onclick="fecharModoTotemSala()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-700" title="Sair do modo totem (Apenas Professor)">
+          <i class="fa-solid fa-right-from-bracket"></i> Sair do Kiosk
+        </button>
+      </div>
+    </div>
+
+    <!-- Conteúdo Principal Kiosk (Grid Dividida: Registrar Saída vs Quem Está Fora) -->
+    <div class="flex-grow p-4 md:p-6 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Coluna Esquerda: Novo Registro de Saída (Touch-friendly para o estudante) -->
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between mb-3 flex-shrink-0">
+          <div>
+            <span class="text-xs uppercase font-extrabold text-emerald-400 tracking-wider">Passo 1 de 2</span>
+            <h3 class="text-lg font-black text-white">Vou Sair da Sala</h3>
+          </div>
+          <span class="text-xs text-slate-400">Toque no seu nome e no motivo</span>
+        </div>
+
+        <!-- Barra de Busca Rápida de Estudante -->
+        <div class="relative mb-3 flex-shrink-0">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+          <input type="text" id="totemBuscaAluno" oninput="totemFiltrarAlunos(this.value)" placeholder="Toque aqui para filtrar seu nome..." class="w-full bg-slate-800/90 border border-slate-700 text-white rounded-2xl pl-10 pr-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500 placeholder-slate-500">
+        </div>
+
+        <!-- Grade de Estudantes (Touch Cards Grandes) -->
+        <div class="flex-grow overflow-y-auto pr-1 mb-4">
+          <div id="totemGradeAlunos" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+
+        <!-- Passo 2: Seleção de Categoria / Motivo da Saída -->
+        <div class="border-t border-slate-800 pt-3 flex-shrink-0">
+          <span class="text-[11px] uppercase font-bold text-slate-400 block mb-2">Passo 2: Qual o motivo da saída?</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="totemSelecionarCategoria('banheiro')" id="totemBtnCat-banheiro" class="totem-cat-btn p-3 rounded-2xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-left transition flex flex-col gap-1 cursor-pointer">
+              <span class="text-xl">🚻</span>
+              <span class="text-xs font-black text-white">Banheiro / Água</span>
+              <span class="text-[10px] text-slate-400">Até 10-15 min</span>
+            </button>
+            <button type="button" onclick="totemSelecionarCategoria('atividade_uc')" id="totemBtnCat-atividade_uc" class="totem-cat-btn p-3 rounded-2xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-left transition flex flex-col gap-1 cursor-pointer">
+              <span class="text-xl">🎬</span>
+              <span class="text-xs font-black text-white">Atividade da UC</span>
+              <span class="text-[10px] text-slate-400">Gravação/Lab/Foto</span>
+            </button>
+            <button type="button" onclick="totemSelecionarCategoria('atividade_sesi')" id="totemBtnCat-atividade_sesi" class="totem-cat-btn p-3 rounded-2xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-left transition flex flex-col gap-1 cursor-pointer">
+              <span class="text-xl">🏛️</span>
+              <span class="text-xs font-black text-white">Chamado SESI</span>
+              <span class="text-[10px] text-slate-400">Coord./Orient./Grêmio</span>
+            </button>
+            <button type="button" onclick="totemSelecionarCategoria('enfermaria')" id="totemBtnCat-enfermaria" class="totem-cat-btn p-3 rounded-2xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-left transition flex flex-col gap-1 cursor-pointer">
+              <span class="text-xl">🩺</span>
+              <span class="text-xs font-black text-white">Enfermaria</span>
+              <span class="text-[10px] text-slate-400">Saúde/Mal-estar</span>
+            </button>
+          </div>
+
+          <!-- Botão de Confirmação Gigante Touch -->
+          <div class="mt-3">
+            <button type="button" id="totemBtnConfirmarSaida" onclick="totemRegistrarSaida()" disabled class="w-full py-3.5 px-4 rounded-2xl bg-slate-800 text-slate-500 font-display font-black text-sm tracking-wide transition flex items-center justify-center gap-2 cursor-not-allowed">
+              <i class="fa-solid fa-person-walking-arrow-right"></i> REGISTRAR MINHA SAÍDA
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Alunos Fora da Sala com Cronômetro Ao Vivo e Botão JÁ VOLTEI -->
+      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between mb-3 flex-shrink-0">
+          <div>
+            <span class="text-xs uppercase font-extrabold text-amber-400 tracking-wider">Ao Vivo na Sala</span>
+            <h3 class="text-lg font-black text-white flex items-center gap-2">
+              Fora da Sala Agora
+              <span id="totemBadgeTotalFora" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs px-2.5 py-0.5 rounded-full font-black">0</span>
+            </h3>
+          </div>
+          <span class="text-xs text-slate-400">Toque em <b>JÁ VOLTEI</b> ao retornar</span>
+        </div>
+
+        <!-- Lista de Quem Está Fora da Sala -->
+        <div id="totemListaAusentesAoVivo" class="flex-grow overflow-y-auto space-y-3 pr-1">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <div class="mt-3 p-3 bg-slate-800/60 rounded-2xl border border-slate-800 text-[11px] text-slate-400 flex items-center justify-between flex-shrink-0">
+          <span><i class="fa-solid fa-circle-info text-sky-400 mr-1"></i> Notificação sonora automática ativada.</span>
+          <span class="text-emerald-400 font-bold">100% Sincronizado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: REGISTRAR SAÍDA MANUAL (PROFESSOR) -->
+  <!-- ========================================================================= -->
+  <div id="modalRegistrarSaidaManual" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="font-display font-bold text-slate-900 text-base flex items-center gap-2">
+          <i class="fa-solid fa-user-clock text-indigo-600"></i> Registrar Saída Manual
+        </h3>
+        <button type="button" onclick="fecharModalRegistrarSaidaManual()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Selecione o Estudante:</label>
+          <select id="manualSaidaAlunoId" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Motivo / Categoria:</label>
+          <select id="manualSaidaCategoria" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium">
+            <option value="banheiro">🚻 Banheiro / Água (Pessoal)</option>
+            <option value="atividade_uc">🎬 Atividade Externa da UC (Formação Técnica)</option>
+            <option value="atividade_sesi">🏛️ Convocação / Atividade SESI (Não pedagógica)</option>
+            <option value="enfermaria">🩺 Enfermaria / Atendimento Médico</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Observações Adicionais (opcional):</label>
+          <input type="text" id="manualSaidaObs" placeholder="Ex: Chamado pela coordenação pedagógica SESI..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium">
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="fecharModalRegistrarSaidaManual()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs">Cancelar</button>
+        <button type="button" onclick="salvarSaidaManualDocente()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-check"></i> Registrar Saída
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ========================================== -->
   <!-- MODAL: CADASTRO DE NOVO CURSO SENAI -->
   <!-- ========================================== -->
@@ -6552,6 +6896,9 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
           const dataApi = await resApi.json();
           if (dataApi && dataApi.classes && Object.keys(dataApi.classes).length > 0) {
             appData = dataApi;
+            if (!appData.saidasSala || !Array.isArray(appData.saidasSala)) {
+              appData.saidasSala = [];
+            }
             localStorage.setItem("senai_gestao_app_data", JSON.stringify(appData));
             loadedFromCloud = true;
           }
@@ -6566,6 +6913,9 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
           const { data, error } = await supabaseClient.from('senai_app_state').select('value').eq('key', 'main').maybeSingle();
           if (!error && data && data.value && data.value.classes) {
             appData = data.value;
+            if (!appData.saidasSala || !Array.isArray(appData.saidasSala)) {
+              appData.saidasSala = [];
+            }
             localStorage.setItem("senai_gestao_app_data", JSON.stringify(appData));
             loadedFromCloud = true;
             syncAppStateToCloud(); // Salva no MySQL na primeira carga
@@ -6578,6 +6928,9 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         if (stored) {
           try {
             appData = JSON.parse(stored);
+            if (!appData.saidasSala || !Array.isArray(appData.saidasSala)) {
+              appData.saidasSala = [];
+            }
             if (appData.students && Array.isArray(appData.students)) {
               let updated = false;
               appData.students.forEach((s, idx) => {
@@ -6852,6 +7205,7 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       if (typeof renderTabelaNiveisDesempenho === 'function') renderTabelaNiveisDesempenho();
       if (typeof renderTimesheetTable === 'function') renderTimesheetTable();
       if (typeof renderPainelMIGAE === 'function') renderPainelMIGAE();
+      if (typeof renderizarPainelSaidasSala === 'function') renderizarPainelSaidasSala();
     }
 
     // =========================================================================
@@ -17725,6 +18079,661 @@ Instruções do Sistema:
     }
 
     // =========================================================================
+    // MÓDULO: CONTROLE DE SAÍDAS DE SALA & MODO TOTEM KIOSK DO ALUNO
+    // =========================================================================
+    let totemAlunoSelecionadoId = null;
+    let totemCategoriaSelecionada = null;
+
+    // Síntese de áudio Web Audio API (sem arquivos externos)
+    function tocarSinalSonoroTotem(tipo) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+
+        if (tipo === 'saida') {
+          // Tom ascendente amigável (C5 -> E5 -> G5)
+          const notas = [523.25, 659.25, 783.99];
+          notas.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.1 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.1);
+            osc.stop(ctx.currentTime + idx * 0.1 + 0.2);
+          });
+        } else if (tipo === 'retorno') {
+          // Tom de boas-vindas conclusivo (G5 -> C6)
+          const notas = [783.99, 1046.50];
+          notas.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.2, ctx.currentTime + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.12);
+            osc.stop(ctx.currentTime + idx * 0.12 + 0.28);
+          });
+        } else if (tipo === 'alerta') {
+          // Bip duplo suave para atenção
+          [440, 440].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.1, ctx.currentTime + idx * 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.15 + 0.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.15);
+            osc.stop(ctx.currentTime + idx * 0.15 + 0.12);
+          });
+        }
+      } catch (e) {
+        console.warn('Web Audio indisponível:', e);
+      }
+    }
+
+    function formatarMinutosLegiveis(minutos) {
+      if (minutos === null || minutos === undefined || isNaN(minutos)) return 'Em andamento';
+      const m = Math.floor(minutos);
+      if (m < 60) return `${m} min`;
+      const h = Math.floor(m / 60);
+      const restoM = m % 60;
+      return `${h}h ${restoM}min`;
+    }
+
+    function abrirModoTotemSala() {
+      const modal = document.getElementById('modalModoTotemSala');
+      if (!modal) return;
+      const cls = getActiveClass();
+      const infoEl = document.getElementById('totemTurmaInfo');
+      if (infoEl && cls) {
+        infoEl.textContent = `${cls.nome || 'Turma SENAI'} • UC: ${cls.uc || 'Unidade Curricular'}`;
+      }
+
+      totemAlunoSelecionadoId = null;
+      totemCategoriaSelecionada = null;
+      totemResetarPassos();
+      totemRenderizarGradeAlunos();
+      totemRenderizarListaAusentes();
+
+      modal.classList.remove('hidden');
+
+      // Tenta tela cheia se permitido
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function fecharModoTotemSala() {
+      const modal = document.getElementById('modalModoTotemSala');
+      if (modal) modal.classList.add('hidden');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      renderizarPainelSaidasSala();
+    }
+
+    function totemResetarPassos() {
+      totemAlunoSelecionadoId = null;
+      totemCategoriaSelecionada = null;
+
+      document.querySelectorAll('.totem-cat-btn').forEach(btn => {
+        btn.classList.remove('ring-4', 'ring-emerald-500', 'bg-emerald-950/60', 'border-emerald-500');
+        btn.classList.add('bg-slate-800', 'border-slate-700');
+      });
+
+      const btnConfirmar = document.getElementById('totemBtnConfirmarSaida');
+      if (btnConfirmar) {
+        btnConfirmar.disabled = true;
+        btnConfirmar.className = 'w-full py-3.5 px-4 rounded-2xl bg-slate-800 text-slate-500 font-display font-black text-sm tracking-wide transition flex items-center justify-center gap-2 cursor-not-allowed';
+        btnConfirmar.innerHTML = `<i class="fa-solid fa-person-walking-arrow-right"></i> REGISTRAR MINHA SAÍDA`;
+      }
+
+      const inputBusca = document.getElementById('totemBuscaAluno');
+      if (inputBusca) inputBusca.value = '';
+    }
+
+    function totemFiltrarAlunos(termo) {
+      totemRenderizarGradeAlunos(termo);
+    }
+
+    function totemRenderizarGradeAlunos(filtro = '') {
+      const container = document.getElementById('totemGradeAlunos');
+      if (!container) return;
+      const students = getActiveStudents();
+      const saidasAtivas = (appData.saidasSala || []).filter(s => !s.retorno);
+      const ausentesIds = new Set(saidasAtivas.map(s => String(s.alunoId)));
+
+      const termoBusca = (filtro || '').toLowerCase().trim();
+      const alunosFiltrados = students.filter(s => {
+        if (!termoBusca) return true;
+        return (s.name || '').toLowerCase().includes(termoBusca) || (s.cpf || '').includes(termoBusca);
+      });
+
+      if (alunosFiltrados.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-xs">Nenhum aluno encontrado para "${filtro}".</div>`;
+        return;
+      }
+
+      container.innerHTML = alunosFiltrados.map(s => {
+        const jaEstaFora = ausentesIds.has(String(s.id));
+        const selecionado = String(totemAlunoSelecionadoId) === String(s.id);
+
+        let classesCard = 'p-3 rounded-2xl border text-left transition relative cursor-pointer flex flex-col justify-between min-h-[76px] ';
+        if (jaEstaFora) {
+          classesCard += 'bg-slate-900/60 border-amber-500/50 opacity-60 cursor-not-allowed';
+        } else if (selecionado) {
+          classesCard += 'bg-emerald-950/70 border-emerald-500 ring-2 ring-emerald-500 shadow-lg';
+        } else {
+          classesCard += 'bg-slate-800/80 border-slate-700/80 hover:border-slate-600 hover:bg-slate-800';
+        }
+
+        return `
+          <button type="button" ${jaEstaFora ? 'disabled' : `onclick="totemSelecionarAluno('${s.id}')"`} class="${classesCard}">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full ${selecionado ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'} font-black text-xs flex items-center justify-center flex-shrink-0">
+                ${s.name.substring(0, 1)}
+              </div>
+              <div class="truncate">
+                <span class="block font-bold text-white text-xs truncate">${s.name}</span>
+                <span class="block text-[10px] ${jaEstaFora ? 'text-amber-400 font-bold' : 'text-slate-400'}">
+                  ${jaEstaFora ? '⚠️ Já está fora da sala' : `RE/ID: ${s.id}`}
+                </span>
+              </div>
+            </div>
+            ${selecionado ? '<span class="text-[9px] font-black text-emerald-400 uppercase mt-1 flex items-center gap-1"><i class="fa-solid fa-check"></i> Selecionado</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function totemSelecionarAluno(alunoId) {
+      totemAlunoSelecionadoId = alunoId;
+      totemRenderizarGradeAlunos(document.getElementById('totemBuscaAluno')?.value || '');
+      totemChecarProntoParaRegistrar();
+    }
+
+    function totemSelecionarCategoria(catKey) {
+      totemCategoriaSelecionada = catKey;
+
+      document.querySelectorAll('.totem-cat-btn').forEach(btn => {
+        btn.classList.remove('ring-4', 'ring-emerald-500', 'bg-emerald-950/60', 'border-emerald-500');
+        btn.classList.add('bg-slate-800', 'border-slate-700');
+      });
+
+      const btnAtivo = document.getElementById(`totemBtnCat-${catKey}`);
+      if (btnAtivo) {
+        btnAtivo.classList.remove('bg-slate-800', 'border-slate-700');
+        btnAtivo.classList.add('ring-4', 'ring-emerald-500', 'bg-emerald-950/60', 'border-emerald-500');
+      }
+
+      totemChecarProntoParaRegistrar();
+    }
+
+    function totemChecarProntoParaRegistrar() {
+      const btn = document.getElementById('totemBtnConfirmarSaida');
+      if (!btn) return;
+
+      if (totemAlunoSelecionadoId && totemCategoriaSelecionada) {
+        const student = getActiveStudents().find(s => String(s.id) === String(totemAlunoSelecionadoId));
+        btn.disabled = false;
+        btn.className = 'w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-display font-black text-sm tracking-wide transition shadow-xl flex items-center justify-center gap-2 cursor-pointer transform hover:scale-[1.01]';
+        btn.innerHTML = `<i class="fa-solid fa-person-walking-arrow-right"></i> CONFIRMAR SAÍDA DE ${student ? student.name.split(' ')[0].toUpperCase() : 'ALUNO'}`;
+      } else {
+        btn.disabled = true;
+        btn.className = 'w-full py-3.5 px-4 rounded-2xl bg-slate-800 text-slate-500 font-display font-black text-sm tracking-wide transition flex items-center justify-center gap-2 cursor-not-allowed';
+        btn.innerHTML = `<i class="fa-solid fa-person-walking-arrow-right"></i> REGISTRAR MINHA SAÍDA`;
+      }
+    }
+
+    function totemRegistrarSaida() {
+      if (!totemAlunoSelecionadoId || !totemCategoriaSelecionada) {
+        alert('Por favor, selecione seu nome e o motivo da saída.');
+        return;
+      }
+
+      const students = getActiveStudents();
+      const student = students.find(s => String(s.id) === String(totemAlunoSelecionadoId));
+      if (!student) return;
+
+      if (!appData.saidasSala) appData.saidasSala = [];
+
+      // Verifica se já não está fora
+      const jaFora = appData.saidasSala.find(s => String(s.alunoId) === String(student.id) && !s.retorno);
+      if (jaFora) {
+        alert(`${student.name} já possui uma saída ativa em andamento.`);
+        return;
+      }
+
+      const novaSaida = {
+        id: 'SAIDA-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+        classId: appData.activeClassId,
+        alunoId: student.id,
+        alunoNome: student.name,
+        categoria: totemCategoriaSelecionada,
+        saida: new Date().toISOString(),
+        retorno: null,
+        duracaoMinutos: null,
+        origem: 'totem_kiosk',
+        observacoes: ''
+      };
+
+      appData.saidasSala.push(novaSaida);
+      saveStateToStorage();
+      tocarSinalSonoroTotem('saida');
+
+      totemResetarPassos();
+      totemRenderizarGradeAlunos();
+      totemRenderizarListaAusentes();
+      renderizarPainelSaidasSala();
+    }
+
+    function totemRegistrarRetorno(saidaId) {
+      if (!appData.saidasSala) return;
+      const saida = appData.saidasSala.find(s => s.id === saidaId);
+      if (!saida || saida.retorno) return;
+
+      const agora = new Date();
+      saida.retorno = agora.toISOString();
+      const inicio = new Date(saida.saida);
+      const diffMs = agora.getTime() - inicio.getTime();
+      saida.duracaoMinutos = Math.max(1, Math.round(diffMs / 60000));
+
+      saveStateToStorage();
+      tocarSinalSonoroTotem('retorno');
+
+      totemRenderizarGradeAlunos();
+      totemRenderizarListaAusentes();
+      renderizarPainelSaidasSala();
+    }
+
+    function totemRenderizarListaAusentes() {
+      const container = document.getElementById('totemListaAusentesAoVivo');
+      const badgeTotal = document.getElementById('totemBadgeTotalFora');
+      if (!container) return;
+
+      const cls = getActiveClass();
+      const saidasAtivas = (appData.saidasSala || []).filter(s => {
+        if (s.retorno) return false;
+        return !s.classId || String(s.classId) === String(appData.activeClassId);
+      });
+
+      if (badgeTotal) badgeTotal.textContent = String(saidasAtivas.length);
+
+      if (saidasAtivas.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-8 bg-slate-800/40 rounded-2xl border border-dashed border-slate-700/80">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-2xl mb-3">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Nenhum estudante fora no momento</h4>
+            <p class="text-xs text-slate-400 mt-1">Todos os estudantes da turma estão presentes em sala.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const agora = Date.now();
+      container.innerHTML = saidasAtivas.map(s => {
+        const saidaMs = new Date(s.saida).getTime();
+        const minPassados = Math.max(0, Math.floor((agora - saidaMs) / 60000));
+        const segResto = Math.floor(((agora - saidaMs) % 60000) / 1000);
+        const tempoFormatado = `${String(minPassados).padStart(2, '0')}:${String(segResto).padStart(2, '0')}`;
+
+        // Alertas de acordo com o motivo
+        let corBorda = 'border-slate-700';
+        let corTimer = 'text-emerald-400';
+        let badgeInfo = 'Tempo Normal';
+
+        if (s.categoria === 'banheiro') {
+          if (minPassados >= 15) {
+            corBorda = 'border-rose-500 bg-rose-950/30 animate-pulse';
+            corTimer = 'text-rose-400';
+            badgeInfo = '⚠️ Excedeu 15 min';
+          } else if (minPassados >= 10) {
+            corBorda = 'border-amber-500 bg-amber-950/20';
+            corTimer = 'text-amber-400';
+            badgeInfo = 'Atenção (+10 min)';
+          }
+        } else if (s.categoria === 'atividade_sesi') {
+          corBorda = 'border-purple-500/60 bg-purple-950/20';
+          corTimer = 'text-purple-300';
+          badgeInfo = 'Chamado Institucional';
+        } else if (s.categoria === 'atividade_uc') {
+          corBorda = 'border-sky-500/60 bg-sky-950/20';
+          corTimer = 'text-sky-300';
+          badgeInfo = 'Formação Técnica';
+        }
+
+        const icones = {
+          banheiro: '🚻 Banheiro / Água',
+          atividade_uc: '🎬 Atividade da UC',
+          atividade_sesi: '🏛️ Chamado SESI',
+          enfermaria: '🩺 Enfermaria'
+        };
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-800 border ${corBorda} flex items-center justify-between gap-3 shadow-md transition">
+            <div class="space-y-1 truncate">
+              <div class="flex items-center gap-2">
+                <span class="font-black text-white text-sm truncate">${s.alunoNome}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-700 text-slate-300">${badgeInfo}</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-400">
+                <span>${icones[s.categoria] || s.categoria}</span>
+                <span>•</span>
+                <span>Saída: ${new Date(s.saida).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 flex-shrink-0">
+              <div class="text-right">
+                <span class="font-mono text-xl font-black ${corTimer} block">${tempoFormatado}</span>
+                <span class="text-[9px] uppercase tracking-wider text-slate-400">Tempo Fora</span>
+              </div>
+              <button type="button" onclick="totemRegistrarRetorno('${s.id}')" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-display font-black text-xs px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 cursor-pointer transform hover:scale-105 transition">
+                <i class="fa-solid fa-circle-check"></i> JÁ VOLTEI
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Cronômetro global a cada segundo para atualizar timers e relógio
+    function atualizarCronometrosAoVivo() {
+      const agora = new Date();
+
+      // Relógio do totem
+      const horaEl = document.getElementById('totemHoraLive');
+      const dataEl = document.getElementById('totemDataLive');
+      if (horaEl) horaEl.textContent = agora.toLocaleTimeString('pt-BR');
+      if (dataEl) dataEl.textContent = agora.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      // Atualiza lista do totem se estiver visível
+      const modalTotem = document.getElementById('modalModoTotemSala');
+      if (modalTotem && !modalTotem.classList.contains('hidden')) {
+        totemRenderizarListaAusentes();
+      }
+
+      // Atualiza badges da aplicação principal
+      const saidasAtivas = (appData.saidasSala || []).filter(s => {
+        if (s.retorno) return false;
+        return !s.classId || String(s.classId) === String(appData.activeClassId);
+      });
+
+      const badgeDiario = document.getElementById('diarioBadgeAusentesAgora');
+      if (badgeDiario) {
+        badgeDiario.textContent = `${saidasAtivas.length} fora`;
+      }
+
+      const badgeHeader = document.getElementById('headerBadgeAusentesAgora');
+      if (badgeHeader) {
+        badgeHeader.textContent = `${saidasAtivas.length} fora`;
+      }
+    }
+
+    // Modal de Registro Manual (Docente)
+    function abrirModalRegistrarSaidaManual() {
+      const modal = document.getElementById('modalRegistrarSaidaManual');
+      const selAluno = document.getElementById('manualSaidaAlunoId');
+      if (!modal || !selAluno) return;
+
+      const students = getActiveStudents();
+      selAluno.innerHTML = students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalRegistrarSaidaManual() {
+      const modal = document.getElementById('modalRegistrarSaidaManual');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function salvarSaidaManualDocente() {
+      const selAluno = document.getElementById('manualSaidaAlunoId');
+      const selCat = document.getElementById('manualSaidaCategoria');
+      const inputObs = document.getElementById('manualSaidaObs');
+      if (!selAluno || !selCat) return;
+
+      const student = getActiveStudents().find(s => String(s.id) === String(selAluno.value));
+      if (!student) return;
+
+      if (!appData.saidasSala) appData.saidasSala = [];
+
+      const novaSaida = {
+        id: 'SAIDA-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+        classId: appData.activeClassId,
+        alunoId: student.id,
+        alunoNome: student.name,
+        categoria: selCat.value,
+        saida: new Date().toISOString(),
+        retorno: null,
+        duracaoMinutos: null,
+        origem: 'docente_manual',
+        observacoes: (inputObs?.value || '').trim()
+      };
+
+      appData.saidasSala.push(novaSaida);
+      saveStateToStorage();
+      fecharModalRegistrarSaidaManual();
+      renderizarPainelSaidasSala();
+      alert(`✅ Saída de ${student.name} registrada com sucesso!`);
+    }
+
+    // Renderização do Painel Completo na Aba tab-saidasSala
+    function renderizarPainelSaidasSala() {
+      const cls = getActiveClass();
+      const todasSaidas = (appData.saidasSala || []).filter(s => {
+        return !s.classId || String(s.classId) === String(appData.activeClassId);
+      });
+
+      const ativas = todasSaidas.filter(s => !s.retorno);
+      const concluidas = todasSaidas.filter(s => s.retorno);
+
+      // 1. KPIs
+      const kpiForaAgora = document.getElementById('kpiSaidasForaAgora');
+      if (kpiForaAgora) kpiForaAgora.textContent = String(ativas.length);
+
+      // Minutos em atividade prática UC
+      const minUC = concluidas.filter(s => s.categoria === 'atividade_uc')
+        .reduce((acc, curr) => acc + (curr.duracaoMinutos || 0), 0);
+      const kpiUC = document.getElementById('kpiSaidasMinutosUC');
+      if (kpiUC) kpiUC.textContent = formatarMinutosLegiveis(minUC);
+
+      // Minutos em atividade SESI (não aula)
+      const minSESI = concluidas.filter(s => s.categoria === 'atividade_sesi')
+        .reduce((acc, curr) => acc + (curr.duracaoMinutos || 0), 0);
+      const kpiSESI = document.getElementById('kpiSaidasMinutosSESI');
+      if (kpiSESI) kpiSESI.textContent = formatarMinutosLegiveis(minSESI);
+
+      // Média banheiro
+      const saidasBanheiro = concluidas.filter(s => s.categoria === 'banheiro');
+      const mediaBanheiro = saidasBanheiro.length > 0 ?
+        Math.round(saidasBanheiro.reduce((acc, c) => acc + (c.duracaoMinutos || 0), 0) / saidasBanheiro.length) : 0;
+      const kpiMediaBanheiro = document.getElementById('kpiSaidasMediaBanheiro');
+      if (kpiMediaBanheiro) kpiMediaBanheiro.textContent = `${mediaBanheiro} min`;
+
+      // 2. Lista Ao Vivo na Aba
+      const containerLive = document.getElementById('saidasSalaListaAusentesLive');
+      const contadorLiveTexto = document.getElementById('saidasSalaContadorLiveTexto');
+      if (contadorLiveTexto) {
+        contadorLiveTexto.textContent = `${ativas.length} estudante(s) ausente(s) da sala de aula neste instante`;
+      }
+
+      if (containerLive) {
+        if (ativas.length === 0) {
+          containerLive.innerHTML = `
+            <div class="col-span-full bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-slate-500 text-xs">
+              <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2 block"></i>
+              Nenhum estudante ausente no momento. Todos em sala!
+            </div>
+          `;
+        } else {
+          containerLive.innerHTML = ativas.map(s => {
+            const minPassados = Math.max(0, Math.floor((Date.now() - new Date(s.saida).getTime()) / 60000));
+            return `
+              <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+                <div>
+                  <span class="font-extrabold text-slate-900 text-xs block">${s.alunoNome}</span>
+                  <span class="text-[11px] text-slate-500">Motivo: <b>${s.categoria}</b> • Saída às ${new Date(s.saida).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-base font-black text-amber-600">${minPassados}m</span>
+                  <button type="button" onclick="totemRegistrarRetorno('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg">
+                    Retornou
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 3. Tabela Histórico com Filtros
+      const catFiltro = document.getElementById('filtroSaidasCategoria')?.value || 'todas';
+      const periodoFiltro = document.getElementById('filtroSaidasPeriodo')?.value || 'hoje';
+      const buscaAluno = (document.getElementById('filtroSaidasBuscaAluno')?.value || '').toLowerCase().trim();
+
+      const hojeStr = new Date().toISOString().substring(0, 10);
+      let filtradas = todasSaidas.filter(s => {
+        if (catFiltro !== 'todas' && s.categoria !== catFiltro) return false;
+        if (periodoFiltro === 'hoje' && !s.saida.startsWith(hojeStr)) return false;
+        if (buscaAluno && !s.alunoNome.toLowerCase().includes(buscaAluno)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('saidasSalaTabelaHistoricoBody');
+      if (tbody) {
+        if (filtradas.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400 text-xs">Nenhum registro encontrado para o filtro selecionado.</td></tr>`;
+        } else {
+          tbody.innerHTML = filtradas.map(s => {
+            const dataHoraSaida = new Date(s.saida);
+            const dataHoraRetorno = s.retorno ? new Date(s.retorno) : null;
+            return `
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="px-4 py-3 font-medium text-slate-800">${s.alunoNome}</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700">${s.categoria}</span></td>
+                <td class="px-4 py-3 font-mono text-slate-600">${dataHoraSaida.toLocaleDateString('pt-BR')} ${dataHoraSaida.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
+                <td class="px-4 py-3 font-mono text-slate-600">${dataHoraRetorno ? dataHoraRetorno.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '<span class="text-amber-600 font-bold">Em aberto</span>'}</td>
+                <td class="px-4 py-3 font-bold text-slate-800">${formatarMinutosLegiveis(s.duracaoMinutos)}</td>
+                <td class="px-4 py-3 text-slate-500">${s.origem === 'totem_kiosk' ? '🖥️ Totem Kiosk' : '👤 Manual'}</td>
+                <td class="px-4 py-3 text-right">
+                  ${!s.retorno ? `<button onclick="totemRegistrarRetorno('${s.id}')" class="text-emerald-600 hover:text-emerald-800 font-bold text-xs">Registrar Volta</button>` : '<span class="text-slate-400 text-xs">Finalizado</span>'}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // 4. Tabela Consolidada Demandas SESI
+      const containerSesi = document.getElementById('saidasSalaTabelaSesiConsolidada');
+      if (containerSesi) {
+        const saidasSesi = todasSaidas.filter(s => s.categoria === 'atividade_sesi');
+        const mapaSesiPorAluno = {};
+
+        saidasSesi.forEach(s => {
+          if (!mapaSesiPorAluno[s.alunoNome]) {
+            mapaSesiPorAluno[s.alunoNome] = { chamados: 0, minutos: 0 };
+          }
+          mapaSesiPorAluno[s.alunoNome].chamados++;
+          mapaSesiPorAluno[s.alunoNome].minutos += (s.duracaoMinutos || 0);
+        });
+
+        const alunosSesi = Object.keys(mapaSesiPorAluno);
+        if (alunosSesi.length === 0) {
+          containerSesi.innerHTML = `<div class="p-4 text-center text-slate-500 text-xs">Nenhum estudante foi requisitado por atividades institucionais do SESI durante esta UC.</div>`;
+        } else {
+          containerSesi.innerHTML = `
+            <table class="w-full text-left">
+              <thead class="bg-amber-100/60 font-bold text-amber-900 border-b border-amber-200">
+                <tr>
+                  <th class="px-4 py-2.5">Estudante Requisitado pelo SESI</th>
+                  <th class="px-4 py-2.5">Quantidade de Convocatórias</th>
+                  <th class="px-4 py-2.5">Tempo Total Subtraído da UC Técnica</th>
+                  <th class="px-4 py-2.5">Impacto Pedagógico</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-amber-100">
+                ${alunosSesi.map(nome => {
+                  const item = mapaSesiPorAluno[nome];
+                  return `
+                    <tr class="hover:bg-amber-50/50">
+                      <td class="px-4 py-2.5 font-bold text-slate-800">${nome}</td>
+                      <td class="px-4 py-2.5 font-semibold text-slate-700">${item.chamados} vez(es)</td>
+                      <td class="px-4 py-2.5 font-mono font-bold text-amber-800">${formatarMinutosLegiveis(item.minutos)}</td>
+                      <td class="px-4 py-2.5 text-slate-600">Falta justificada institucionalmente (Regimento SESI/SENAI). Não prejudica frequência técnica.</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+    }
+
+    function exportarRelatorioSaidasExcel() {
+      const cls = getActiveClass();
+      const todasSaidas = (appData.saidasSala || []).filter(s => !s.classId || String(s.classId) === String(appData.activeClassId));
+      let csv = 'Estudante,Categoria,Data_Hora_Saida,Data_Hora_Retorno,Duracao_Minutos,Origem,Observacoes\n';
+      todasSaidas.forEach(s => {
+        csv += `"${s.alunoNome}","${s.categoria}","${s.saida}","${s.retorno || ''}",${s.duracaoMinutos || 0},"${s.origem}","${s.observacoes || ''}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Saidas_Sala_${cls ? cls.uc.replace(/\s+/g, '_') : 'SENAI'}_${new Date().toISOString().substring(0, 10)}.csv`;
+      a.click();
+    }
+
+    function exportarRelatorioSaidasPDF() {
+      window.print();
+    }
+
+    function copiarParecerOficialSESI() {
+      const cls = getActiveClass();
+      const todasSaidas = (appData.saidasSala || []).filter(s => !s.classId || String(s.classId) === String(appData.activeClassId));
+      const saidasSesi = todasSaidas.filter(s => s.categoria === 'atividade_sesi');
+
+      let texto = `JUSTIFICATIVA PEDAGÓGICA INSTITUCIONAL — SESI/SENAI\n`;
+      texto += `Unidade Curricular: ${cls ? cls.uc : 'SENAI'}\n`;
+      texto += `Data de Emissão: ${new Date().toLocaleDateString('pt-BR')}\n\n`;
+      texto += `Declaro para fins de Conselho de Classe e acompanhamento pedagógico que os estudantes abaixo relacionados foram requisitados para atividades institucionais promovidas pelo SESI, tendo os minutos devidamente contabilizados e abonados para fins de frequência técnica regimental:\n\n`;
+
+      const mapa = {};
+      saidasSesi.forEach(s => {
+        mapa[s.alunoNome] = (mapa[s.alunoNome] || 0) + (s.duracaoMinutos || 0);
+      });
+
+      Object.keys(mapa).forEach(nome => {
+        texto += `• ${nome}: ${formatarMinutosLegiveis(mapa[nome])} dedicados a demandas do SESI.\n`;
+      });
+
+      texto += `\nDocente Responsável: ${currentUser ? currentUser.name : 'Professor SENAI'}`;
+
+      navigator.clipboard.writeText(texto).then(() => {
+        alert('📋 Parecer Oficial de Ausências SESI copiado para a área de transferência!');
+      }).catch(() => {
+        prompt('Copie o parecer abaixo:', texto);
+      });
+    }
+
+    // =========================================================================
     // INICIALIZAÇÃO GERAL DO SISTEMA (DOMContentLoaded)
     // =========================================================================
     document.addEventListener("DOMContentLoaded", () => {
@@ -17744,6 +18753,9 @@ Instruções do Sistema:
       try { renderizarRelatorioOficialTelas(); } catch(e) { console.error("renderizarRelatorioOficialTelas:", e); }
       try { initGoogleIdentityServices(); } catch(e) { console.error("initGoogleIdentityServices:", e); }
       try { initSupabaseRealtime(); } catch(e) { console.error("initSupabaseRealtime:", e); }
+      try {
+        setInterval(atualizarCronometrosAoVivo, 1000);
+      } catch(e) { console.error("atualizarCronometrosAoVivo:", e); }
     });
   </script>
 </body>
