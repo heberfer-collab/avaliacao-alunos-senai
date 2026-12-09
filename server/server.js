@@ -911,13 +911,48 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // --- CONFIGURAÇÃO PÚBLICA DO GOOGLE OAUTH (SEM EXPOR API KEY) ---
+    if (urlPath === '/api/auth/google/config' && req.method === 'GET') {
+      const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+      const geminiServerReady = Boolean((process.env.GEMINI_API_KEY || '').trim().length > 5);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        clientId,
+        configured: Boolean(clientId && !clientId.startsWith('senai-avaliacao')),
+        geminiServerReady
+      }));
+      return;
+    }
+
     // --- AUTENTICAÇÃO DIRETA COM CONTA GOOGLE (@docentes.senai.br / @aluno.senai.br) ---
     if (urlPath === '/api/auth/google' && req.method === 'POST') {
       try {
         const body = await getJsonBody();
-        const email = (body.email || '').trim().toLowerCase();
-        const nome = (body.name || '').trim();
-        const picture = body.picture || '';
+        let email = (body.email || '').trim().toLowerCase();
+        let nome = (body.name || '').trim();
+        let picture = body.picture || '';
+        let oauthVerified = false;
+
+        // Se veio um OAuth2 Access Token real do Google, valida diretamente na API oficial do Google
+        if (body.accessToken && typeof body.accessToken === 'string' && body.accessToken.length > 20) {
+          try {
+            const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+              headers: { 'Authorization': `Bearer ${body.accessToken}` },
+              signal: AbortSignal.timeout(8000)
+            });
+            if (uRes.ok) {
+              const uInfo = await uRes.json();
+              if (uInfo && uInfo.email) {
+                email = String(uInfo.email).trim().toLowerCase();
+                nome = uInfo.name || nome;
+                picture = uInfo.picture || picture;
+                oauthVerified = true;
+              }
+            }
+          } catch (oauthErr) {
+            console.warn('[GOOGLE OAUTH] Falha ao validar userinfo:', oauthErr.message);
+          }
+        }
 
         if (!email) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -944,10 +979,10 @@ const server = http.createServer(async (req, res) => {
           resolvedName = nome || (email.includes('heber') ? 'Heber Roberto Ferreira' : (email.includes('scalfi') ? 'Rafael Forti Scalfi' : 'Docente SENAI'));
         }
 
-        // Atualiza a conta de e-mail do Copiloto IA automaticamente no MySQL
+        // Atualiza a conta de e-mail do Copiloto IA automaticamente no banco
         try {
           const aiRows = await db.query('SELECT value FROM app_state WHERE `key` = ?', ['ai_copilot_config']);
-          let aiCfg = { provider: 'google_workspace_account', model: 'gemini-2.5-flash', endpointUrl: 'https://gemini.google.com' };
+          let aiCfg = { provider: 'google_workspace_account', model: 'gemini-2.5-flash', endpointUrl: 'https://aistudio.google.com' };
           if (aiRows.length > 0 && aiRows[0].value) {
             aiCfg = JSON.parse(aiRows[0].value);
           }
@@ -958,6 +993,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           success: true,
+          oauthVerified,
           user: {
             role,
             id,
@@ -1179,9 +1215,12 @@ const server = http.createServer(async (req, res) => {
           };
         }
 
-        // Se houver chave configurada OU se estiver no modo Conta E-mail @docentes.senai.br (Sem API Key), consulta a IA em nuvem
+        // 1) Tenta primeiro via OAuth2 Bearer Token da conta Google do usuário (sem API Key!)
+        // 2) Se o domínio @docentes.senai.br bloquear o escopo OAuth ou não houver token, faz fallback invisível para GEMINI_API_KEY do servidor
         let respostaExterna = null;
         let jsonEstruturadoGemini = null;
+        let authModeUsed = 'msep_engine';
+        const googleAccessToken = (body.googleAccessToken && typeof body.googleAccessToken === 'string') ? body.googleAccessToken.trim() : '';
         const activeApiKey = (aiConfig.apiKey && aiConfig.apiKey.length > 5) ? aiConfig.apiKey : (process.env.GEMINI_API_KEY || '');
 
         let schemaInstruction = '';
@@ -1190,25 +1229,61 @@ const server = http.createServer(async (req, res) => {
         } else if (acao === 'criar_atividade' || acao === 'recuperacao_paralela') {
           schemaInstruction = `Retorne um JSON válido com as chaves: {"resumo": "string", "titulo": "string", "contextualizacao": "string", "desafio": "string", "resultadosEsperados": "string", "orientacoes": "string"}.`;
         } else if (acao === 'corrigir_entrega') {
-          schemaInstruction = `Retorne um JSON válido com as chaves: {"feedbackSugerido": "string detalhando o parecer técnico MSEP", "avaliacoesSugeridas": {"ID_CRITERIO": "S ou R ou N"}}.`;
+          schemaInstruction = `Retorne um JSON válido com as chaves: {"feedbackSugerido": "string detalhando o parecer técnico MSEP", "avaliacoesSugeridas": {"ID_CRITERIO": "C ou R"}}.`;
         }
 
-        const sysPrompt = `Você é o Copiloto Pedagógico Oficial do SENAI conectado à conta institucional ${aiConfig.accountEmail || '@docentes.senai.br'} e ao Google Classroom, especialista na Metodologia SENAI de Educação Profissional (MSEP). Responda sempre em português do Brasil (pt-BR), seguindo rigorosamente o padrão de Plano de Curso, Plano de Ensino, Situação de Aprendizagem (Contextualização, Desafio, Resultados Esperados), Critérios Críticos e Desejáveis, Recuperação Paralela e avaliação de 0 a 100 integrada à matriz S/R/N. ${schemaInstruction}`;
+        const sysPrompt = `Você é o Copiloto Pedagógico Oficial do SENAI conectado à conta institucional ${aiConfig.accountEmail || '@docentes.senai.br'} e ao Google Classroom, especialista na Metodologia SENAI de Educação Profissional (MSEP). Responda sempre em português do Brasil (pt-BR), seguindo rigorosamente o padrão de Plano de Curso, Plano de Ensino, Situação de Aprendizagem (Contextualização, Desafio, Resultados Esperados), Critérios Críticos e Desejáveis, Recuperação Paralela e avaliação oficial C (Realizou) / R (Não Realizou). ${schemaInstruction}`;
         const fullPrompt = `Ação: ${acao}\nContexto Pedagógico da Turma: ${JSON.stringify(ctx)}\nInstrução adicional do docente/aluno: ${promptUsuario}`;
+        const mod = (aiConfig.model && aiConfig.model.includes('gemini')) ? aiConfig.model : 'gemini-2.5-flash';
+        const genConfig = { temperature: 0.4 };
+        if (schemaInstruction) {
+          genConfig.responseMimeType = 'application/json';
+        }
 
-        if (activeApiKey && aiConfig.provider !== 'native' && aiConfig.provider !== 'microsoft_msep') {
+        // CAMADA 1: Chamada direta ao Google AI Studio / Gemini usando o Token OAuth da conta Google logada (Sem API Key)
+        if (googleAccessToken.length > 20) {
+          try {
+            const gOAuthUrl = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent`;
+            const gOAuthRes = await fetch(gOAuthUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${googleAccessToken}`
+              },
+              signal: AbortSignal.timeout(20000),
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `${sysPrompt}\n\n${fullPrompt}` }] }],
+                generationConfig: genConfig
+              })
+            });
+            if (gOAuthRes.ok) {
+              const gData = await gOAuthRes.json();
+              respostaExterna = gData?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+              if (respostaExterna) {
+                authModeUsed = 'google_oauth_bearer';
+                if (schemaInstruction) {
+                  try {
+                    jsonEstruturadoGemini = JSON.parse(respostaExterna.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+                  } catch (_) {}
+                }
+              }
+            } else {
+              console.warn(`[GOOGLE OAUTH GEMINI] Status ${gOAuthRes.status} (domínio Workspace pode bloquear escopo de IA) — usando fallback do servidor.`);
+            }
+          } catch (oauthAiErr) {
+            console.warn('[GOOGLE OAUTH GEMINI] Fallback para servidor:', oauthAiErr.message);
+          }
+        }
+
+        // CAMADA 2: Fallback transparente via GEMINI_API_KEY do servidor (nenhum docente precisa criar chave!)
+        if (!respostaExterna && activeApiKey && aiConfig.provider !== 'native' && aiConfig.provider !== 'microsoft_msep') {
           try {
             if (aiConfig.provider === 'google_ai_studio' || aiConfig.provider === 'gemini' || aiConfig.provider === 'google_workspace_account') {
-              const mod = (aiConfig.model && aiConfig.model.includes('gemini')) ? aiConfig.model : 'gemini-2.5-flash';
               const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${activeApiKey}`;
-              const genConfig = { temperature: 0.4 };
-              if (schemaInstruction) {
-                genConfig.responseMimeType = 'application/json';
-              }
               const gRes = await fetch(gUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                signal: AbortSignal.timeout(3500),
+                signal: AbortSignal.timeout(25000),
                 body: JSON.stringify({
                   contents: [{ parts: [{ text: `${sysPrompt}\n\n${fullPrompt}` }] }],
                   generationConfig: genConfig
@@ -1217,10 +1292,13 @@ const server = http.createServer(async (req, res) => {
               if (gRes.ok) {
                 const gData = await gRes.json();
                 respostaExterna = gData?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-                if (respostaExterna && schemaInstruction) {
-                  try {
-                    jsonEstruturadoGemini = JSON.parse(respostaExterna.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
-                  } catch (_) {}
+                if (respostaExterna) {
+                  authModeUsed = 'server_gemini_key';
+                  if (schemaInstruction) {
+                    try {
+                      jsonEstruturadoGemini = JSON.parse(respostaExterna.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+                    } catch (_) {}
+                  }
                 }
               }
             } else if (aiConfig.provider === 'microsoft_azure' || aiConfig.provider === 'openai' || aiConfig.provider === 'nvidia') {
@@ -1309,7 +1387,12 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           success: true,
-          engine: respostaExterna ? `Google AI Studio / ${aiConfig.model || 'gemini-2.5-flash'} (@docentes.senai.br)` : 'Google AI Studio & Motor MSEP SENAI (@docentes.senai.br)',
+          authMode: authModeUsed,
+          engine: authModeUsed === 'google_oauth_bearer'
+            ? `Google AI Studio OAuth Direto / ${mod} (${aiConfig.accountEmail || 'Conta Google'})`
+            : (authModeUsed === 'server_gemini_key'
+              ? `Google AI Studio / ${mod} (Conectado via Portal — Sem API Key p/ Docente)`
+              : 'Google AI Studio & Motor MSEP SENAI (@docentes.senai.br)'),
           result: structuredResult,
           respostaExterna
         }));

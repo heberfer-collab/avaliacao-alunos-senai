@@ -13096,6 +13096,7 @@ Instruções do Sistema:
     function logout() {
       currentUser = { role: null, id: null, name: null };
       sessionStorage.removeItem('senai_current_user');
+      sessionStorage.removeItem('senai_google_access_token');
       try { localStorage.removeItem('senai_current_user'); } catch (_) {}
       const overlay = document.getElementById('loginOverlay');
       if (overlay) overlay.classList.remove('hidden');
@@ -17599,18 +17600,29 @@ Instruções do Sistema:
 
     async function chamarBackendCopilotoIA(action, contextPayload, promptCustom = '') {
       try {
+        const googleAccessToken = sessionStorage.getItem('senai_google_access_token') || '';
         const res = await fetch('/api/ai/copilot', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(4500),
+          signal: AbortSignal.timeout(30000),
           body: JSON.stringify({
             action,
             context: contextPayload,
-            prompt: promptCustom
+            prompt: promptCustom,
+            googleAccessToken
           })
         });
         if (res.ok) {
-          return await res.json();
+          const data = await res.json();
+          const badge = document.getElementById('badgeMotorCopilotoAtivo');
+          if (badge && data.authMode) {
+            if (data.authMode === 'google_oauth_bearer') {
+              badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> Google AI Studio OAuth Direto (Sua Conta Google)`;
+            } else if (data.authMode === 'server_gemini_key') {
+              badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> Gemini Conectado via Portal (${currentUser?.email || '@docentes.senai.br'})`;
+            }
+          }
+          return data;
         }
       } catch (e) {
         console.warn('[COPILOTO IA] Fallback local acionado:', e);
@@ -18617,15 +18629,106 @@ Instruções do Sistema:
     }
 
     // =========================================================================
-    // MELHORIA 1: LOGIN DIRETO COM CONTA GOOGLE (@docentes.senai.br) & CLASSROOM
+    // MELHORIA 1: LOGIN REAL GOOGLE OAUTH 2.0 (@docentes.senai.br) + AI STUDIO
     // =========================================================================
-    function iniciarFluxoGoogleAuth() {
-      abrirModalSeletorContaGoogle();
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        try {
-          window.google.accounts.id.prompt();
-        } catch (_) {}
+    let googleOAuthConfigCache = { clientId: '', configured: false, geminiServerReady: false };
+    let googleOAuthTokenClient = null;
+
+    async function carregarConfigGoogleOAuth() {
+      try {
+        const res = await fetch('/api/auth/google/config');
+        if (res.ok) {
+          googleOAuthConfigCache = await res.json();
+        }
+      } catch (_) {}
+      return googleOAuthConfigCache;
+    }
+
+    async function concluirLoginComGoogleAccessToken(accessToken) {
+      if (!accessToken) return;
+      sessionStorage.setItem('senai_google_access_token', accessToken);
+
+      try {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.user && data.user.email) {
+            currentUser = {
+              role: data.user.role,
+              id: data.user.id,
+              name: data.user.name,
+              email: data.user.email,
+              picture: data.user.picture || '',
+              oauthVerified: Boolean(data.oauthVerified)
+            };
+            sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
+            localStorage.setItem('senai_google_email', currentUser.email);
+            document.getElementById('loginOverlay')?.classList.add('hidden');
+            fecharModalSeletorContaGoogle();
+            applyRolePermissions();
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('[GOOGLE OAUTH] Erro ao finalizar login no backend:', err);
       }
+      alert('Não foi possível validar sua conta Google no servidor. Tente novamente ou use o acesso institucional.');
+    }
+
+    function dispararPopupGoogleOAuth2(incluirEscopoGemini = true) {
+      if (!googleOAuthConfigCache.configured || !googleOAuthConfigCache.clientId) return false;
+      if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) return false;
+
+      const scopes = incluirEscopoGemini
+        ? 'openid email profile https://www.googleapis.com/auth/generative-language.retriever'
+        : 'openid email profile';
+
+      try {
+        googleOAuthTokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: googleOAuthConfigCache.clientId,
+          scope: scopes,
+          prompt: 'select_account',
+          callback: (tokenResponse) => {
+            if (tokenResponse && tokenResponse.access_token) {
+              concluirLoginComGoogleAccessToken(tokenResponse.access_token);
+            } else if (tokenResponse && tokenResponse.error && incluirEscopoGemini) {
+              // Se o Google Workspace @docentes.senai.br recusar o escopo de IA, autentica só com perfil e usa fallback transparente do servidor!
+              console.warn('[GOOGLE OAUTH] Escopo Gemini bloqueado pelo domínio; autenticando com perfil básico Google...');
+              dispararPopupGoogleOAuth2(false);
+            }
+          },
+          error_callback: () => {
+            if (incluirEscopoGemini) {
+              dispararPopupGoogleOAuth2(false);
+            } else {
+              abrirModalSeletorContaGoogle();
+            }
+          }
+        });
+        googleOAuthTokenClient.requestAccessToken();
+        return true;
+      } catch (err) {
+        console.warn('[GOOGLE OAUTH] Falha ao iniciar pop-up OAuth2:', err);
+        return false;
+      }
+    }
+
+    async function iniciarFluxoGoogleAuth() {
+      if (!googleOAuthConfigCache.clientId) {
+        await carregarConfigGoogleOAuth();
+      }
+
+      // Se o GOOGLE_CLIENT_ID real estiver configurado no .env, abre o pop-up oficial do Google imediatamente!
+      if (googleOAuthConfigCache.configured && dispararPopupGoogleOAuth2(true)) {
+        return;
+      }
+
+      // Caso o GOOGLE_CLIENT_ID ainda não tenha sido configurado no .env, abre o seletor institucional
+      abrirModalSeletorContaGoogle();
     }
 
     function abrirModalSeletorContaGoogle() {
@@ -18711,11 +18814,12 @@ Instruções do Sistema:
       }
     }
 
-    function initGoogleIdentityServices() {
-      if (window.google && window.google.accounts && window.google.accounts.id) {
+    async function initGoogleIdentityServices() {
+      const cfg = await carregarConfigGoogleOAuth();
+      if (cfg && cfg.configured && cfg.clientId && window.google && window.google.accounts && window.google.accounts.id) {
         try {
           window.google.accounts.id.initialize({
-            client_id: "senai-avaliacao.apps.googleusercontent.com",
+            client_id: cfg.clientId,
             callback: handleGoogleIdentityCredentialResponse,
             auto_select: false
           });
