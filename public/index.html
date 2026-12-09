@@ -12987,7 +12987,9 @@ Instruções do Sistema:
     }
 
     function checkLogin() {
-      const savedUser = localStorage.getItem('senai_current_user');
+      // Limpa eventual sessão legada em localStorage para garantir segurança em PCs compartilhados de sala de aula
+      try { localStorage.removeItem('senai_current_user'); } catch (_) {}
+      const savedUser = sessionStorage.getItem('senai_current_user');
       if (savedUser) {
         currentUser = JSON.parse(savedUser);
         applyRolePermissions();
@@ -13046,7 +13048,7 @@ Instruções do Sistema:
         const student = (appData && appData.students && appData.students[0]) ? appData.students[0] : { id: 1, name: 'Afonso Silva' };
         currentUser = { role: 'STUDENT', id: student.id, name: student.name };
       }
-      localStorage.setItem('senai_current_user', JSON.stringify(currentUser));
+      sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
       const overlay = document.getElementById('loginOverlay');
       if (overlay) overlay.classList.add('hidden');
       applyRolePermissions();
@@ -13081,7 +13083,7 @@ Instruções do Sistema:
       }
 
       currentUser = { role: resolved.role, id: resolved.id, name: resolved.name };
-      localStorage.setItem('senai_current_user', JSON.stringify(currentUser));
+      sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
       const overlay = document.getElementById('loginOverlay');
       if (overlay) overlay.classList.add('hidden');
       
@@ -13093,7 +13095,8 @@ Instruções do Sistema:
 
     function logout() {
       currentUser = { role: null, id: null, name: null };
-      localStorage.removeItem('senai_current_user');
+      sessionStorage.removeItem('senai_current_user');
+      try { localStorage.removeItem('senai_current_user'); } catch (_) {}
       const overlay = document.getElementById('loginOverlay');
       if (overlay) overlay.classList.remove('hidden');
     }
@@ -18654,7 +18657,7 @@ Instruções do Sistema:
         email: cleanEmail
       };
 
-      localStorage.setItem('senai_current_user', JSON.stringify(currentUser));
+      sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
       document.getElementById('loginOverlay')?.classList.add('hidden');
       fecharModalSeletorContaGoogle();
       applyRolePermissions();
