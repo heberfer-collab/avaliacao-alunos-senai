@@ -1637,8 +1637,27 @@
         </div>
       </div>
 
-      <!-- Grade da Matriz Formativa Oficial SENAI (Item C) -->
-      <div class="bg-white border border-slate-300 rounded-2xl shadow-sm overflow-hidden p-2">
+      <!-- Grade da Matriz Formativa Oficial SENAI (Item C) & Alternador para Instrumento de Registro Individual (Página 5 PDF) -->
+      <div class="no-print bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="alternarVisaoMatrizInstrumento('turma')" id="btnVisaoMatrizTurma" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-senai-red text-white shadow-xs cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-table-cells"></i> Grade da Turma (Item C)
+          </button>
+          <button type="button" onclick="alternarVisaoMatrizInstrumento('individual')" id="btnVisaoMatrizIndividual" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-file-signature text-indigo-600"></i> Instrumento de Registro Individual (Página 5 PDF: Aluno × Docente)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <span class="text-slate-500">Legenda Oficial MSEP:</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">C = Realizou</span>
+          <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300">R = Não Realizou</span>
+          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-300">— = Pendente</span>
+        </div>
+      </div>
+
+      <!-- Visão 1: Grade da Matriz Formativa Oficial SENAI (Item C) -->
+      <div id="containerMatrizGradeTurma" class="bg-white border border-slate-300 rounded-2xl shadow-sm overflow-hidden p-2">
         <div class="overflow-x-auto max-h-[75vh]">
           <table class="w-full text-left text-xs border-collapse border border-black bg-white" id="matrizOficialFormativaTable">
             <thead>
@@ -1665,6 +1684,68 @@
               <!-- Dynamically populated rows with T13, T16, T17, T18, T19 and students cells -->
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Visão 2: Instrumento de Registro Individual Oficial (Página 5 PDF MSEP: Autoavaliação Aluno × Docente) -->
+      <div id="painelInstrumentoRegistroOficialPDF" class="hidden bg-white border-2 border-slate-900 rounded-2xl shadow-sm p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-slate-900 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="bg-senai-red text-white font-display font-black px-2.5 py-0.5 rounded text-xs tracking-wider">SENAI</span>
+              <h3 class="font-display font-black text-slate-900 text-base uppercase tracking-wide">Instrumento de Registro — Autoavaliação (Aluno) × Heteroavaliação (Docente)</h3>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">Características MSEP: <strong>objetividade, mensuração, granularidade e transparência</strong> — vertentes <em>Processo de Execução</em> e <em>Produto</em>.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <select id="selectAlunoInstrumentoPDF" onchange="renderInstrumentoRegistroOficialPDF()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 min-w-[220px]"></select>
+            <button type="button" onclick="gerarFeedbackDivergenciasAutoAval()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Feedback IA p/ Divergências
+            </button>
+            <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-black text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-print"></i> Imprimir Ficha
+            </button>
+          </div>
+        </div>
+
+        <!-- Ciclo Avaliativo MSEP (Diagnóstica -> Formativa -> Somativa) & Resumo do Aluno -->
+        <div id="resumoInstrumentoRegistroAlunoPDF" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"></div>
+
+        <!-- Tabela Oficial Página 5 -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse border-2 border-black">
+            <thead>
+              <tr class="bg-black text-white font-extrabold text-center">
+                <th colspan="5" class="p-2 uppercase tracking-wider text-xs">INSTRUMENTO DE REGISTRO</th>
+              </tr>
+              <tr class="bg-slate-100 text-black font-bold border-b border-black">
+                <th colspan="3" class="border-r border-black p-2">Nome do aluno: <span id="instPdfNomeAluno" class="text-senai-red font-extrabold">---</span></th>
+                <th colspan="2" class="p-2">Turma / UC: <span id="instPdfTurmaUC" class="font-extrabold">---</span></th>
+              </tr>
+              <tr class="bg-slate-200 text-black font-extrabold border-b-2 border-black">
+                <th rowspan="2" class="border-r border-black p-2 w-1/4">Capacidades básicas ou técnicas e socioemocionais</th>
+                <th rowspan="2" class="border-r border-black p-2 w-2/5">Critérios de Avaliação (Processo de Execução / Produto)</th>
+                <th rowspan="2" class="border-r border-black p-2 text-center w-24">Função / Vertente</th>
+                <th colspan="2" class="border-b border-black p-1.5 text-center bg-slate-300">Resultado</th>
+              </tr>
+              <tr class="bg-slate-200 text-black font-extrabold border-b-2 border-black text-center">
+                <th class="border-r border-black p-1.5 w-20 bg-blue-50 text-blue-950">Aluno</th>
+                <th class="p-1.5 w-20 bg-emerald-50 text-emerald-950">Docente</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyInstrumentoRegistroPDF" class="divide-y divide-black">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 pt-2">
+          <div>
+            Legenda Oficial (MSEP): <span class="text-emerald-700 font-black">C = realizou</span> &nbsp;|&nbsp; <span class="text-rose-700 font-black">R = não realizou</span> &nbsp;|&nbsp; <span class="text-slate-500">— = não avaliado (pendente)</span>
+          </div>
+          <div class="text-[11px] text-indigo-700">
+            <i class="fa-solid fa-robot mr-1"></i> Divergências (Aluno = C e Docente = R) são sinalizadas automaticamente para mediação pedagógica.
+          </div>
         </div>
       </div>
     </section>
@@ -2129,15 +2210,17 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div class="flex items-center gap-3">
-            <span class="font-bold text-slate-700">Legenda:</span>
-            <span class="bg-emerald-600 text-white font-extrabold px-2 py-0.5 rounded text-[11px]">P = Presença</span>
-            <span class="bg-red-600 text-white font-extrabold px-2 py-0.5 rounded text-[11px]">F = Falta</span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="font-bold text-slate-700">Legenda (45 min/aula):</span>
+            <span class="bg-emerald-600 text-white font-extrabold px-2 py-0.5 rounded text-[11px]">P = Presença Cheia (QA)</span>
+            <span class="bg-red-600 text-white font-extrabold px-2 py-0.5 rounded text-[11px]">F = Falta Cheia</span>
             <span class="bg-slate-500 text-white font-extrabold px-2 py-0.5 rounded text-[11px]">A = Atestado</span>
-            <span class="bg-amber-500 text-white font-extrabold px-2 py-0.5 rounded text-[11px]">T = Atraso</span>
+            <span class="bg-amber-500 text-white font-extrabold px-2 py-0.5 rounded text-[11px]">T / X/5 = Parcial / Atraso</span>
+            <span class="text-[11px] text-indigo-700 font-semibold"><i class="fa-solid fa-computer-mouse mr-1"></i>Clique dir. (ou Shift+Clique) para presença parcial (ex: 3/5)</span>
           </div>
-          <div class="text-slate-500 text-[11px]">
-            <span>Aulas Registradas: <strong id="diario-total-aulas-badge" class="text-slate-900 font-mono">10 Aulas</strong></span>
+          <div class="flex items-center gap-3 text-slate-600 text-[11px]">
+            <span id="diario-vinculo-crono-badge" class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded font-bold"><i class="fa-solid fa-link mr-1"></i>Vinculado ao Cronograma FR 93</span>
+            <span>Encontros: <strong id="diario-total-aulas-badge" class="text-slate-900 font-mono">0 Aulas</strong></span>
           </div>
         </div>
 
@@ -2181,13 +2264,13 @@
               <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold text-[11px]">
                 <th class="sticky-col py-3 px-3 w-12 text-center bg-slate-100 border-r border-slate-200 z-30">Nº</th>
                 <th class="sticky-col py-3 px-4 min-w-[220px] bg-slate-100 border-r border-slate-200 z-30">Nome do Aluno</th>
-                <th class="py-3 px-2 text-center bg-red-600 text-white border-r border-slate-200 min-w-[70px]">1º/2026<br><span class="text-[9px]">FALTAS</span></th>
-                <th class="py-3 px-2 text-center bg-red-600 text-white border-r border-slate-200 min-w-[70px]">2º/2026<br><span class="text-[9px]">FALTAS</span></th>
-                <th class="py-3 px-2 text-center bg-slate-500 text-white border-r border-slate-200 min-w-[75px]">2º/2026<br><span class="text-[9px]">ATESTADOS</span></th>
-                <th class="py-3 px-2 text-center bg-amber-500 text-white border-r border-slate-200 min-w-[70px]">2º/2026<br><span class="text-[9px]">ATRASOS</span></th>
-                <th class="py-3 px-2 text-center bg-pink-600 text-white border-r border-slate-200 min-w-[80px]">TOTAL<br><span class="text-[9px]">ATRASOS</span></th>
-                <th id="diario-dates-header" class="py-2 px-3 text-center bg-emerald-700 text-white font-bold tracking-wider">
-                  REGISTRO DIÁRIO DE AULAS (PRESENÇAS E FALTAS)
+                <th class="py-3 px-2 text-center bg-emerald-700 text-white border-r border-slate-200 min-w-[70px]" title="Total de aulas (QA) frequentadas">PRESENÇAS<br><span class="text-[9px]">QA (45m)</span></th>
+                <th class="py-3 px-2 text-center bg-red-600 text-white border-r border-slate-200 min-w-[70px]" title="Total de aulas (QA) faltadas">FALTAS<br><span class="text-[9px]">QA (45m)</span></th>
+                <th class="py-3 px-2 text-center bg-slate-600 text-white border-r border-slate-200 min-w-[70px]">ATEST.<br><span class="text-[9px]">QA</span></th>
+                <th class="py-3 px-2 text-center bg-indigo-700 text-white border-r border-slate-200 min-w-[72px]" title="Frequência Regimental (mínimo 75%)">FREQ.<br><span class="text-[9px]">(%)</span></th>
+                <th class="py-3 px-2 text-center bg-teal-700 text-white border-r border-slate-200 min-w-[82px]" title="Tempo efetivamente aproveitado em sala + atividade UC descontando saídas pessoais">DEDICAÇÃO<br><span class="text-[9px]">ÚTIL (%)</span></th>
+                <th id="diario-dates-header" class="py-2 px-3 text-center bg-slate-900 text-white font-bold tracking-wider">
+                  DIÁRIO SEQUENCIAL INTEGRADO AO CRONOGRAMA FR 93 (CLIQUE NA DATA P/ PLANO DE AULA)
                 </th>
               </tr>
               <tr id="diario-subheaders-row" class="bg-slate-50 border-b border-slate-200 text-[10px] text-slate-600 font-mono">
@@ -2527,6 +2610,61 @@
           <!-- Renderizado via JS -->
         </div>
       </div>
+
+      <!-- ========================================================================= -->
+      <!-- PAINEL CONSOLIDADO DE DEDICAÇÃO & APROVEITAMENTO (GESTÃO, EQUIPE & CONSELHO) -->
+      <!-- ========================================================================= -->
+      <div id="painelDedicacaoGestaoTurma" class="bg-white border-2 border-indigo-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-indigo-700 font-extrabold text-[11px] uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-chart-pie"></i> Visão 360º para Gestão, Coordenação & Conselho de Classe
+            </div>
+            <h3 class="font-display font-extrabold text-slate-900 text-lg">Índice de Dedicação & Aproveitamento Real de Tempo (45 min/aula)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Cruza <strong>Frequência no Diário Sequencial</strong> + <strong>Saídas de Sala (Banheiro, Atividade da UC e Externo Não-Conteúdo/SESI)</strong> + <strong>Nível MSEP</strong>.
+            </p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <select id="filtroPeriodoDedicacaoGestao" onchange="renderizarPainelDedicacaoGestao()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
+              <option value="uc">Acumulado na Unidade Curricular (UC)</option>
+              <option value="hoje">Aproveitamento de Hoje (Dia Atual)</option>
+            </select>
+            <button type="button" onclick="exportarRelatorioDedicacaoCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <i class="fa-solid fa-file-excel"></i> Exportar CSV Gestão
+            </button>
+            <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-black text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <i class="fa-solid fa-print"></i> Imprimir Relatório Turma
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs Consolidados da Turma para a Gestão -->
+        <div id="gestaoDedicacaoKpisTurma" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Tabela Raio-X por Estudante -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-slate-900 text-white font-bold text-[11px]">
+              <tr>
+                <th class="py-2.5 px-3">Estudante</th>
+                <th class="py-2.5 px-2.5 text-center">Frequência<br><span class="text-[9px] text-slate-300 font-normal">Diário (QA)</span></th>
+                <th class="py-2.5 px-3 min-w-[175px]">Tempo Aproveitado<br><span class="text-[9px] text-emerald-300 font-normal">Em Sala + Ativ. UC</span></th>
+                <th class="py-2.5 px-2.5 text-center">Ativ. Externa UC<br><span class="text-[9px] text-sky-300 font-normal">(Conteúdo)</span></th>
+                <th class="py-2.5 px-2.5 text-center">Banheiro / Água<br><span class="text-[9px] text-amber-300 font-normal">(Dispersão)</span></th>
+                <th class="py-2.5 px-2.5 text-center">Externo Não-UC<br><span class="text-[9px] text-purple-300 font-normal">(SESI / Inst.)</span></th>
+                <th class="py-2.5 px-2.5 text-center">Desempenho<br><span class="text-[9px] text-slate-300 font-normal">Nível MSEP</span></th>
+                <th class="py-2.5 px-3 text-center">Radar IA<br><span class="text-[9px] text-slate-300 font-normal">Risco / Status</span></th>
+              </tr>
+            </thead>
+            <tbody id="gestaoDedicacaoTabelaBody" class="divide-y divide-slate-100 bg-white">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
   
@@ -2790,99 +2928,143 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="sincronizarAssuntosComPlanoEnsino()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Importa as Situações de Aprendizagem do Plano de Ensino da UC">
+            <span id="cronoBadgeGovernanca" class="bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-user-pen text-indigo-600"></i> Elaborado por: Docente
+            </span>
+            <button type="button" onclick="homologarCronogramaCoordenacao()" id="btnHomologarCronograma" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Homologar cronograma como Coordenador / Equipe Pedagógica">
+              <i class="fa-solid fa-stamp"></i> Homologar (Coord.)
+            </button>
+            <button type="button" onclick="sincronizarAssuntosComPlanoEnsino()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Importa as Situações de Aprendizagem do Plano de Ensino da UC">
               <i class="fa-solid fa-rotate"></i> Sincronizar Plano
             </button>
-            <button onclick="salvarCronogramaAtual()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-floppy-disk"></i> Salvar Cronograma
+            <button type="button" onclick="salvarCronogramaAtual()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-floppy-disk"></i> Salvar & Sincronizar Diário
             </button>
-            <button onclick="imprimirCronogramaOficial()" class="bg-slate-900 hover:bg-senai-red text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+            <button type="button" onclick="imprimirCronogramaOficial()" class="bg-slate-900 hover:bg-senai-red text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-print"></i> Imprimir FR 93 (A4 Paisagem)
             </button>
           </div>
         </div>
 
-        <!-- Parâmetros do Semestre -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <!-- Parâmetros do Curso (Mensal / Semestral / Anual) & Dias da Semana -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
           <div>
-            <label class="block text-slate-700 font-bold mb-1">Semestre / Período:</label>
-            <input type="text" id="cronoSemestre" value="1º Semestre / 2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-semibold focus:ring-1 focus:ring-senai-red focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Docente Titular:</label>
-            <input type="text" id="cronoDocente" placeholder="Nome do Professor" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-semibold focus:ring-1 focus:ring-senai-red focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Dias da Semana das Aulas:</label>
-            <select id="cronoDiaSemana" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-bold focus:ring-1 focus:ring-senai-red focus:outline-none">
-              <option value="4">4ª Feiras</option>
-              <option value="1">2ª Feiras</option>
-              <option value="2">3ª Feiras</option>
-              <option value="3">4ª Feiras</option>
-              <option value="4">5ª Feiras</option>
-              <option value="5">6ª Feiras</option>
-              <option value="1,3">Segundas e Quartas</option>
-              <option value="2,4">Terças e Quintas</option>
-              <option value="1,2,3,4,5">Segunda a Sexta (Diário)</option>
+            <label class="block text-slate-700 font-bold mb-1">Regime do Curso:</label>
+            <select id="cronoRegimeCurso" onchange="aplicarPresetRegimeCronograma()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-extrabold focus:ring-1 focus:ring-senai-red focus:outline-none">
+              <option value="mensal">Mensal (FIC / Curta Duração)</option>
+              <option value="semestral" selected>Semestral (Técnico / CAI)</option>
+              <option value="anual">Anual (Integrado SESI-SENAI)</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-slate-700 font-bold mb-1">Período de Aulas:</label>
-            <div class="flex items-center gap-1.5">
-              <input type="date" id="cronoDataInicio" value="2026-01-26" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] font-medium">
+            <label class="block text-slate-700 font-bold mb-1">Período / Referência:</label>
+            <input type="text" id="cronoSemestre" value="1º Período / 2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-semibold focus:ring-1 focus:ring-senai-red focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Docente / Coordenador:</label>
+            <input type="text" id="cronoDocente" placeholder="Nome do Professor ou Coordenador" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-semibold focus:ring-1 focus:ring-senai-red focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Início e Término Previstos:</label>
+            <div class="flex items-center gap-1">
+              <input type="date" id="cronoDataInicio" value="2026-01-26" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] font-medium">
               <span class="text-slate-400 font-bold">a</span>
-              <input type="date" id="cronoDataFim" value="2026-06-23" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] font-medium">
+              <input type="date" id="cronoDataFim" value="2026-06-23" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] font-medium">
             </div>
           </div>
 
           <div>
-            <label class="block text-slate-700 font-bold mb-1">QA por Encontro / Total:</label>
+            <label class="block text-slate-700 font-bold mb-1">Feriados / Recessos (pular):</label>
+            <input type="text" id="cronoFeriados" placeholder="Ex: 17/02/2026, 21/04/2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700 font-medium focus:ring-1 focus:ring-senai-red focus:outline-none" title="Datas DD/MM/AAAA separadas por vírgula que não terão aula">
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">QA/Dia (45 min) & Gerar:</label>
             <div class="flex items-center gap-1.5">
-              <input type="number" id="cronoQaPorAula" value="5" min="1" max="10" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-center font-bold text-slate-800" title="Quantidade de aulas em cada encontro">
-              <button onclick="gerarDatasCronograma()" class="w-1/2 bg-senai-red hover:bg-senai-darkRed text-white font-bold py-1.5 px-2 rounded-lg transition text-[11px] flex items-center justify-center gap-1 cursor-pointer">
+              <input type="number" id="cronoQaPorAula" value="5" min="1" max="12" class="w-16 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-center font-bold text-slate-800" title="Quantidade de aulas (45 min cada) por encontro">
+              <button type="button" onclick="gerarDatasCronograma()" class="flex-1 bg-senai-red hover:bg-senai-darkRed text-white font-bold py-1.5 px-2.5 rounded-lg transition text-[11px] flex items-center justify-center gap-1 cursor-pointer shadow-xs">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Aulas
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Paleta de Ferramentas / Legenda Oficial Interativa -->
+        <!-- Checkboxes de Dias da Semana (Corrige bug 4ª Feira e permite qualquer combinação) -->
+        <div class="bg-slate-50/90 border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold text-slate-700 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-calendar-week text-senai-red"></i> Dias da Semana da Turma:
+            </span>
+            <div id="cronoDiasSemanaCheckboxes" class="flex flex-wrap items-center gap-1.5">
+              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
+                <input type="checkbox" value="1" class="crono-dia-cb accent-red-600"> 2ª Feira
+              </label>
+              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
+                <input type="checkbox" value="2" class="crono-dia-cb accent-red-600"> 3ª Feira
+              </label>
+              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
+                <input type="checkbox" value="3" class="crono-dia-cb accent-red-600" checked> 4ª Feira
+              </label>
+              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
+                <input type="checkbox" value="4" class="crono-dia-cb accent-red-600"> 5ª Feira
+              </label>
+              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
+                <input type="checkbox" value="5" class="crono-dia-cb accent-red-600"> 6ª Feira
+              </label>
+              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
+                <input type="checkbox" value="6" class="crono-dia-cb accent-red-600"> Sábado
+              </label>
+            </div>
+            <!-- Compatibilidade oculta -->
+            <input type="hidden" id="cronoDiaSemana" value="3">
+          </div>
+
+          <div class="text-[11px] text-slate-600 flex items-center gap-2">
+            <i class="fa-solid fa-circle-info text-indigo-600"></i>
+            <span>Clique em qualquer <strong>dia do cabeçalho</strong> para abrir o <strong>Plano de Aula (MSEP)</strong> daquele encontro.</span>
+          </div>
+        </div>
+
+        <!-- Paleta de Ferramentas / Legenda Oficial Interativa (Cores Oficiais Planilha SENAI FR 93) -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="font-extrabold text-slate-700 uppercase tracking-wider text-[11px] flex items-center gap-1">
-              <i class="fa-solid fa-paint-roller text-senai-red"></i> Modo de Pintura Rápida:
+              <i class="fa-solid fa-paint-roller text-senai-red"></i> Modo de Pintura (Previsto × Executado):
             </span>
             <div class="flex flex-wrap items-center gap-1.5" id="seletorModoPinturaCrono">
-              <button type="button" onclick="setModoPinturaCrono('PREVISTO')" id="btn-ferramenta-PREVISTO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-amber-100 text-amber-900 border-amber-300 ring-2 ring-slate-900">
-                🟡 Aulas previstas
+              <button type="button" onclick="setModoPinturaCrono('PREVISTO')" id="btn-ferramenta-PREVISTO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#C4D79B] text-slate-900 border-slate-600 ring-2 ring-slate-900 cursor-pointer">
+                🟩 Aulas previstas (Faixa Sup.)
               </button>
-              <button type="button" onclick="setModoPinturaCrono('EXECUTADO')" id="btn-ferramenta-EXECUTADO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-cyan-100 text-cyan-900 border-cyan-300">
-                🔵 Executado
+              <button type="button" onclick="setModoPinturaCrono('EXECUTADO')" id="btn-ferramenta-EXECUTADO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#00B0F0] text-slate-950 border-sky-700 cursor-pointer">
+                🟦 Executado (Faixa Inf.)
               </button>
-              <button type="button" onclick="setModoPinturaCrono('FORMATIVA')" id="btn-ferramenta-FORMATIVA" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-purple-100 text-purple-900 border-purple-300">
-                🟣 Situação Formativa
+              <button type="button" onclick="setModoPinturaCrono('FORMATIVA')" id="btn-ferramenta-FORMATIVA" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#B1A0C7] text-slate-950 border-purple-700 cursor-pointer">
+                🟪 Situação Formativa
               </button>
-              <button type="button" onclick="setModoPinturaCrono('SOMATIVA')" id="btn-ferramenta-SOMATIVA" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-blue-900 text-white border-blue-950">
-                🟦 Situação Somativa
+              <button type="button" onclick="setModoPinturaCrono('SOMATIVA')" id="btn-ferramenta-SOMATIVA" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#002060] text-white border-blue-950 cursor-pointer">
+                🔷 Situação Somativa
               </button>
-              <button type="button" onclick="setModoPinturaCrono('RELATORIO')" id="btn-ferramenta-RELATORIO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-rose-600 text-white border-rose-700">
-                🔴 Entrega de Relatórios
+              <button type="button" onclick="setModoPinturaCrono('RELATORIO')" id="btn-ferramenta-RELATORIO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#FF0000] text-white border-red-800 cursor-pointer">
+                🟥 Entrega de Relatórios
               </button>
-              <button type="button" onclick="setModoPinturaCrono('LIMPAR')" id="btn-ferramenta-LIMPAR" class="px-2 py-1 rounded-lg font-bold border transition text-[11px] bg-white text-slate-600 border-slate-300 hover:bg-slate-100">
+              <button type="button" onclick="setModoPinturaCrono('LIMPAR')" id="btn-ferramenta-LIMPAR" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-white text-slate-600 border-slate-300 hover:bg-slate-100 cursor-pointer">
                 ⚪ Limpar
               </button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs text-slate-500 font-bold" id="cronoStatusTotalAulas">Total: 0 aulas</span>
-            <button type="button" onclick="abrirCopilotoIA('cronograma')" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer">
-              <i class="fa-solid fa-robot text-amber-300"></i> Copiloto IA: Gerar Cronograma (Dia/Mês/Ano)
+            <span class="text-xs text-slate-600 font-bold" id="cronoStatusTotalAulas">Total: 0 aulas</span>
+            <button type="button" onclick="distribuirAssuntosAutomaticamenteNoCronograma()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded-lg font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer" title="Preenche automaticamente as faixas verdes/formativa/somativa de acordo com a QA de cada assunto">
+              <i class="fa-solid fa-layer-group text-amber-300"></i> Auto-Distribuir Gantt
             </button>
-            <button onclick="adicionarLinhaAssuntoCronograma()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1 rounded-lg font-bold text-xs flex items-center gap-1 transition cursor-pointer">
+            <button type="button" onclick="abrirCopilotoIA('cronograma')" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer">
+              <i class="fa-solid fa-robot text-amber-300"></i> Copiloto IA
+            </button>
+            <button type="button" onclick="adicionarLinhaAssuntoCronograma()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1 rounded-lg font-bold text-xs flex items-center gap-1 transition cursor-pointer">
               <i class="fa-solid fa-plus text-senai-red"></i> Novo Assunto
             </button>
           </div>
@@ -2956,24 +3138,24 @@
         <div class="flex flex-wrap items-center justify-between gap-3 text-[11px] font-bold text-black border-t-2 border-black pt-2">
           <div class="flex flex-wrap items-center gap-3">
             <span class="flex items-center gap-1.5">
-              <span class="inline-block w-4 h-3.5 bg-[#fef08a] border border-black"></span> Aulas previstas
+              <span class="inline-block w-4 h-3.5 bg-[#C4D79B] border border-black"></span> Aulas previstas
             </span>
             <span class="flex items-center gap-1.5">
-              <span class="inline-block w-4 h-3.5 bg-[#67e8f9] border border-black"></span> Executado
+              <span class="inline-block w-4 h-3.5 bg-[#00B0F0] border border-black"></span> Executado
             </span>
             <span class="flex items-center gap-1.5">
-              <span class="inline-block w-4 h-3.5 bg-[#c084fc] border border-black"></span> Situação Formativa
+              <span class="inline-block w-4 h-3.5 bg-[#B1A0C7] border border-black"></span> Situação Formativa
             </span>
             <span class="flex items-center gap-1.5">
-              <span class="inline-block w-4 h-3.5 bg-[#1e3a8a] border border-black"></span> Situação Somativa
+              <span class="inline-block w-4 h-3.5 bg-[#002060] border border-black"></span> Situação Somativa
             </span>
             <span class="flex items-center gap-1.5">
-              <span class="inline-block w-4 h-3.5 bg-[#dc2626] border border-black"></span> Entrega dos relatórios de Frequência e Rendimento Escolar
+              <span class="inline-block w-4 h-3.5 bg-[#FF0000] border border-black"></span> Entrega dos relatórios de Frequência e Rendimento Escolar
             </span>
           </div>
 
-          <div class="font-mono font-extrabold text-xs" id="printCronoQaInfo">
-            QA = 60 aulas
+          <div class="font-mono font-extrabold text-[11px] text-slate-800" id="printCronoQaInfo">
+            QA – nº de aulas previstas para desenvolver o conteúdo (45 min/aula)
           </div>
         </div>
 
@@ -2986,10 +3168,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
             <div class="flex items-center gap-2 text-senai-red font-semibold text-xs uppercase tracking-wider mb-0.5">
-              <i class="fa-solid fa-arrow-up-right-dots"></i> Item G do Plano de Ensino SENAI
+              <i class="fa-solid fa-arrow-up-right-dots"></i> Item G / Página 6 MSEP — Tabela de Níveis de Desempenho
             </div>
             <h3 class="font-display font-bold text-slate-900 text-lg">Tabela de Especificação dos Níveis de Desempenho e Notas</h3>
-            <p class="text-xs text-slate-500">Conversão oficial de critérios críticos e desejáveis alcançados em notas de 0 a 100.</p>
+            <p class="text-xs text-slate-500">Para obter 100% de aproveitamento (Nível 6), o aluno precisa atingir todos os critérios críticos e todos os critérios desejáveis.</p>
           </div>
 
           <button onclick="recalcularNiveisDesempenho()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer">
@@ -3001,8 +3183,8 @@
           <table class="min-w-full divide-y divide-slate-200 text-left text-xs" id="tabelaNiveisDesempenho">
             <thead class="bg-slate-900 text-white font-bold">
               <tr>
-                <th class="p-3 w-3/5">Níveis de Desempenho (Critérios Críticos e Desejáveis)</th>
-                <th class="p-3 text-center w-1/5">Nível</th>
+                <th class="p-3 w-3/5">Critérios de Avaliação (Críticos e Desejáveis)</th>
+                <th class="p-3 text-center w-1/5">Nível de Desempenho</th>
                 <th class="p-3 text-center w-1/5">Conversão em Notas (0 a 100)</th>
               </tr>
             </thead>
@@ -3015,10 +3197,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-semibold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div>
             <i class="fa-solid fa-flag-checkered text-senai-red mr-1"></i>
-            Nível mínimo de desempenho esperado para aprovação direta: <strong class="text-slate-900">Nível 5 (Nota 50 ou 60)</strong>
+            Nível mínimo de desempenho esperado para aprovação direta: <strong class="text-slate-900">Nível 3 (Nota 50 — 100% dos Critérios Críticos)</strong>
           </div>
           <div class="text-[11px] text-slate-500">
-            * Alunos que não atingirem todos os critérios críticos realizam plano de recuperação formativa.
+            * Alunos nos Níveis 1 ou 2 (crítico pendente) entram automaticamente em Recuperação Paralela MSEP.
           </div>
         </div>
       </div>
@@ -4988,6 +5170,90 @@
         <button type="button" onclick="salvarSaidaManualDocente()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm">
           <i class="fa-solid fa-check"></i> Registrar Saída
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: PLANO DE AULA DA DATA (DESDOBRAMENTO DA SA - PÁGINA 4 DO PDF MSEP) -->
+  <!-- ========================================================================= -->
+  <div id="modalPlanoDeAulaDia" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-900 via-red-950 to-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block">Desdobramento da Situação de Aprendizagem (Página 4 MSEP)</span>
+          <h3 class="font-display font-extrabold text-base flex items-center gap-2">
+            <i class="fa-solid fa-chalkboard-user text-amber-300"></i> Plano de Aula — <span id="planoAulaDiaTituloData">--/--/----</span>
+          </h3>
+        </div>
+        <button type="button" onclick="fecharModalPlanoDeAulaDia()" class="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-xs flex-grow">
+        <input type="hidden" id="planoAulaDataISO">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nº de Horas-Aula (QA × 45 min):</label>
+            <input type="number" id="planoAulaQA" min="1" max="12" value="5" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-extrabold text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Função da Avaliação no Dia:</label>
+            <select id="planoAulaFuncaoAval" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800">
+              <option value="FORMATIVA">Formativa (Acompanhamento de Processo)</option>
+              <option value="DIAGNOSTICA">Diagnóstica (Sondagem Inicial)</option>
+              <option value="SOMATIVA">Somativa (Verificação Final / Produto)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Instrumento de Avaliação:</label>
+            <input type="text" id="planoAulaInstrumento" placeholder="Ex: Lista de Verificação, Rubrica, Protótipo" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-medium">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Capacidades a serem trabalhadas (Sem alterar verbos do Plano):</label>
+            <textarea id="planoAulaCapacidades" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-800" placeholder="Descreva as capacidades básicas, técnicas e socioemocionais trabalhadas nesta aula..."></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Conhecimentos relacionados:</label>
+            <textarea id="planoAulaConhecimentos" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-800" placeholder="Conteúdos formativos previstos no Plano de Curso..."></textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Estratégias de ensino e aprendizagem (Intervenção mediadora):</label>
+            <textarea id="planoAulaEstrategias" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-800" placeholder="Ex: Exposição dialogada, Simulação em bancada, Dinâmica de grupo, Estudo dirigido..."></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Recursos e ambientes pedagógicos:</label>
+            <textarea id="planoAulaRecursos" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-800" placeholder="Ex: Laboratório, Computadores, Softwares, Equipamentos de estúdio/oficina, Forms..."></textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Critérios de avaliação observados (Processo / Produto):</label>
+            <textarea id="planoAulaCriterios" rows="2" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-800" placeholder="Critérios críticos e desejáveis observados nesta data..."></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Referências (livros, apostilas, normas, sites):</label>
+            <textarea id="planoAulaReferencias" rows="2" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-800" placeholder="Referências bibliográficas e técnicas da aula..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex items-center justify-between">
+        <span class="text-[11px] text-slate-500">Salvo diretamente na data do Cronograma FR 93 e visível no Diário Sequencial.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="fecharModalPlanoDeAulaDia()" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-xs cursor-pointer">Fechar</button>
+          <button type="button" onclick="salvarPlanoDeAulaDia()" class="px-4 py-2 bg-senai-red hover:bg-senai-darkRed text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <i class="fa-solid fa-floppy-disk"></i> Salvar Plano de Aula
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -6987,27 +7253,72 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
     // PEDAGOGICAL CALCULATIONS
     // =========================================================================
     
+    // Helper oficial MSEP: converte legado (S -> C, N -> R) e preserva Pendente ("")
+    function normalizarMencaoMSEP(val) {
+      if (val === 'C' || val === 'S') return 'C';
+      if (val === 'R' || val === 'N') return 'R';
+      return '';
+    }
+
     function calculateStudentGrade(studentId) {
       const activeClass = getActiveClass();
       let totalCritical = 0;
       let reachedCritical = 0;
+      let evaluatedCritical = 0;
       let totalDesirable = 0;
       let reachedDesirable = 0;
+      let evaluatedDesirable = 0;
+      let divergenciasAutoAval = 0;
+
+      if (!appData.evaluations) appData.evaluations = {};
+      if (!appData.selfEvaluations) appData.selfEvaluations = {};
 
       (activeClass.projetos || []).forEach(proj => {
         (proj.criterios || []).forEach(crit => {
           const key = `${appData.activeClassId}_${studentId}_${crit.id}`;
-          const val = appData.evaluations[key] || "S";
-          
+          const rawVal = appData.evaluations[key];
+          const val = normalizarMencaoMSEP(rawVal);
+          const autoVal = normalizarMencaoMSEP(appData.selfEvaluations[key]);
+
+          if (autoVal === 'C' && val === 'R') divergenciasAutoAval++;
+
           if (crit.critico) {
             totalCritical++;
-            if (val === "S") reachedCritical++;
+            if (val) evaluatedCritical++;
+            if (val === 'C') reachedCritical++;
           } else {
             totalDesirable++;
-            if (val === "S") reachedDesirable++;
+            if (val) evaluatedDesirable++;
+            if (val === 'C') reachedDesirable++;
           }
         });
       });
+
+      const avaliadosCount = evaluatedCritical + evaluatedDesirable;
+      const totalCriterios = totalCritical + totalDesirable;
+      const pendentesCount = Math.max(0, totalCriterios - avaliadosCount);
+
+      // Sem viés otimista: se nenhum critério foi avaliado ainda, marca como "Aguardando Avaliação"
+      if (avaliadosCount === 0 && totalCriterios > 0) {
+        return {
+          notaFinal: 0,
+          nivelMsep: 0,
+          situacaoRegimental: "Aguardando Avaliação MSEP",
+          emRecuperacaoParalela: false,
+          concept: { title: "Pendente — Ainda não avaliado", level: 0, color: "text-slate-600 bg-slate-100 border-slate-300" },
+          reachedCritical: 0,
+          totalCritical,
+          reachedDesirable: 0,
+          totalDesirable,
+          avaliadosCount: 0,
+          pendentesCount,
+          divergenciasAutoAval,
+          notaFormativa: 0,
+          notaAvaliativa: 0,
+          notaParticipativa: 0,
+          notaPauta: 0
+        };
+      }
 
       // ALGORITMO OFICIAL MSEP (Níveis 1 a 6 e Notas 15 a 100)
       const todosCriticosAtingidos = (totalCritical === 0 || reachedCritical === totalCritical);
@@ -7020,39 +7331,30 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       let emRecuperacaoParalela = false;
 
       if (todosCriticosAtingidos) {
-        // Alcançou 100% dos critérios críticos obrigatórios
         if (totalDesirable === 0 || ratioDesejaveis === 1) {
-          // Nível 6 (Nota 100): Todos os críticos e todos os desejáveis
           nivelMsep = 6;
           notaMsep = 100;
           situacaoRegimental = "Aprovado Pleno (Excelência)";
         } else if (ratioDesejaveis >= 0.6) {
-          // Nível 5 (Nota 80): Todos os críticos e maioria dos desejáveis
           nivelMsep = 5;
           notaMsep = 80;
           situacaoRegimental = "Aprovado (Desempenho Forte)";
         } else if (ratioDesejaveis > 0) {
-          // Nível 4 (Nota 65): Todos os críticos e alguns desejáveis
           nivelMsep = 4;
           notaMsep = 65;
           situacaoRegimental = "Aprovado (Satisfatório)";
         } else {
-          // Nível 3 (Nota 50): Todos os críticos e 0 desejáveis (Mínimo para Aprovação)
           nivelMsep = 3;
           notaMsep = 50;
           situacaoRegimental = "Aprovado no Nível Mínimo Esperado";
         }
       } else {
-        // GATILHO DE RECUPERAÇÃO PARALELA MSEP:
-        // Bloqueia aprovação direta e aciona recuperação focada nos critérios não atingidos
         emRecuperacaoParalela = true;
         if (ratioCriticos >= 0.5) {
-          // Nível 2 (Nota 30): Entre 50% e 99% dos críticos
           nivelMsep = 2;
           notaMsep = 30;
           situacaoRegimental = "Retido em Recuperação Paralela";
         } else {
-          // Nível 1 (Nota 15): Menos de 50% dos críticos
           nivelMsep = 1;
           notaMsep = 15;
           situacaoRegimental = "Retido em Recuperação Intensiva";
@@ -7071,6 +7373,9 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         totalCritical,
         reachedDesirable,
         totalDesirable,
+        avaliadosCount,
+        pendentesCount,
+        divergenciasAutoAval,
         notaFormativa: notaMsep,
         notaAvaliativa: notaMsep,
         notaParticipativa: todosCriticosAtingidos ? 90 : 50,
@@ -7179,6 +7484,7 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       appData.activeClassId = classId;
       saveStateToStorage();
       updateActiveHeaderBadge();
+      if (typeof carregarCronogramaTurma === 'function') carregarCronogramaTurma();
       renderActiveTab();
     }
 
@@ -8650,19 +8956,27 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
     }
 
     function toggleItemCEvaluation(ucId, studentId, critId, tarefaId) {
+      if (!appData.evaluations) appData.evaluations = {};
       const evalKey = `${ucId}_${studentId}_${critId}_${tarefaId}`;
-      const current = appData.evaluations[evalKey] || "S";
-      const next = current === "S" ? "R" : (current === "R" ? "N" : "S");
-      appData.evaluations[evalKey] = next;
-
-      // Também sincroniza com o critério geral
       const generalKey = `${ucId}_${studentId}_${critId}`;
-      appData.evaluations[generalKey] = next;
+      const rawCurrent = appData.evaluations[evalKey] !== undefined ? appData.evaluations[evalKey] : appData.evaluations[generalKey];
+      const current = normalizarMencaoMSEP(rawCurrent);
+      // Ciclo oficial MSEP (Página 5 PDF): Pendente ("") -> C (Realizou) -> R (Não Realizou) -> Pendente ("")
+      const next = current === "" ? "C" : (current === "C" ? "R" : "");
+
+      if (next === "") {
+        delete appData.evaluations[evalKey];
+        delete appData.evaluations[generalKey];
+      } else {
+        appData.evaluations[evalKey] = next;
+        appData.evaluations[generalKey] = next;
+      }
 
       saveStateToStorage();
-      renderItemCOficialPlano();
+      if (typeof renderItemCOficialPlano === 'function') renderItemCOficialPlano();
       renderMatriz();
       if (typeof renderDashboard === 'function') renderDashboard();
+      if (typeof renderPortalAluno === 'function') renderPortalAluno();
     }
 
     // =========================================================================
@@ -9771,8 +10085,218 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
     // MATRIZ S/N/R (TAB 3)
     // =========================================================================
     
+    let modoVisaoMatrizAtual = 'turma';
+
+    function alternarVisaoMatrizInstrumento(modo) {
+      modoVisaoMatrizAtual = modo;
+      const boxTurma = document.getElementById('containerMatrizGradeTurma');
+      const boxInd = document.getElementById('painelInstrumentoRegistroOficialPDF');
+      const btnTurma = document.getElementById('btnVisaoMatrizTurma');
+      const btnInd = document.getElementById('btnVisaoMatrizIndividual');
+
+      if (modo === 'individual') {
+        boxTurma?.classList.add('hidden');
+        boxInd?.classList.remove('hidden');
+        if (btnTurma) btnTurma.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5';
+        if (btnInd) btnInd.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-senai-red text-white shadow-xs cursor-pointer flex items-center gap-1.5';
+        renderInstrumentoRegistroOficialPDF();
+      } else {
+        boxTurma?.classList.remove('hidden');
+        boxInd?.classList.add('hidden');
+        if (btnTurma) btnTurma.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-senai-red text-white shadow-xs cursor-pointer flex items-center gap-1.5';
+        if (btnInd) btnInd.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5';
+      }
+    }
+
+    function alternarMencaoInstrumentoPDF(studentId, critId, quem) {
+      const ucId = appData.activeClassId;
+      const key = `${ucId}_${studentId}_${critId}`;
+      if (!appData.evaluations) appData.evaluations = {};
+      if (!appData.selfEvaluations) appData.selfEvaluations = {};
+
+      const store = quem === 'aluno' ? appData.selfEvaluations : appData.evaluations;
+      const current = normalizarMencaoMSEP(store[key]);
+      const next = current === '' ? 'C' : (current === 'C' ? 'R' : '');
+
+      if (next === '') {
+        delete store[key];
+      } else {
+        store[key] = next;
+      }
+
+      saveStateToStorage();
+      renderInstrumentoRegistroOficialPDF();
+      renderMatrizOficialItemC();
+      if (typeof renderDashboard === 'function') renderDashboard();
+      if (typeof renderPortalAluno === 'function') renderPortalAluno();
+    }
+
+    function renderInstrumentoRegistroOficialPDF() {
+      const sel = document.getElementById('selectAlunoInstrumentoPDF');
+      const tbody = document.getElementById('tbodyInstrumentoRegistroPDF');
+      const resumoBox = document.getElementById('resumoInstrumentoRegistroAlunoPDF');
+      if (!sel || !tbody) return;
+
+      const activeClass = getActiveClass();
+      const students = getActiveStudents();
+      const prevVal = sel.value;
+      sel.innerHTML = students.map(s => `<option value="${s.id}">${s.name} (RE: ${s.id})</option>`).join('');
+      if (prevVal && students.some(s => String(s.id) === String(prevVal))) {
+        sel.value = prevVal;
+      } else if (students.length > 0) {
+        sel.value = students[0].id;
+      }
+
+      const student = students.find(s => String(s.id) === String(sel.value)) || students[0];
+      if (!student) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">Cadastre alunos na turma para utilizar o Instrumento de Registro.</td></tr>`;
+        return;
+      }
+
+      const elNome = document.getElementById('instPdfNomeAluno');
+      const elTurma = document.getElementById('instPdfTurmaUC');
+      if (elNome) elNome.textContent = student.name;
+      if (elTurma) elTurma.textContent = `${activeClass.id} — ${activeClass.uc}`;
+
+      const grade = calculateStudentGrade(student.id);
+      const metricasDed = typeof calcularMetricasDedicacaoAluno === 'function' ? calcularMetricasDedicacaoAluno(student.id) : null;
+
+      if (resumoBox) {
+        resumoBox.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Nível & Nota MSEP</span>
+            <span class="text-lg font-display font-black text-slate-900">${grade.nivelMsep > 0 ? `Nível ${grade.nivelMsep} (${grade.notaFinal} pts)` : 'Pendente'}</span>
+            <span class="block text-[10px] font-semibold ${grade.emRecuperacaoParalela ? 'text-rose-700' : 'text-emerald-700'}">${grade.situacaoRegimental}</span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Critérios Críticos / Desejáveis</span>
+            <span class="text-lg font-display font-black text-slate-900">${grade.reachedCritical}/${grade.totalCritical} <span class="text-xs text-slate-500 font-bold">Crít.</span> • ${grade.reachedDesirable}/${grade.totalDesirable} <span class="text-xs text-slate-500 font-bold">Des.</span></span>
+            <span class="block text-[10px] text-slate-500">${grade.pendentesCount} critério(s) ainda pendente(s)</span>
+          </div>
+          <div class="${grade.divergenciasAutoAval > 0 ? 'bg-purple-50 border-purple-300' : 'bg-slate-50 border-slate-200'} border rounded-xl p-3">
+            <span class="text-[10px] font-bold uppercase ${grade.divergenciasAutoAval > 0 ? 'text-purple-800' : 'text-slate-500'} block">Divergência Aluno × Docente</span>
+            <span class="text-lg font-display font-black ${grade.divergenciasAutoAval > 0 ? 'text-purple-900' : 'text-emerald-700'}">${grade.divergenciasAutoAval} ponto(s) cego(s)</span>
+            <span class="block text-[10px] text-slate-500">Aluno marcou C e Docente marcou R</span>
+          </div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3">
+            <span class="text-[10px] font-bold uppercase text-teal-800 block">Aproveitamento & Frequência</span>
+            <span class="text-lg font-display font-black text-teal-950">${metricasDed ? `${metricasDed.percentualAproveitamentoPresenca}% útil` : '100%'}</span>
+            <span class="block text-[10px] text-teal-700">${metricasDed ? `Freq: ${metricasDed.frequenciaPct}% • Banheiro: ${metricasDed.minutosBanheiro}m` : 'Integrado ao Diário e Totem'}</span>
+          </div>
+        `;
+      }
+
+      const capacidades = activeClass.capacidadesTecnicas || [];
+      if (!appData.evaluations) appData.evaluations = {};
+      if (!appData.selfEvaluations) appData.selfEvaluations = {};
+
+      let rowsHtml = '';
+      let critCounter = 0;
+
+      (activeClass.projetos || []).forEach(proj => {
+        const modalidade = (proj.modalidade || 'FORMATIVA').toUpperCase();
+        (proj.criterios || []).forEach((crit, cIdx) => {
+          const capText = (crit.capIdx !== undefined && capacidades[crit.capIdx])
+            ? capacidades[crit.capIdx]
+            : (capacidades[critCounter % Math.max(1, capacidades.length)] || `Capacidade Técnica da UC`);
+          critCounter++;
+
+          const key = `${activeClass.id}_${student.id}_${crit.id}`;
+          const valAluno = normalizarMencaoMSEP(appData.selfEvaluations[key]);
+          const valDocente = normalizarMencaoMSEP(appData.evaluations[key]);
+          const divergencia = (valAluno === 'C' && valDocente === 'R');
+          const vertente = crit.vertente || (cIdx % 2 === 0 ? 'Processo de Execução' : 'Produto');
+
+          const badgeBtn = (v) => {
+            if (v === 'C') return 'bg-emerald-600 text-white hover:bg-emerald-700';
+            if (v === 'R') return 'bg-rose-600 text-white hover:bg-rose-700';
+            return 'bg-slate-100 text-slate-500 border border-slate-300 hover:bg-slate-200';
+          };
+
+          rowsHtml += `
+            <tr class="${divergencia ? 'bg-purple-50/70' : 'hover:bg-slate-50'} transition">
+              <td class="border-r border-black p-2.5 align-top font-medium text-slate-800 leading-snug">
+                • ${capText}
+              </td>
+              <td class="border-r border-black p-2.5 align-top">
+                <div class="font-semibold text-slate-900">${crit.texto}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${crit.critico ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-blue-100 text-blue-800 border border-blue-200'}">
+                    ${crit.critico ? '★ CRÍTICO' : '☆ DESEJÁVEL'}
+                  </span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">${proj.nome}</span>
+                  ${divergencia ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-purple-600 text-white"><i class="fa-solid fa-triangle-exclamation mr-0.5"></i> Divergência IA</span>' : ''}
+                </div>
+              </td>
+              <td class="border-r border-black p-2 text-center align-middle">
+                <span class="block text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded mb-1 ${modalidade === 'SOMATIVA' ? 'bg-blue-900 text-white' : (modalidade === 'DIAGNOSTICA' ? 'bg-amber-100 text-amber-900' : 'bg-purple-100 text-purple-900')}">${modalidade}</span>
+                <span class="block text-[10px] font-semibold text-slate-600">${vertente}</span>
+              </td>
+              <td class="border-r border-black p-2 text-center align-middle bg-blue-50/30">
+                <button type="button" onclick="alternarMencaoInstrumentoPDF('${student.id}', '${crit.id}', 'aluno')" class="w-10 h-8 rounded-lg font-black text-xs cursor-pointer transition ${badgeBtn(valAluno)}" title="Autoavaliação do Aluno: clique para alternar — / C / R">
+                  ${valAluno || '—'}
+                </button>
+              </td>
+              <td class="p-2 text-center align-middle bg-emerald-50/30">
+                <button type="button" onclick="alternarMencaoInstrumentoPDF('${student.id}', '${crit.id}', 'docente')" class="w-10 h-8 rounded-lg font-black text-xs cursor-pointer transition ${badgeBtn(valDocente)}" title="Avaliação do Docente: clique para alternar — / C / R">
+                  ${valDocente || '—'}
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = rowsHtml || `<tr><td colspan="5" class="p-6 text-center text-slate-500">Nenhum critério cadastrado nas Situações de Aprendizagem desta UC.</td></tr>`;
+    }
+
+    function gerarFeedbackDivergenciasAutoAval() {
+      const sel = document.getElementById('selectAlunoInstrumentoPDF');
+      if (!sel) return;
+      const activeClass = getActiveClass();
+      const student = getActiveStudents().find(s => String(s.id) === String(sel.value));
+      if (!student) return;
+
+      const divergentes = [];
+      const pendentesCrit = [];
+
+      (activeClass.projetos || []).forEach(proj => {
+        (proj.criterios || []).forEach(crit => {
+          const key = `${activeClass.id}_${student.id}_${crit.id}`;
+          const a = normalizarMencaoMSEP((appData.selfEvaluations || {})[key]);
+          const d = normalizarMencaoMSEP((appData.evaluations || {})[key]);
+          if (a === 'C' && d === 'R') divergentes.push(crit.texto);
+          if (crit.critico && d === 'R') pendentesCrit.push(crit.texto);
+        });
+      });
+
+      const primeiroNome = student.name.split(' ')[0];
+      let msg = `Olá, ${primeiroNome}!\n\nDevolutiva Formativa MSEP — ${activeClass.uc}:\n`;
+      if (divergentes.length > 0) {
+        msg += `\nPercebi que na sua autoavaliação você marcou como realizado (C) os itens abaixo, porém na verificação técnica ainda precisamos ajustar alguns pontos para atingir o padrão esperado (R):\n`;
+        divergentes.forEach(t => { msg += `• ${t}\n`; });
+      }
+      if (pendentesCrit.length > 0) {
+        msg += `\nFoco prioritário da Recuperação Paralela (Critérios Críticos):\n`;
+        pendentesCrit.forEach(t => { msg += `• ${t}\n`; });
+      }
+      if (divergentes.length === 0 && pendentesCrit.length === 0) {
+        msg += `\nExcelente alinhamento entre sua autoavaliação e a verificação docente! Você está no caminho certo para consolidar 100% das capacidades desta UC.\n`;
+      }
+      msg += `\nConte comigo na próxima aula prática para revisarmos juntos na bancada!`;
+
+      navigator.clipboard.writeText(msg).then(() => {
+        alert(`✨ Feedback formativo em 2ª pessoa copiado para ${student.name}!\n\n${msg}`);
+      }).catch(() => {
+        prompt('Copie o feedback formativo em 2ª pessoa:', msg);
+      });
+    }
+
     function renderMatriz() {
       renderMatrizOficialItemC();
+      if (modoVisaoMatrizAtual === 'individual') {
+        renderInstrumentoRegistroOficialPDF();
+      }
     }
 
     function renderMatrizOficialItemC() {
@@ -9946,20 +10470,21 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
             let cellsHtml = `<div class="flex h-full">`;
             students.forEach((st, stIdx) => {
               const evalKey = `${activeClass.id}_${st.id}_${crit.id}_${tarefa.id}`;
-              const defaultVal = appData.evaluations[evalKey] || "S";
-              
-              const isMarked = defaultVal === "S";
-              const isRecup = defaultVal === "R";
-              const isNot = defaultVal === "N";
+              const generalKey = `${activeClass.id}_${st.id}_${crit.id}`;
+              const rawVal = appData.evaluations[evalKey] !== undefined ? appData.evaluations[evalKey] : appData.evaluations[generalKey];
+              const normVal = normalizarMencaoMSEP(rawVal);
 
-              const bgClass = isMarked ? 'bg-emerald-50 text-emerald-800 font-black' : (isRecup ? 'bg-amber-50 text-amber-800 font-black' : (isNot ? 'bg-rose-50 text-rose-800 font-black' : 'bg-white text-slate-300'));
+              const isC = normVal === "C";
+              const isR = normVal === "R";
+
+              const bgClass = isC ? 'bg-emerald-50 text-emerald-800 font-black' : (isR ? 'bg-rose-50 text-rose-800 font-black' : 'bg-white text-slate-300');
 
               cellsHtml += `
                 <div class="${wClass} border-r border-black last:border-0 text-center text-[11px] font-black py-2 flex items-center justify-center cursor-pointer select-none transition-all hover:scale-110 hover:z-10 hover:shadow-md ${bgClass}" 
                      data-student-id="${st.id}"
-                     title="Aluno ${stIdx + 1}: ${st.name}&#10;Tarefa: ${tarefa.id}&#10;Critério: ${crit.id} - ${crit.texto}&#10;Status: ${defaultVal === 'S' ? 'Atendido (S)' : (defaultVal === 'R' ? 'Recuperação (R)' : 'Não Atendido (N)')}&#10;Clique para alternar (S -> R -> N)"
+                     title="Aluno ${stIdx + 1}: ${st.name}&#10;Tarefa: ${tarefa.id}&#10;Critério: ${crit.id} - ${crit.texto}&#10;Status MSEP: ${isC ? 'Realizou (C)' : (isR ? 'Não Realizou (R)' : 'Pendente (—)')}&#10;Clique para alternar (— -> C -> R)"
                      onclick="toggleItemCEvaluation('${activeClass.id}', ${st.id}, '${crit.id}', '${tarefa.id}')">
-                  ${defaultVal || '-'}
+                  ${normVal || '—'}
                 </div>
               `;
             });
@@ -10759,6 +11284,56 @@ Instruções do Sistema:
     // RENDER DIÁRIO DE CLASSE & FREQUÊNCIA (TAB 7 - FOTO 1)
     // =========================================================================
 
+    const MINUTOS_POR_AULA_SENAI = 45;
+
+    function getDiarioDatesForActiveClass() {
+      const crono = typeof getCronogramaDaTurmaAtiva === 'function' ? getCronogramaDaTurmaAtiva() : null;
+      if (crono && crono.matriz_aulas && Array.isArray(crono.matriz_aulas.dias) && crono.matriz_aulas.dias.length > 0) {
+        return crono.matriz_aulas.dias.map((d, idx) => {
+          const dt = new Date(d.dataISO + 'T00:00:00');
+          const dd = String(dt.getDate()).padStart(2, '0');
+          const mm = String(dt.getMonth() + 1).padStart(2, '0');
+          const infoAssunto = typeof obterAssuntoPrevistoParaData === 'function' ? obterAssuntoPrevistoParaData(d.dataISO) : null;
+          return {
+            key: d.dataISO,
+            dataISO: d.dataISO,
+            dateStr: `${dd}/${mm}`,
+            day: d.diaSemana || (typeof NOMES_DIAS_SEMANA_CURTO !== 'undefined' ? NOMES_DIAS_SEMANA_CURTO[dt.getDay()] : ''),
+            period: `${d.qa || 5}a`,
+            qa: parseInt(d.qa, 10) || 5,
+            assuntoNome: infoAssunto ? infoAssunto.assunto.nome : '',
+            assuntoTipo: infoAssunto ? infoAssunto.status : '',
+            executado: infoAssunto ? infoAssunto.executado : false,
+            fromCronograma: true
+          };
+        });
+      }
+      return DEFAULT_DIARIO_DATES.map(d => ({
+        ...d,
+        dataISO: d.key,
+        qa: 5,
+        assuntoNome: '',
+        assuntoTipo: '',
+        executado: false,
+        fromCronograma: false
+      }));
+    }
+
+    // Interpreta P (presença cheia), F (falta cheia), A (atestado), T (atraso = qa-1), ou parcial "3/5"
+    function interpretarRegistroPresencaDiario(val, qaDia) {
+      const qa = parseInt(qaDia, 10) || 5;
+      if (!val || val === 'P') return { presencas: qa, faltas: 0, atestados: 0, atrasos: 0, label: 'P', tipo: 'P' };
+      if (val === 'F') return { presencas: 0, faltas: qa, atestados: 0, atrasos: 0, label: 'F', tipo: 'F' };
+      if (val === 'A') return { presencas: qa, faltas: 0, atestados: qa, atrasos: 0, label: 'A', tipo: 'A' };
+      if (val === 'T') return { presencas: Math.max(0, qa - 1), faltas: 1, atestados: 0, atrasos: 1, label: 'T', tipo: 'T' };
+      if (typeof val === 'string' && val.includes('/')) {
+        const [pStr] = val.split('/');
+        const pres = Math.min(qa, Math.max(0, parseInt(pStr, 10) || 0));
+        return { presencas: pres, faltas: qa - pres, atestados: 0, atrasos: pres < qa && pres > 0 ? 1 : 0, label: `${pres}/${qa}`, tipo: 'PARCIAL' };
+      }
+      return { presencas: qa, faltas: 0, atestados: 0, atrasos: 0, label: String(val), tipo: 'P' };
+    }
+
     function renderDiario() {
       const activeClass = getActiveClass();
       const students = getActiveStudents();
@@ -10774,43 +11349,56 @@ Instruções do Sistema:
       const docEl = document.getElementById("diario-docentes-badge");
       if (docEl) docEl.innerHTML = `<i class="fa-solid fa-user-tie text-emerald-600"></i> Titular: <strong>${titular}</strong> | Reserva: <strong>${reserva}</strong>`;
 
+      const dates = getDiarioDatesForActiveClass();
+
       if (!appData.attendance) appData.attendance = {};
       if (!appData.attendance[appData.activeClassId]) {
         appData.attendance[appData.activeClassId] = {};
-        students.forEach((student, idx) => {
+        students.forEach(student => {
           appData.attendance[appData.activeClassId][student.id] = {
-            f1: idx % 4 === 0 ? Math.floor(Math.random() * 15) + 1 : (idx % 3 === 0 ? 20 : 0),
-            f2: idx % 5 === 0 ? Math.floor(Math.random() * 20) + 3 : (idx % 2 === 0 ? 10 : 0),
-            atestados: 0,
-            atrasos: idx % 3 === 0 ? Math.floor(Math.random() * 40) + 10 : 0,
-            dates: {}
+            f1: 0, f2: 0, atestados: 0, atrasos: 0, dates: {}
           };
-          DEFAULT_DIARIO_DATES.forEach(d => {
-            const isFalta = (idx === 3 || idx === 7 || idx === 11 || idx === 15) && (d.period === "3" || d.period === "6" || d.period === "10");
-            appData.attendance[appData.activeClassId][student.id].dates[d.key] = isFalta ? "F" : "P";
-          });
         });
         saveStateToStorage();
       }
 
       const classAtt = appData.attendance[appData.activeClassId] || {};
-      const dates = DEFAULT_DIARIO_DATES;
+      const totalQaDiario = dates.reduce((acc, d) => acc + (d.qa || 5), 0);
       const totalBadge = document.getElementById("diario-total-aulas-badge");
-      if (totalBadge) totalBadge.textContent = `${dates.length} Aulas`;
+      if (totalBadge) totalBadge.textContent = `${dates.length} encontros (${totalQaDiario} QA • ${(totalQaDiario * MINUTOS_POR_AULA_SENAI / 60).toFixed(1).replace('.0','')}h)`;
+
+      const vinculoBadge = document.getElementById("diario-vinculo-crono-badge");
+      if (vinculoBadge) {
+        if (dates.length > 0 && dates[0].fromCronograma) {
+          vinculoBadge.className = "bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded font-bold";
+          vinculoBadge.innerHTML = `<i class="fa-solid fa-link mr-1"></i>Sincronizado ao Cronograma FR 93`;
+        } else {
+          vinculoBadge.className = "bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-bold cursor-pointer";
+          vinculoBadge.innerHTML = `<i class="fa-solid fa-calendar-plus mr-1"></i>Gere o Cronograma FR 93 para sincronizar`;
+          vinculoBadge.onclick = () => switchTab('cronograma');
+        }
+      }
 
       const datesHeader = document.getElementById("diario-dates-header");
-      if (datesHeader) datesHeader.colSpan = dates.length;
+      if (datesHeader) datesHeader.colSpan = Math.max(1, dates.length);
 
       const subheadersRow = document.getElementById("diario-subheaders-row");
       if (subheadersRow) {
         subheadersRow.innerHTML = `<th colspan="7" class="sticky-col border-r border-slate-200 bg-slate-50"></th>`;
         dates.forEach(d => {
           const th = document.createElement("th");
-          th.className = "py-1.5 px-2 text-center border-r border-slate-200 font-mono text-[10px] bg-slate-50";
+          th.className = `py-1.5 px-1.5 text-center border-r border-slate-200 font-mono text-[10px] min-w-[54px] cursor-pointer hover:bg-indigo-50 transition ${d.executado ? 'bg-sky-50/70' : 'bg-slate-50'}`;
+          th.title = `${d.dateStr} (${d.day}) • ${d.qa} aulas (${d.qa * MINUTOS_POR_AULA_SENAI} min)${d.assuntoNome ? `\nAssunto: ${d.assuntoNome}` : ''}\nClique para abrir o Plano de Aula desta data`;
+          th.onclick = () => {
+            if (typeof abrirModalPlanoDeAulaDia === 'function' && d.fromCronograma) {
+              abrirModalPlanoDeAulaDia(d.dataISO);
+            }
+          };
+          const shortTag = d.assuntoNome ? d.assuntoNome.substring(0, 8) : '';
           th.innerHTML = `
             <span class="block font-extrabold text-red-700 text-[11px] font-mono leading-tight">${d.dateStr || ''}</span>
-            <span class="block font-bold text-slate-700 text-[10px] leading-tight">${d.day}</span>
-            <span class="text-[9px] text-slate-400 leading-none">${d.period}</span>
+            <span class="block font-bold text-slate-700 text-[9px] leading-tight">${d.day} • ${d.qa}a</span>
+            ${shortTag ? `<span class="block text-[8px] px-1 rounded mt-0.5 truncate max-w-[50px] mx-auto ${d.executado ? 'bg-[#00B0F0] text-slate-950 font-black' : 'bg-slate-200 text-slate-700 font-bold'}">${d.executado ? '✓ ' : ''}${shortTag}</span>` : `<span class="text-[9px] text-slate-400 leading-none">${d.period || ''}</span>`}
           `;
           subheadersRow.appendChild(th);
         });
@@ -10825,37 +11413,86 @@ Instruções do Sistema:
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
 
-        const totalAtrasos = (stAtt.atrasos || 0) + (stAtt.f1 || 0);
+        let totalPresencasQA = 0;
+        let totalFaltasQA = 0;
+        let totalAtestadosQA = 0;
+        let totalQaLancados = 0;
+
+        dates.forEach(d => {
+          const val = stAtt.dates ? stAtt.dates[d.key] : undefined;
+          if (val !== undefined) {
+            const parsed = interpretarRegistroPresencaDiario(val, d.qa);
+            totalPresencasQA += parsed.presencas;
+            totalFaltasQA += parsed.faltas;
+            totalAtestadosQA += parsed.atestados;
+            totalQaLancados += d.qa;
+          }
+        });
+
+        const freqPct = totalQaLancados > 0 ? Math.round((totalPresencasQA / totalQaLancados) * 100) : 100;
+        const metricasDed = typeof calcularMetricasDedicacaoAluno === 'function' ? calcularMetricasDedicacaoAluno(student.id) : null;
+        const aproveitPct = metricasDed ? metricasDed.percentualAproveitamentoPresenca : 100;
+
+        const freqClass = freqPct < 75 ? 'bg-rose-100 text-rose-800 font-black' : 'bg-indigo-50 text-indigo-800 font-extrabold';
+        const dedClass = aproveitPct < 80 ? 'bg-amber-100 text-amber-900 font-black' : 'bg-teal-50 text-teal-800 font-extrabold';
 
         tr.innerHTML = `
           <td class="sticky-col py-2 px-2 text-center font-mono font-bold text-slate-700 bg-white border-r border-slate-200 z-10">${idx + 1}</td>
           <td class="sticky-col py-2 px-3 font-semibold text-slate-800 border-r border-slate-200 z-10 bg-white truncate max-w-[200px]" title="${student.name}">${student.name}</td>
-          <td class="py-2 px-2 text-center font-mono font-bold bg-red-50 text-red-700 border-r border-slate-200">${stAtt.f1 || 0}</td>
-          <td class="py-2 px-2 text-center font-mono font-bold bg-red-50 text-red-700 border-r border-slate-200">${stAtt.f2 || 0}</td>
-          <td class="py-2 px-2 text-center font-mono text-slate-600 bg-slate-50 border-r border-slate-200">${stAtt.atestados || 0}</td>
-          <td class="py-2 px-2 text-center font-mono text-amber-700 bg-amber-50 border-r border-slate-200">${stAtt.atrasos || 0}</td>
-          <td class="py-2 px-2 text-center font-mono font-bold bg-pink-50 text-pink-700 border-r border-slate-200">${totalAtrasos}</td>
+          <td class="py-2 px-2 text-center font-mono font-bold bg-emerald-50 text-emerald-800 border-r border-slate-200">${totalPresencasQA}</td>
+          <td class="py-2 px-2 text-center font-mono font-bold bg-red-50 text-red-700 border-r border-slate-200">${totalFaltasQA}</td>
+          <td class="py-2 px-2 text-center font-mono text-slate-600 bg-slate-50 border-r border-slate-200">${totalAtestadosQA}</td>
+          <td class="py-2 px-2 text-center font-mono border-r border-slate-200 ${freqClass}" title="${totalPresencasQA} de ${totalQaLancados} aulas lançadas">${freqPct}%</td>
+          <td class="py-2 px-2 text-center font-mono border-r border-slate-200 ${dedClass}" title="${metricasDed ? `Útil: ${formatarMinutosLegiveis(metricasDed.minutosEfetivosAproveitados)} | Banheiro/Dispersão: ${metricasDed.minutosBanheiro}m | Externo SESI: ${metricasDed.minutosSesi}m` : 'Tempo aproveitado em sala'}">${aproveitPct}%</td>
         `;
 
         dates.forEach(d => {
-          const currentVal = (stAtt.dates && stAtt.dates[d.key]) || "P";
+          const rawVal = stAtt.dates ? stAtt.dates[d.key] : undefined;
+          const displayVal = rawVal !== undefined ? rawVal : "—";
           const td = document.createElement("td");
           td.className = "py-1 px-1 text-center border-r border-slate-200";
 
           const btn = document.createElement("button");
-          btn.className = `w-7 h-7 rounded text-[11px] font-extrabold transition shadow-2xs ${getDiarioStatusClasses(currentVal)}`;
-          btn.textContent = currentVal;
-          btn.onclick = () => {
-            const nextVal = currentVal === "P" ? "F" : (currentVal === "F" ? "A" : (currentVal === "A" ? "T" : "P"));
+          btn.className = `min-w-[30px] h-7 px-1 rounded text-[10px] font-extrabold transition shadow-2xs cursor-pointer ${getDiarioStatusClasses(rawVal)}`;
+          btn.textContent = displayVal;
+          btn.title = `${student.name} • ${d.dateStr} (${d.qa} aulas)\nClique: alterna P → F → A → T\nClique direito (ou Shift+Clique): informar presença parcial (ex: 3 de ${d.qa})`;
+
+          const salvarPresencaCelula = (novoVal) => {
             if (!appData.attendance[appData.activeClassId][student.id]) {
               appData.attendance[appData.activeClassId][student.id] = { f1: 0, f2: 0, atestados: 0, atrasos: 0, dates: {} };
             }
             if (!appData.attendance[appData.activeClassId][student.id].dates) {
               appData.attendance[appData.activeClassId][student.id].dates = {};
             }
-            appData.attendance[appData.activeClassId][student.id].dates[d.key] = nextVal;
+            appData.attendance[appData.activeClassId][student.id].dates[d.key] = novoVal;
+            if (d.fromCronograma && typeof marcarExecutadoNoCronogramaPelaData === 'function') {
+              marcarExecutadoNoCronogramaPelaData(d.dataISO);
+            }
             saveStateToStorage();
             renderDiario();
+            if (typeof renderizarPainelSaidasSala === 'function') renderizarPainelSaidasSala();
+          };
+
+          btn.onclick = (ev) => {
+            if (ev.shiftKey) {
+              const parcial = prompt(`Quantas das ${d.qa} aulas ${student.name} frequentou em ${d.dateStr}? (0 a ${d.qa})`, String(Math.max(1, d.qa - 1)));
+              if (parcial !== null && parcial.trim() !== '') {
+                const n = Math.min(d.qa, Math.max(0, parseInt(parcial, 10) || 0));
+                salvarPresencaCelula(n === d.qa ? 'P' : (n === 0 ? 'F' : `${n}/${d.qa}`));
+              }
+              return;
+            }
+            const nextVal = !rawVal ? "P" : (rawVal === "P" ? "F" : (rawVal === "F" ? "A" : (rawVal === "A" ? "T" : "P")));
+            salvarPresencaCelula(nextVal);
+          };
+
+          btn.oncontextmenu = (ev) => {
+            ev.preventDefault();
+            const parcial = prompt(`Presença parcial para ${student.name} em ${d.dateStr}:\nQuantas das ${d.qa} aulas o aluno frequentou? (0 a ${d.qa})`, String(Math.max(1, d.qa - 1)));
+            if (parcial !== null && parcial.trim() !== '') {
+              const n = Math.min(d.qa, Math.max(0, parseInt(parcial, 10) || 0));
+              salvarPresencaCelula(n === d.qa ? 'P' : (n === 0 ? 'F' : `${n}/${d.qa}`));
+            }
           };
 
           td.appendChild(btn);
@@ -10871,6 +11508,7 @@ Instruções do Sistema:
     }
 
     function getDiarioStatusClasses(val) {
+      if (!val) return "bg-slate-100 text-slate-400 border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700";
       if (val === "P") return "bg-emerald-600 text-white hover:bg-emerald-700";
       if (val === "F") return "bg-red-600 text-white hover:bg-red-700";
       if (val === "A") return "bg-slate-500 text-white hover:bg-slate-600";
@@ -13546,13 +14184,13 @@ Instruções do Sistema:
         (activeClass.projetos || []).forEach(proj => {
           (proj.criterios || []).forEach(crit => {
             const key = `${turmaId}_${alunoId}_${crit.id}`;
-            const val = (appData.evaluations && appData.evaluations[key]) ? appData.evaluations[key] : 'S';
+            const val = normalizarMencaoMSEP(appData.evaluations ? appData.evaluations[key] : '');
             if (crit.critico) {
               totalCriticos++;
-              if (val === 'S') atingidosCriticos++;
+              if (val === 'C') atingidosCriticos++;
             } else {
               totalDesejaveis++;
-              if (val === 'S') atingidosDesejaveis++;
+              if (val === 'C') atingidosDesejaveis++;
             }
           });
         });
@@ -13601,44 +14239,54 @@ Instruções do Sistema:
         }
 
         if (containerCrit) {
+          if (!appData.selfEvaluations) appData.selfEvaluations = {};
           containerCrit.innerHTML = (activeClass.projetos || []).map(proj => `
             <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div>
-                  <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">${proj.id}</span>
+                  <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">${proj.id} • ${proj.modalidade || 'FORMATIVA'}</span>
                   <h4 class="font-display font-bold text-slate-900 text-base mt-1">${proj.nome}</h4>
                 </div>
-                <span class="text-xs text-slate-500 font-medium">${(proj.criterios || []).length} critérios avaliados</span>
+                <span class="text-[11px] text-slate-500 font-semibold">Legenda MSEP: <strong class="text-emerald-700">C = Realizou</strong> | <strong class="text-rose-700">R = Não Realizou</strong></span>
               </div>
               <div class="divide-y divide-slate-100">
                 ${(proj.criterios || []).map(crit => {
                   const key = `${turmaId}_${alunoId}_${crit.id}`;
-                  const val = (appData.evaluations && appData.evaluations[key]) ? appData.evaluations[key] : 'S';
-                  let statusHtml = '';
-                  if (val === 'S') {
-                    statusHtml = `<span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> ATINGIU [S]</span>`;
-                  } else if (val === 'R') {
-                    statusHtml = `<span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> EM RECUPERAÇÃO [R]</span>`;
+                  const valDocente = normalizarMencaoMSEP(appData.evaluations ? appData.evaluations[key] : '');
+                  const valAluno = normalizarMencaoMSEP(appData.selfEvaluations[key]);
+                  const divergencia = valAluno === 'C' && valDocente === 'R';
+
+                  let statusDocenteHtml = '';
+                  if (valDocente === 'C') {
+                    statusDocenteHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Docente: C</span>`;
+                  } else if (valDocente === 'R') {
+                    statusDocenteHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300 flex items-center gap-1"><i class="fa-solid fa-rotate"></i> Docente: R</span>`;
                   } else {
-                    statusHtml = `<span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-300 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark"></i> NÃO ATINGIU [N]</span>`;
+                    statusDocenteHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200">Docente: —</span>`;
                   }
 
                   return `
-                    <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${divergencia ? 'bg-purple-50/50 px-2 rounded-xl' : ''}">
                       <div class="flex items-start gap-2.5">
                         <span class="font-mono text-xs font-bold text-slate-400 mt-0.5">${crit.id}</span>
                         <div>
                           <div class="flex items-center gap-2 flex-wrap">
                             ${crit.critico ?
-                              `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 uppercase">Critério Crítico</span>` :
-                              `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 uppercase">Critério Desejável</span>`
+                              `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 uppercase">★ Crítico</span>` :
+                              `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 uppercase">☆ Desejável</span>`
                             }
                             <span class="text-xs font-semibold text-slate-800">${crit.texto}</span>
+                            ${divergencia ? '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-purple-600 text-white">Revise com o Professor</span>' : ''}
                           </div>
                         </div>
                       </div>
-                      <div class="flex-shrink-0 self-end sm:self-center">
-                        ${statusHtml}
+                      <div class="flex items-center gap-2 flex-shrink-0 self-end lg:self-center">
+                        <div class="flex items-center gap-1 bg-blue-50/70 border border-blue-200 rounded-lg px-2 py-1">
+                          <span class="text-[10px] font-bold text-blue-900 mr-1">Minha Autoavaliação:</span>
+                          <button type="button" onclick="registrarAutoAvaliacaoAluno('${crit.id}', 'C')" class="px-2 py-0.5 rounded text-[11px] font-black cursor-pointer transition ${valAluno === 'C' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-300 hover:bg-emerald-50'}">C</button>
+                          <button type="button" onclick="registrarAutoAvaliacaoAluno('${crit.id}', 'R')" class="px-2 py-0.5 rounded text-[11px] font-black cursor-pointer transition ${valAluno === 'R' ? 'bg-rose-600 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-300 hover:bg-rose-50'}">R</button>
+                        </div>
+                        ${statusDocenteHtml}
                       </div>
                     </div>
                   `;
@@ -14390,74 +15038,242 @@ Instruções do Sistema:
       });
     }
 
-    async function carregarCronogramaTurma() {
-      const activeClass = getActiveClass();
-      const turmaId = appData.activeClassId;
+    const NOMES_DIAS_SEMANA_CURTO = ['Dom', '2ª Feira', '3ª Feira', '4ª Feira', '5ª Feira', '6ª Feira', 'Sábado'];
 
+    function obterDiasSemanaCronogramaSelecionados() {
+      const cbs = Array.from(document.querySelectorAll('.crono-dia-cb:checked')).map(cb => parseInt(cb.value, 10)).filter(n => !isNaN(n));
+      if (cbs.length > 0) {
+        const hidden = document.getElementById('cronoDiaSemana');
+        if (hidden) hidden.value = cbs.join(',');
+        return cbs;
+      }
+      const hiddenVal = document.getElementById('cronoDiaSemana')?.value || '3';
+      return hiddenVal.split(',').map(d => parseInt(d, 10)).filter(n => !isNaN(n));
+    }
+
+    function marcarCheckboxesDiasSemanaCrono(diasStr) {
+      const lista = String(diasStr || '3').split(',').map(s => s.trim());
+      document.querySelectorAll('.crono-dia-cb').forEach(cb => {
+        cb.checked = lista.includes(String(cb.value));
+      });
+      const hidden = document.getElementById('cronoDiaSemana');
+      if (hidden) hidden.value = lista.join(',');
+    }
+
+    function formatarDiasSemanaTexto(diasStr) {
+      const lista = String(diasStr || '3').split(',').map(n => parseInt(n, 10)).filter(n => !isNaN(n));
+      if (lista.length === 0) return '4ª Feira';
+      return lista.map(d => NOMES_DIAS_SEMANA_CURTO[d] || d).join(', ');
+    }
+
+    function aplicarPresetRegimeCronograma() {
+      const regime = document.getElementById('cronoRegimeCurso')?.value || 'semestral';
+      const inpIni = document.getElementById('cronoDataInicio');
+      const inpFim = document.getElementById('cronoDataFim');
+      const inpSem = document.getElementById('cronoSemestre');
+      const anoAtual = new Date().getFullYear();
+      const baseInicio = inpIni && inpIni.value ? new Date(inpIni.value + 'T00:00:00') : new Date(anoAtual, 0, 26);
+
+      const fim = new Date(baseInicio);
+      if (regime === 'mensal') {
+        fim.setDate(fim.getDate() + 30);
+        if (inpSem) inpSem.value = `Mensal — ${NOMES_MESES_PT[baseInicio.getMonth()]}/${baseInicio.getFullYear()}`;
+        marcarCheckboxesDiasSemanaCrono('1,2,3,4,5');
+      } else if (regime === 'anual') {
+        fim.setFullYear(fim.getFullYear(), 11, 15);
+        if (inpSem) inpSem.value = `Anual / ${baseInicio.getFullYear()}`;
+        marcarCheckboxesDiasSemanaCrono('3');
+      } else {
+        fim.setMonth(fim.getMonth() + 5);
+        if (inpSem) inpSem.value = `${baseInicio.getMonth() < 6 ? '1º' : '2º'} Semestre / ${baseInicio.getFullYear()}`;
+        marcarCheckboxesDiasSemanaCrono('3');
+      }
+
+      if (inpFim) {
+        const y = fim.getFullYear();
+        const m = String(fim.getMonth() + 1).padStart(2, '0');
+        const d = String(fim.getDate()).padStart(2, '0');
+        inpFim.value = `${y}-${m}-${d}`;
+      }
+      if (cronoDadosTurma) {
+        cronoDadosTurma.regime = regime;
+      }
+    }
+
+    function atualizarBadgeGovernancaCronograma() {
+      const badge = document.getElementById('cronoBadgeGovernanca');
+      const btnHom = document.getElementById('btnHomologarCronograma');
+      if (!badge || !cronoDadosTurma) return;
+      const autor = cronoDadosTurma.elaborado_por || cronoDadosTurma.docente_titular || (currentUser && currentUser.name) || 'Docente';
+      const perfil = cronoDadosTurma.perfil_elaborador || ((currentUser && (currentUser.role === 'admin' || currentUser.role === 'coordenador')) ? 'Coordenador' : 'Docente');
+      const homologado = Boolean(cronoDadosTurma.homologado_coordenacao);
+      if (homologado) {
+        badge.className = 'bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5';
+        badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Homologado (${cronoDadosTurma.homologado_por || 'Coordenação'}) • ${perfil}: ${autor}`;
+        if (btnHom) {
+          btnHom.innerHTML = `<i class="fa-solid fa-check-double"></i> Homologado`;
+        }
+      } else {
+        badge.className = 'bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5';
+        badge.innerHTML = `<i class="fa-solid fa-user-pen text-indigo-600"></i> ${perfil}: ${autor} (Aguardando Homologação)`;
+        if (btnHom) {
+          btnHom.innerHTML = `<i class="fa-solid fa-stamp"></i> Homologar (Coord.)`;
+        }
+      }
+    }
+
+    function homologarCronogramaCoordenacao() {
+      if (!cronoDadosTurma) inicializarEstruturaPadraoCronograma();
+      const nome = (currentUser && currentUser.name) ? currentUser.name : 'Coordenação Pedagógica';
+      cronoDadosTurma.homologado_coordenacao = !cronoDadosTurma.homologado_coordenacao;
+      cronoDadosTurma.homologado_por = cronoDadosTurma.homologado_coordenacao ? nome : '';
+      cronoDadosTurma.homologado_em = cronoDadosTurma.homologado_coordenacao ? new Date().toISOString() : '';
+      atualizarBadgeGovernancaCronograma();
+      salvarCronogramaAtual(false);
+      alert(cronoDadosTurma.homologado_coordenacao
+        ? `✅ Cronograma FR 93 homologado por ${nome}!`
+        : 'ℹ️ Homologação removida para nova edição.');
+    }
+
+    function getCronogramaDaTurmaAtiva() {
+      const turmaId = appData.activeClassId;
+      if (!appData.cronogramas) appData.cronogramas = {};
+      if (cronoDadosTurma && cronoDadosTurma.id_turma === turmaId) {
+        appData.cronogramas[turmaId] = cronoDadosTurma;
+        return cronoDadosTurma;
+      }
+      if (appData.cronogramas[turmaId]) {
+        cronoDadosTurma = appData.cronogramas[turmaId];
+        return cronoDadosTurma;
+      }
       try {
-        const res = await fetch(`/api/cronogramas?turma=${turmaId}`);
-        if (res.ok) {
-          const list = await res.json();
-          if (Array.isArray(list) && list.length > 0) {
-            cronoDadosTurma = list[0];
+        const localStr = localStorage.getItem(`senai_cronograma_${turmaId}`);
+        if (localStr) {
+          const parsed = JSON.parse(localStr);
+          if (parsed && parsed.matriz_aulas) {
+            cronoDadosTurma = parsed;
+            appData.cronogramas[turmaId] = parsed;
+            return cronoDadosTurma;
           }
         }
-      } catch (e) {
-        console.warn("Uso local para cronograma:", e);
+      } catch (e) {}
+      return null;
+    }
+
+    async function carregarCronogramaTurma() {
+      const turmaId = appData.activeClassId;
+      if (!appData.cronogramas) appData.cronogramas = {};
+
+      let encontrado = appData.cronogramas[turmaId] || null;
+
+      if (!encontrado) {
+        try {
+          const res = await fetch(`/api/cronogramas?turma=${encodeURIComponent(turmaId)}`);
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list) && list.length > 0 && list[0].id_turma === turmaId) {
+              encontrado = list[0];
+            }
+          }
+        } catch (e) {
+          console.warn("Uso local para cronograma:", e);
+        }
       }
+
+      if (!encontrado) {
+        try {
+          const localStr = localStorage.getItem(`senai_cronograma_${turmaId}`);
+          if (localStr) encontrado = JSON.parse(localStr);
+        } catch (e) {}
+      }
+
+      cronoDadosTurma = encontrado;
 
       if (!cronoDadosTurma || cronoDadosTurma.id_turma !== turmaId) {
-        // Inicializa estrutura padrão com base na UC ativa
         inicializarEstruturaPadraoCronograma();
       } else {
-        // Atualiza campos de formulário
-        if (cronoDadosTurma.semestre) document.getElementById('cronoSemestre').value = cronoDadosTurma.semestre;
-        if (cronoDadosTurma.docente_titular) document.getElementById('cronoDocente').value = cronoDadosTurma.docente_titular;
-        if (cronoDadosTurma.data_inicio) document.getElementById('cronoDataInicio').value = cronoDadosTurma.data_inicio;
-        if (cronoDadosTurma.data_fim) document.getElementById('cronoDataFim').value = cronoDadosTurma.data_fim;
-        if (cronoDadosTurma.dias_semana) document.getElementById('cronoDiaSemana').value = cronoDadosTurma.dias_semana;
+        appData.cronogramas[turmaId] = cronoDadosTurma;
+        if (cronoDadosTurma.regime && document.getElementById('cronoRegimeCurso')) {
+          document.getElementById('cronoRegimeCurso').value = cronoDadosTurma.regime;
+        }
+        if (cronoDadosTurma.semestre && document.getElementById('cronoSemestre')) {
+          document.getElementById('cronoSemestre').value = cronoDadosTurma.semestre;
+        }
+        if (cronoDadosTurma.docente_titular && document.getElementById('cronoDocente')) {
+          document.getElementById('cronoDocente').value = cronoDadosTurma.docente_titular;
+        }
+        if (cronoDadosTurma.data_inicio && document.getElementById('cronoDataInicio')) {
+          document.getElementById('cronoDataInicio').value = cronoDadosTurma.data_inicio;
+        }
+        if (cronoDadosTurma.data_fim && document.getElementById('cronoDataFim')) {
+          document.getElementById('cronoDataFim').value = cronoDadosTurma.data_fim;
+        }
+        if (cronoDadosTurma.feriados && document.getElementById('cronoFeriados')) {
+          document.getElementById('cronoFeriados').value = cronoDadosTurma.feriados;
+        }
+        if (cronoDadosTurma.qa_por_dia && document.getElementById('cronoQaPorAula')) {
+          document.getElementById('cronoQaPorAula').value = cronoDadosTurma.qa_por_dia;
+        }
+        marcarCheckboxesDiasSemanaCrono(cronoDadosTurma.dias_semana || '3');
       }
 
+      atualizarBadgeGovernancaCronograma();
       renderCronogramaMsep();
       renderTabelaNiveisDesempenho();
+      if (typeof renderDiario === 'function') renderDiario();
     }
 
     function inicializarEstruturaPadraoCronograma() {
       const activeClass = getActiveClass();
-      const docenteTitular = activeClass.docenteTitular || currentUser.name || "Alexandre Felix de Araujo";
-      document.getElementById('cronoDocente').value = docenteTitular;
+      const docenteTitular = activeClass.docenteTitular || (currentUser && currentUser.name) || "Docente SENAI";
+      const inpDoc = document.getElementById('cronoDocente');
+      if (inpDoc) inpDoc.value = docenteTitular;
 
       const assuntosIniciais = [];
 
-      // Importa situações de aprendizagem da UC
-      (activeClass.projetos || []).forEach(p => {
+      // Importa situações de aprendizagem ou conhecimentos da UC
+      (activeClass.projetos || []).forEach((p, idx) => {
+        const totalProjs = (activeClass.projetos || []).length || 1;
+        const chNum = parseInt(activeClass.chUC, 10) || 60;
+        const qaEstimada = Math.max(5, Math.round((chNum / 0.75) / totalProjs));
         assuntosIniciais.push({
-          id: p.id,
+          id: p.id || `assunto-${idx + 1}`,
           nome: p.nome || p.descricao,
-          qa_total: 10,
-          celulas: {}
+          qa_total: qaEstimada,
+          celulas: {},
+          executado: {}
         });
       });
 
       if (assuntosIniciais.length === 0) {
         assuntosIniciais.push(
-          { id: 'assunto-1', nome: '1. Resolução da situação problema formativa', qa_total: 20, celulas: {} },
-          { id: 'assunto-2', nome: '2. Fundamentos técnicos e operacionais', qa_total: 15, celulas: {} },
-          { id: 'assunto-3', nome: '3. Prática orientada e medições em laboratório', qa_total: 15, celulas: {} },
-          { id: 'assunto-4', nome: '4. Resolução da situação problema somativa', qa_total: 10, celulas: {} }
+          { id: 'assunto-1', nome: '1. Planejamento e Fundamentos da UC', qa_total: 10, celulas: {}, executado: {} },
+          { id: 'assunto-2', nome: '2. Desenvolvimento Prático (Situação Formativa)', qa_total: 25, celulas: {}, executado: {} },
+          { id: 'assunto-3', nome: '3. Validação Técnica e Qualidade', qa_total: 15, celulas: {}, executado: {} },
+          { id: 'assunto-4', nome: '4. Entrega Final (Situação Somativa)', qa_total: 10, celulas: {}, executado: {} }
         );
       }
+
+      const perfilAtual = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'coordenador')) ? 'Coordenador' : 'Docente';
+      const diasSel = obterDiasSemanaCronogramaSelecionados().join(',') || '3';
 
       cronoDadosTurma = {
         id: `crono-${appData.activeClassId}`,
         id_turma: appData.activeClassId,
         id_uc: activeClass.uc,
-        semestre: document.getElementById('cronoSemestre').value || '1º Semestre / 2026',
+        regime: document.getElementById('cronoRegimeCurso')?.value || 'semestral',
+        semestre: document.getElementById('cronoSemestre')?.value || '1º Período / 2026',
         docente_titular: docenteTitular,
-        dias_semana: document.getElementById('cronoDiaSemana').value || '4',
-        data_inicio: document.getElementById('cronoDataInicio').value || '2026-01-26',
-        data_fim: document.getElementById('cronoDataFim').value || '2026-06-23',
-        qa_total: parseInt(activeClass.chUC) || 60,
+        elaborado_por: (currentUser && currentUser.name) || docenteTitular,
+        perfil_elaborador: perfilAtual,
+        homologado_coordenacao: false,
+        dias_semana: diasSel,
+        feriados: document.getElementById('cronoFeriados')?.value || '',
+        qa_por_dia: parseInt(document.getElementById('cronoQaPorAula')?.value, 10) || 5,
+        data_inicio: document.getElementById('cronoDataInicio')?.value || '2026-01-26',
+        data_fim: document.getElementById('cronoDataFim')?.value || '2026-06-23',
+        qa_total: parseInt(activeClass.chUC, 10) || 60,
+        planos_aula: {},
         matriz_aulas: {
           dias: [],
           assuntos: assuntosIniciais
@@ -14465,21 +15281,46 @@ Instruções do Sistema:
         niveis_desempenho: []
       };
 
+      if (!appData.cronogramas) appData.cronogramas = {};
+      appData.cronogramas[appData.activeClassId] = cronoDadosTurma;
+
       gerarDatasCronograma(false);
+      distribuirAssuntosAutomaticamenteNoCronograma(false);
+    }
+
+    function parseFeriadosCronograma(str) {
+      const set = new Set();
+      if (!str) return set;
+      str.split(/[,;\n]+/).forEach(item => {
+        const clean = item.trim();
+        if (!clean) return;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+          set.add(clean);
+        } else if (/^\d{2}\/\d{2}\/\d{4}$/.test(clean)) {
+          const [dd, mm, yyyy] = clean.split('/');
+          set.add(`${yyyy}-${mm}-${dd}`);
+        }
+      });
+      return set;
     }
 
     function gerarDatasCronograma(salvarAutomatico = true) {
-      const dataInicioStr = document.getElementById('cronoDataInicio').value;
-      const dataFimStr = document.getElementById('cronoDataFim').value;
-      const diasSemanaVal = document.getElementById('cronoDiaSemana').value;
-      const qaPorAula = parseInt(document.getElementById('cronoQaPorAula').value) || 5;
+      const dataInicioStr = document.getElementById('cronoDataInicio')?.value;
+      const dataFimStr = document.getElementById('cronoDataFim')?.value;
+      const diasSemanaArray = obterDiasSemanaCronogramaSelecionados();
+      const qaPorAula = parseInt(document.getElementById('cronoQaPorAula')?.value, 10) || 5;
+      const feriadosStr = document.getElementById('cronoFeriados')?.value || '';
+      const feriadosSet = parseFeriadosCronograma(feriadosStr);
 
       if (!dataInicioStr || !dataFimStr) {
         alert("Preencha as datas de início e término das aulas.");
         return;
       }
+      if (diasSemanaArray.length === 0) {
+        alert("Selecione pelo menos um dia da semana para a turma.");
+        return;
+      }
 
-      const diasSemanaArray = diasSemanaVal.split(',').map(d => parseInt(d));
       const start = new Date(dataInicioStr + 'T00:00:00');
       const end = new Date(dataFimStr + 'T00:00:00');
 
@@ -14499,30 +15340,175 @@ Instruções do Sistema:
           const diaNum = String(current.getDate()).padStart(2, '0');
           const dataISO = `${ano}-${String(mesIdx + 1).padStart(2, '0')}-${diaNum}`;
 
-          diasGerados.push({
-            dataISO: dataISO,
-            diaNum: diaNum,
-            mesNome: NOMES_MESES_PT[mesIdx],
-            mesIdx: mesIdx,
-            qa: qaPorAula
-          });
+          if (!feriadosSet.has(dataISO)) {
+            diasGerados.push({
+              dataISO: dataISO,
+              diaNum: diaNum,
+              mesNome: NOMES_MESES_PT[mesIdx],
+              mesIdx: mesIdx,
+              ano: ano,
+              diaSemana: NOMES_DIAS_SEMANA_CURTO[diaSemanaJS],
+              qa: qaPorAula
+            });
+          }
         }
         current.setDate(current.getDate() + 1);
       }
 
       if (!cronoDadosTurma) cronoDadosTurma = {};
       if (!cronoDadosTurma.matriz_aulas) cronoDadosTurma.matriz_aulas = { assuntos: [] };
+      if (!cronoDadosTurma.planos_aula) cronoDadosTurma.planos_aula = {};
+      cronoDadosTurma.id_turma = appData.activeClassId;
+      cronoDadosTurma.regime = document.getElementById('cronoRegimeCurso')?.value || 'semestral';
       cronoDadosTurma.matriz_aulas.dias = diasGerados;
-      cronoDadosTurma.semestre = document.getElementById('cronoSemestre').value;
-      cronoDadosTurma.docente_titular = document.getElementById('cronoDocente').value;
-      cronoDadosTurma.dias_semana = diasSemanaVal;
+      cronoDadosTurma.semestre = document.getElementById('cronoSemestre')?.value || '1º Período / 2026';
+      cronoDadosTurma.docente_titular = document.getElementById('cronoDocente')?.value || '';
+      cronoDadosTurma.dias_semana = diasSemanaArray.join(',');
+      cronoDadosTurma.feriados = feriadosStr;
+      cronoDadosTurma.qa_por_dia = qaPorAula;
       cronoDadosTurma.data_inicio = dataInicioStr;
       cronoDadosTurma.data_fim = dataFimStr;
 
+      if (!appData.cronogramas) appData.cronogramas = {};
+      appData.cronogramas[appData.activeClassId] = cronoDadosTurma;
+
       renderCronogramaMsep();
+      if (typeof renderDiario === 'function') renderDiario();
       if (salvarAutomatico) {
         salvarCronogramaAtual(false);
       }
+    }
+
+    function distribuirAssuntosAutomaticamenteNoCronograma(exibirAviso = true) {
+      if (!cronoDadosTurma || !cronoDadosTurma.matriz_aulas) return;
+      const dias = cronoDadosTurma.matriz_aulas.dias || [];
+      const assuntos = cronoDadosTurma.matriz_aulas.assuntos || [];
+      if (dias.length === 0 || assuntos.length === 0) return;
+
+      const totalQaAssuntos = assuntos.reduce((s, a) => s + (parseInt(a.qa_total, 10) || 10), 0) || 1;
+      let cursorDia = 0;
+
+      assuntos.forEach((assunto, idx) => {
+        if (!assunto.celulas) assunto.celulas = {};
+        if (!assunto.executado) assunto.executado = {};
+        assunto.celulas = {};
+
+        const peso = (parseInt(assunto.qa_total, 10) || 10) / totalQaAssuntos;
+        let qtdDias = idx === assuntos.length - 1
+          ? Math.max(1, dias.length - cursorDia)
+          : Math.max(1, Math.round(peso * dias.length));
+
+        const nomeLower = (assunto.nome || '').toLowerCase();
+        let tipoFaixa = 'PREVISTO';
+        if (nomeLower.includes('somativa') || nomeLower.includes('encerramento') || nomeLower.includes('implantação') || idx === assuntos.length - 1) {
+          tipoFaixa = 'SOMATIVA';
+        } else if (nomeLower.includes('formativa')) {
+          tipoFaixa = 'FORMATIVA';
+        }
+
+        for (let k = 0; k < qtdDias && cursorDia < dias.length; k++) {
+          assunto.celulas[dias[cursorDia].dataISO] = tipoFaixa;
+          cursorDia++;
+        }
+      });
+
+      renderCronogramaMsep();
+      if (typeof renderDiario === 'function') renderDiario();
+      if (exibirAviso) {
+        salvarCronogramaAtual(false);
+        alert('✅ Gantt do Cronograma preenchido automaticamente conforme a carga horária (QA) de cada assunto!');
+      }
+    }
+
+    function obterAssuntoPrevistoParaData(dataISO) {
+      const crono = getCronogramaDaTurmaAtiva();
+      if (!crono || !crono.matriz_aulas || !crono.matriz_aulas.assuntos) return null;
+      for (const assunto of crono.matriz_aulas.assuntos) {
+        if (assunto.celulas && assunto.celulas[dataISO]) {
+          return { assunto, status: assunto.celulas[dataISO], executado: Boolean(assunto.executado && assunto.executado[dataISO]) };
+        }
+      }
+      return null;
+    }
+
+    function marcarExecutadoNoCronogramaPelaData(dataISO) {
+      const crono = getCronogramaDaTurmaAtiva();
+      if (!crono || !crono.matriz_aulas || !crono.matriz_aulas.assuntos) return;
+      let marcou = false;
+      crono.matriz_aulas.assuntos.forEach(assunto => {
+        if (!assunto.executado) assunto.executado = {};
+        if (assunto.celulas && assunto.celulas[dataISO]) {
+          assunto.executado[dataISO] = true;
+          marcou = true;
+        }
+      });
+      if (!marcou && crono.matriz_aulas.assuntos.length > 0) {
+        const primeiro = crono.matriz_aulas.assuntos[0];
+        if (!primeiro.executado) primeiro.executado = {};
+        primeiro.executado[dataISO] = true;
+      }
+      if (!appData.cronogramas) appData.cronogramas = {};
+      appData.cronogramas[appData.activeClassId] = crono;
+      renderCronogramaMsep();
+    }
+
+    function abrirModalPlanoDeAulaDia(dataISO) {
+      const crono = getCronogramaDaTurmaAtiva();
+      if (!crono) return;
+      if (!crono.planos_aula) crono.planos_aula = {};
+      const diaObj = (crono.matriz_aulas?.dias || []).find(d => d.dataISO === dataISO);
+      const plano = crono.planos_aula[dataISO] || {};
+      const activeClass = getActiveClass();
+      const previsto = obterAssuntoPrevistoParaData(dataISO);
+
+      document.getElementById('planoAulaDataISO').value = dataISO;
+      document.getElementById('planoAulaDiaTituloData').textContent = `${formatarDataBr(dataISO)}${diaObj ? ` (${diaObj.diaSemana})` : ''}`;
+      document.getElementById('planoAulaQA').value = plano.qa || (diaObj ? diaObj.qa : 5);
+      document.getElementById('planoAulaFuncaoAval').value = plano.funcaoAval || (previsto && previsto.status === 'SOMATIVA' ? 'SOMATIVA' : 'FORMATIVA');
+      document.getElementById('planoAulaInstrumento').value = plano.instrumento || 'Lista de Verificação / Rubrica Prática';
+      document.getElementById('planoAulaCapacidades').value = plano.capacidades || (activeClass.capacidadesTecnicas || []).slice(0, 2).join('\n');
+      document.getElementById('planoAulaConhecimentos').value = plano.conhecimentos || (previsto ? previsto.assunto.nome : '');
+      document.getElementById('planoAulaEstrategias').value = plano.estrategias || 'Exposição dialogada e prática orientada em ambiente de laboratório/oficina.';
+      document.getElementById('planoAulaRecursos').value = plano.recursos || 'Computadores, softwares técnicos, equipamentos de oficina/estúdio e ambiente virtual.';
+      document.getElementById('planoAulaCriterios').value = plano.criterios || '';
+      document.getElementById('planoAulaReferencias').value = plano.referencias || 'Plano de Curso SENAI & Material Didático MSEP.';
+
+      document.getElementById('modalPlanoDeAulaDia').classList.remove('hidden');
+    }
+
+    function fecharModalPlanoDeAulaDia() {
+      document.getElementById('modalPlanoDeAulaDia')?.classList.add('hidden');
+    }
+
+    function salvarPlanoDeAulaDia() {
+      const crono = getCronogramaDaTurmaAtiva();
+      if (!crono) return;
+      const dataISO = document.getElementById('planoAulaDataISO').value;
+      if (!dataISO) return;
+      if (!crono.planos_aula) crono.planos_aula = {};
+
+      const qaVal = parseInt(document.getElementById('planoAulaQA').value, 10) || 5;
+      crono.planos_aula[dataISO] = {
+        qa: qaVal,
+        funcaoAval: document.getElementById('planoAulaFuncaoAval').value,
+        instrumento: document.getElementById('planoAulaInstrumento').value.trim(),
+        capacidades: document.getElementById('planoAulaCapacidades').value.trim(),
+        conhecimentos: document.getElementById('planoAulaConhecimentos').value.trim(),
+        estrategias: document.getElementById('planoAulaEstrategias').value.trim(),
+        recursos: document.getElementById('planoAulaRecursos').value.trim(),
+        criterios: document.getElementById('planoAulaCriterios').value.trim(),
+        referencias: document.getElementById('planoAulaReferencias').value.trim(),
+        atualizadoEm: new Date().toISOString()
+      };
+
+      const diaObj = (crono.matriz_aulas?.dias || []).find(d => d.dataISO === dataISO);
+      if (diaObj) diaObj.qa = qaVal;
+
+      fecharModalPlanoDeAulaDia();
+      renderCronogramaMsep();
+      if (typeof renderDiario === 'function') renderDiario();
+      salvarCronogramaAtual(false);
+      alert(`✅ Plano de Aula de ${formatarDataBr(dataISO)} salvo e vinculado ao Cronograma & Diário!`);
     }
 
     function renderCronogramaMsep() {
@@ -14531,19 +15517,22 @@ Instruções do Sistema:
         if (!tabela) return;
 
         const activeClass = getActiveClass();
-        const dias = (cronoDadosTurma && cronoDadosTurma.matriz_aulas && cronoDadosTurma.matriz_aulas.dias) ? cronoDadosTurma.matriz_aulas.dias : [];
-        const assuntos = (cronoDadosTurma && cronoDadosTurma.matriz_aulas && cronoDadosTurma.matriz_aulas.assuntos) ? cronoDadosTurma.matriz_aulas.assuntos : [];
+        const crono = getCronogramaDaTurmaAtiva();
+        const dias = (crono && crono.matriz_aulas && crono.matriz_aulas.dias) ? crono.matriz_aulas.dias : [];
+        const assuntos = (crono && crono.matriz_aulas && crono.matriz_aulas.assuntos) ? crono.matriz_aulas.assuntos : [];
+        const planos = (crono && crono.planos_aula) ? crono.planos_aula : {};
+        const regime = (crono && crono.regime) || document.getElementById('cronoRegimeCurso')?.value || 'semestral';
+        const labelRegimeTotal = regime === 'mensal' ? 'mês' : (regime === 'anual' ? 'ano' : 'semestre');
 
-        // Atualiza cabeçalho oficial de forma segura
         const elUC = document.getElementById('printCronoUC');
         if (elUC) elUC.textContent = activeClass.uc || '---';
 
         const elCurso = document.getElementById('printCronoCursoTurma');
-        if (elCurso) elCurso.textContent = `Curso: ${activeClass.curso || 'SENAI'} | Turma: ${activeClass.id || appData.activeClassId}`;
+        if (elCurso) elCurso.textContent = `${activeClass.curso || 'SENAI'} | Turma: ${activeClass.id || appData.activeClassId} | Regime: ${regime.toUpperCase()}`;
 
         const elSem = document.getElementById('printCronoSemestre');
         const inpSem = document.getElementById('cronoSemestre');
-        if (elSem) elSem.textContent = (inpSem && inpSem.value) ? inpSem.value : '1º Semestre / 2026';
+        if (elSem) elSem.textContent = (inpSem && inpSem.value) ? inpSem.value : '1º Período / 2026';
 
         const elIni = document.getElementById('printCronoInicio');
         const inpIni = document.getElementById('cronoDataInicio');
@@ -14554,180 +15543,230 @@ Instruções do Sistema:
         if (elFim) elFim.textContent = formatarDataBr(inpFim ? inpFim.value : '');
 
         const elDiaSem = document.getElementById('printCronoDiaSemana');
-        const selDiaSem = document.getElementById('cronoDiaSemana');
-        if (elDiaSem && selDiaSem && selDiaSem.options && selDiaSem.selectedIndex >= 0 && selDiaSem.options[selDiaSem.selectedIndex]) {
-          elDiaSem.textContent = selDiaSem.options[selDiaSem.selectedIndex].text;
+        if (elDiaSem) {
+          elDiaSem.textContent = formatarDiasSemanaTexto(crono ? crono.dias_semana : obterDiasSemanaCronogramaSelecionados().join(','));
         }
 
         const elDoc = document.getElementById('printCronoDocente');
         const inpDoc = document.getElementById('cronoDocente');
-        if (elDoc) elDoc.textContent = (inpDoc && inpDoc.value) ? inpDoc.value : (activeClass.docentes || '---');
+        if (elDoc) elDoc.textContent = (inpDoc && inpDoc.value) ? inpDoc.value : (activeClass.docenteTitular || '---');
 
-        // Agrupa dias por mês para o cabeçalho (com colspans)
+        atualizarBadgeGovernancaCronograma();
+
         const mesesAgrupados = [];
         dias.forEach(d => {
           if (!d) return;
-          const mes = d.mesNome || 'Mês';
+          const mesChave = regime === 'anual' ? `${d.mesNome}/${String(d.ano || '').slice(-2)}` : (d.mesNome || 'Mês');
           let last = mesesAgrupados[mesesAgrupados.length - 1];
-          if (!last || last.mesNome !== mes) {
-            mesesAgrupados.push({ mesNome: mes, count: 1 });
+          if (!last || last.mesNome !== mesChave) {
+            mesesAgrupados.push({ mesNome: mesChave, count: 1 });
           } else {
             last.count++;
           }
         });
 
-        let totalAulasSemestre = dias.reduce((acc, d) => acc + ((d && d.qa) ? d.qa : 0), 0);
+        let totalAulasPeriodo = dias.reduce((acc, d) => acc + ((d && d.qa) ? d.qa : 0), 0);
+        const totalMinutosPeriodo = totalAulasPeriodo * 45;
+        const totalHorasPeriodo = (totalMinutosPeriodo / 60).toFixed(1).replace('.0', '');
+
         const statusTot = document.getElementById('cronoStatusTotalAulas');
-        if (statusTot) statusTot.textContent = `Total: ${totalAulasSemestre} aulas no semestre`;
+        if (statusTot) statusTot.textContent = `Total: ${totalAulasPeriodo} aulas (${totalHorasPeriodo}h) no ${labelRegimeTotal}`;
         const qaInfo = document.getElementById('printCronoQaInfo');
-        if (qaInfo) qaInfo.textContent = `Total Semestre: QA = ${totalAulasSemestre} aulas (${Math.round(totalAulasSemestre * 0.75)}h)`;
+        if (qaInfo) qaInfo.textContent = `QA – nº de aulas previstas (45 min) | Total: ${totalAulasPeriodo} aulas (${totalHorasPeriodo}h)`;
 
-      if (dias.length === 0) {
-        tabela.innerHTML = `
-          <tr>
-            <td class="p-8 text-slate-500 font-bold bg-slate-50">
-              Nenhuma data de aula gerada ainda. Selecione o período de aulas acima e clique em "Gerar Aulas".
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      let html = `
-        <thead>
-          <!-- Linha 1: Meses -->
-          <tr class="bg-slate-100 font-extrabold text-slate-900 border-b border-black text-[11px]">
-            <th colspan="2" class="border-r border-black p-1.5 text-right uppercase tracking-wider">MÊSES &gt;&gt;&gt;&gt;&gt;</th>
-            ${mesesAgrupados.map(m => `
-              <th colspan="${m.count}" class="border-r border-black p-1.5 text-center uppercase tracking-wide bg-slate-200">
-                ${m.mesNome}
-              </th>
-            `).join('')}
-          </tr>
-
-          <!-- Linha 2: Dias -->
-          <tr class="bg-white font-extrabold text-slate-800 border-b border-black text-[11px]">
-            <th colspan="2" class="border-r border-black p-1 text-right uppercase tracking-wider">DIAS &gt;&gt;&gt;&gt;&gt;</th>
-            ${dias.map(d => `
-              <th class="border-r border-black p-1 w-8 text-center bg-slate-50">
-                ${d.diaNum}
-              </th>
-            `).join('')}
-          </tr>
-
-          <!-- Linha 3: Assuntos/Estratégias Header + QA -->
-          <tr class="bg-slate-100 font-extrabold text-slate-900 border-b-2 border-black text-[11px]">
-            <th class="border-r border-black p-2 text-left w-72">Assuntos / Estratégias</th>
-            <th class="border-r border-black p-1 text-center w-12 bg-slate-200" title="Quantidade de Aulas">QA</th>
-            ${dias.map(d => `
-              <th class="border-r border-black p-1 text-center font-extrabold text-[10px] bg-slate-100">
-                ${d.qa}
-              </th>
-            `).join('')}
-          </tr>
-        </thead>
-
-        <tbody class="divide-y divide-black font-semibold text-[11px]">
-          ${assuntos.map((assunto, aIdx) => {
-            // Calcula QA deste assunto somando aulas marcadas
-            let qaAssunto = 0;
-            dias.forEach(d => {
-              const status = assunto.celulas ? assunto.celulas[d.dataISO] : null;
-              if (status && status !== 'LIMPAR') {
-                qaAssunto += d.qa;
-              }
-            });
-
-            return `
-              <tr class="hover:bg-slate-50/70 transition">
-                <td class="border-r border-black p-2 text-left text-slate-900 font-bold flex items-center justify-between group">
-                  <span class="truncate" title="${assunto.nome}">${assunto.nome}</span>
-                  <div class="no-print opacity-0 group-hover:opacity-100 flex items-center gap-1 transition">
-                    <button type="button" onclick="renomearAssuntoCronograma(${aIdx})" class="text-slate-400 hover:text-blue-600 p-0.5" title="Renomear assunto">
-                      <i class="fa-solid fa-pen text-[9px]"></i>
-                    </button>
-                    <button type="button" onclick="removerAssuntoCronograma(${aIdx})" class="text-slate-400 hover:text-rose-600 p-0.5" title="Remover linha">
-                      <i class="fa-solid fa-trash text-[9px]"></i>
-                    </button>
-                  </div>
-                </td>
-                <td class="border-r border-black p-1 text-center font-extrabold bg-slate-50 text-slate-900">
-                  ${qaAssunto > 0 ? qaAssunto : (assunto.qa_total || '')}
-                </td>
-                ${dias.map((d, dIdx) => {
-                  const status = assunto.celulas ? assunto.celulas[d.dataISO] : null;
-                  let bgClass = "bg-white hover:bg-slate-100";
-                  let cellContent = "";
-
-                  if (status === 'PREVISTO') {
-                    bgClass = "bg-[#fef08a] text-black font-extrabold";
-                    cellContent = d.qa;
-                  } else if (status === 'EXECUTADO') {
-                    bgClass = "bg-[#67e8f9] text-black font-extrabold";
-                    cellContent = d.qa;
-                  } else if (status === 'FORMATIVA') {
-                    bgClass = "bg-[#c084fc] text-white font-extrabold";
-                    cellContent = d.qa;
-                  } else if (status === 'SOMATIVA') {
-                    bgClass = "bg-[#1e3a8a] text-white font-extrabold";
-                    cellContent = d.qa;
-                  } else if (status === 'RELATORIO') {
-                    bgClass = "bg-[#dc2626] text-white font-extrabold";
-                    cellContent = `<i class="fa-solid fa-flag text-[9px]"></i>`;
-                  }
-
-                  return `
-                    <td onclick="clicarCelulaCronograma(${aIdx}, '${d.dataISO}')" class="border-r border-black p-1 cursor-pointer transition select-none text-center ${bgClass}" title="${d.diaNum}/${d.mesNome}: ${status || 'Clique para preencher'}">
-                      ${cellContent}
-                    </td>
-                  `;
-                }).join('')}
-              </tr>
-            `;
-          }).join('')}
-
-          <!-- Linha Inferior de Totais Oficiais -->
-          <tr class="bg-slate-200 font-extrabold text-black border-t-2 border-black text-[11px]">
-            <td class="border-r border-black p-2 text-right uppercase tracking-wider">Total de aulas no semestre &gt;&gt;&gt;&gt;&gt;</td>
-            <td class="border-r border-black p-1 text-center bg-slate-300 font-black">${totalAulasSemestre}</td>
-            ${dias.map(d => `
-              <td class="border-r border-black p-1 text-center font-black">
-                ${d.qa}
+        if (dias.length === 0) {
+          tabela.innerHTML = `
+            <tr>
+              <td class="p-8 text-slate-500 font-bold bg-slate-50">
+                Nenhuma data de aula gerada ainda. Selecione o regime (Mensal / Semestral / Anual), os dias da semana acima e clique em "Gerar Aulas".
               </td>
-            `).join('')}
-          </tr>
-        </tbody>
-      `;
+            </tr>
+          `;
+          return;
+        }
 
-      tabela.innerHTML = html;
+        let html = `
+          <thead>
+            <!-- Linha 1: Meses -->
+            <tr class="bg-slate-100 font-extrabold text-slate-900 border-b border-black text-[11px]">
+              <th colspan="2" class="border-r border-black p-1.5 text-right uppercase tracking-wider">MÊSES &gt;&gt;&gt;&gt;&gt;</th>
+              ${mesesAgrupados.map(m => `
+                <th colspan="${m.count}" class="border-r border-black p-1.5 text-center uppercase tracking-wide bg-slate-200">
+                  ${m.mesNome}
+                </th>
+              `).join('')}
+            </tr>
+
+            <!-- Linha 2: Dias (clicável para abrir Plano de Aula da data - Página 4 PDF) -->
+            <tr class="bg-rose-50/70 font-extrabold text-slate-900 border-b border-black text-[11px]">
+              <th colspan="2" class="border-r border-black p-1 text-right uppercase tracking-wider bg-white">DIAS &gt;&gt;&gt;&gt;&gt;</th>
+              ${dias.map(d => {
+                const temPlano = Boolean(planos[d.dataISO]);
+                return `
+                  <th onclick="abrirModalPlanoDeAulaDia('${d.dataISO}')" class="border-r border-black p-1 w-8 text-center cursor-pointer hover:bg-indigo-100 transition ${temPlano ? 'bg-indigo-100 text-indigo-900 underline' : ''}" title="Clique para abrir/editar o Plano de Aula de ${d.diaNum}/${d.mesNome} (${d.diaSemana || ''})">
+                    ${d.diaNum}
+                    ${temPlano ? '<span class="block text-[8px] text-indigo-700 leading-none">📋</span>' : ''}
+                  </th>
+                `;
+              }).join('')}
+            </tr>
+
+            <!-- Linha 3: Assuntos + QA por Encontro -->
+            <tr class="bg-slate-100 font-extrabold text-slate-900 border-b-2 border-black text-[11px]">
+              <th class="border-r border-black p-2 text-left min-w-[240px]">Assuntos / Situações de Aprendizagem</th>
+              <th class="border-r border-black p-1 text-center w-12 bg-slate-200" title="Quantidade de Aulas (45 min cada)">QA</th>
+              ${dias.map(d => `
+                <th class="border-r border-black p-1 text-center font-extrabold text-[10px] bg-white">
+                  ${d.qa}
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+
+          <tbody class="font-semibold text-[11px]">
+            ${assuntos.map((assunto, aIdx) => {
+              if (!assunto.celulas) assunto.celulas = {};
+              if (!assunto.executado) assunto.executado = {};
+
+              let qaAssunto = 0;
+              let qaExec = 0;
+              dias.forEach(d => {
+                const status = assunto.celulas[d.dataISO];
+                if (status && status !== 'LIMPAR') qaAssunto += d.qa;
+                if (assunto.executado[d.dataISO]) qaExec += d.qa;
+              });
+
+              return `
+                <!-- Faixa Superior: Previsto / Formativa / Somativa / Relatório -->
+                <tr class="border-t border-black hover:bg-slate-50/60 transition">
+                  <td rowspan="2" class="border-r border-b border-black p-2 text-left text-slate-900 font-bold align-middle bg-white group">
+                    <div class="flex items-center justify-between gap-1">
+                      <div class="truncate">
+                        <span class="block truncate" title="${assunto.nome}">${assunto.nome}</span>
+                        <span class="no-print text-[9px] font-semibold ${qaExec >= qaAssunto && qaAssunto > 0 ? 'text-emerald-700' : 'text-slate-500'}">
+                          Exec: ${qaExec}/${qaAssunto || assunto.qa_total || 0} aulas
+                        </span>
+                      </div>
+                      <div class="no-print opacity-0 group-hover:opacity-100 flex items-center gap-1 transition flex-shrink-0">
+                        <button type="button" onclick="renomearAssuntoCronograma(${aIdx})" class="text-slate-400 hover:text-blue-600 p-0.5 cursor-pointer" title="Renomear assunto">
+                          <i class="fa-solid fa-pen text-[9px]"></i>
+                        </button>
+                        <button type="button" onclick="removerAssuntoCronograma(${aIdx})" class="text-slate-400 hover:text-rose-600 p-0.5 cursor-pointer" title="Remover linha">
+                          <i class="fa-solid fa-trash text-[9px]"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                  <td rowspan="2" class="border-r border-b border-black p-1 text-center font-extrabold bg-slate-50 text-slate-900 align-middle">
+                    ${qaAssunto > 0 ? qaAssunto : (assunto.qa_total || '')}
+                  </td>
+                  ${dias.map(d => {
+                    const status = assunto.celulas[d.dataISO];
+                    let bgStyle = 'background-color: #ffffff;';
+                    let textClass = 'text-slate-400';
+                    let cellContent = '&nbsp;';
+
+                    if (status === 'PREVISTO') {
+                      bgStyle = 'background-color: #C4D79B;';
+                      textClass = 'text-slate-900 font-extrabold';
+                      cellContent = '';
+                    } else if (status === 'FORMATIVA') {
+                      bgStyle = 'background-color: #B1A0C7;';
+                      textClass = 'text-slate-950 font-extrabold';
+                      cellContent = 'F';
+                    } else if (status === 'SOMATIVA') {
+                      bgStyle = 'background-color: #002060;';
+                      textClass = 'text-white font-extrabold';
+                      cellContent = 'S';
+                    } else if (status === 'RELATORIO') {
+                      bgStyle = 'background-color: #FF0000;';
+                      textClass = 'text-white font-extrabold';
+                      cellContent = 'R';
+                    } else if (status === 'EXECUTADO') {
+                      bgStyle = 'background-color: #C4D79B;';
+                      cellContent = '';
+                    }
+
+                    return `
+                      <td onclick="clicarCelulaCronograma(${aIdx}, '${d.dataISO}', 'superior')" style="${bgStyle}" class="border-r border-b border-slate-300 h-4 p-0 cursor-pointer transition select-none text-center text-[9px] leading-none ${textClass}" title="Faixa Prevista (${d.diaNum}/${d.mesNome}): ${status || 'Vazio'} — Clique com pincel ativo">
+                        ${cellContent}
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+                <!-- Faixa Inferior: Executado (Azul Ciano Oficial #00B0F0) -->
+                <tr class="border-b border-black">
+                  ${dias.map(d => {
+                    const isExec = Boolean(assunto.executado[d.dataISO] || assunto.celulas[d.dataISO] === 'EXECUTADO');
+                    return `
+                      <td onclick="clicarCelulaCronograma(${aIdx}, '${d.dataISO}', 'inferior')" style="background-color: ${isExec ? '#00B0F0' : '#ffffff'};" class="border-r border-black h-4 p-0 cursor-pointer transition select-none text-center text-[8px] font-black text-slate-950" title="Faixa Executada (${d.diaNum}/${d.mesNome}): ${isExec ? 'Executado (OK)' : 'Não executado'} — Clique para alternar ou lance chamada no Diário">
+                        ${isExec ? '✓' : '&nbsp;'}
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+              `;
+            }).join('')}
+
+            <!-- Linha Inferior de Totais Oficiais -->
+            <tr class="bg-slate-200 font-extrabold text-black border-t-2 border-black text-[11px]">
+              <td class="border-r border-black p-2 text-right uppercase tracking-wider">Total de aulas no ${labelRegimeTotal} &gt;&gt;&gt;&gt;&gt;</td>
+              <td class="border-r border-black p-1 text-center bg-slate-300 font-black">${totalAulasPeriodo}</td>
+              ${dias.map(d => `
+                <td class="border-r border-black p-1 text-center font-black">
+                  ${d.qa}
+                </td>
+              `).join('')}
+            </tr>
+          </tbody>
+        `;
+
+        tabela.innerHTML = html;
       } catch (errCrono) {
         console.warn("[CRONOGRAMA] Falha silenciosa ao renderizar:", errCrono);
       }
     }
 
-    function clicarCelulaCronograma(assuntoIdx, dataISO) {
-      if (!cronoDadosTurma || !cronoDadosTurma.matriz_aulas || !cronoDadosTurma.matriz_aulas.assuntos[assuntoIdx]) return;
-      
-      const assunto = cronoDadosTurma.matriz_aulas.assuntos[assuntoIdx];
-      if (!assunto.celulas) assunto.celulas = {};
+    function clicarCelulaCronograma(assuntoIdx, dataISO, faixa = 'superior') {
+      const crono = getCronogramaDaTurmaAtiva();
+      if (!crono || !crono.matriz_aulas || !crono.matriz_aulas.assuntos[assuntoIdx]) return;
 
-      const statusAtual = assunto.celulas[dataISO];
+      const assunto = crono.matriz_aulas.assuntos[assuntoIdx];
+      if (!assunto.celulas) assunto.celulas = {};
+      if (!assunto.executado) assunto.executado = {};
 
       if (cronoModoPinturaAtual === 'LIMPAR') {
-        delete assunto.celulas[dataISO];
-      } else if (statusAtual === cronoModoPinturaAtual) {
-        // Se já está com o mesmo status, limpa
-        delete assunto.celulas[dataISO];
+        if (faixa === 'inferior') {
+          delete assunto.executado[dataISO];
+        } else {
+          delete assunto.celulas[dataISO];
+        }
+      } else if (cronoModoPinturaAtual === 'EXECUTADO' || faixa === 'inferior') {
+        if (assunto.executado[dataISO]) {
+          delete assunto.executado[dataISO];
+        } else {
+          assunto.executado[dataISO] = true;
+        }
       } else {
-        assunto.celulas[dataISO] = cronoModoPinturaAtual;
+        const statusAtual = assunto.celulas[dataISO];
+        if (statusAtual === cronoModoPinturaAtual) {
+          delete assunto.celulas[dataISO];
+        } else {
+          assunto.celulas[dataISO] = cronoModoPinturaAtual;
+        }
       }
 
       renderCronogramaMsep();
+      if (typeof renderDiario === 'function') renderDiario();
+      saveStateToStorage();
     }
 
     function adicionarLinhaAssuntoCronograma() {
       const nome = prompt("Digite o nome do novo Assunto ou Estratégia de Aprendizagem:");
       if (!nome || !nome.trim()) return;
+
+      const qaStr = prompt("Quantidade de aulas (QA) prevista para este assunto:", "10");
+      const qaNum = Math.max(1, parseInt(qaStr, 10) || 10);
 
       if (!cronoDadosTurma) inicializarEstruturaPadraoCronograma();
       if (!cronoDadosTurma.matriz_aulas.assuntos) cronoDadosTurma.matriz_aulas.assuntos = [];
@@ -14735,11 +15774,13 @@ Instruções do Sistema:
       cronoDadosTurma.matriz_aulas.assuntos.push({
         id: `assunto-${Date.now()}`,
         nome: nome.trim(),
-        qa_total: 10,
-        celulas: {}
+        qa_total: qaNum,
+        celulas: {},
+        executado: {}
       });
 
       renderCronogramaMsep();
+      saveStateToStorage();
     }
 
     function renomearAssuntoCronograma(aIdx) {
@@ -14749,6 +15790,7 @@ Instruções do Sistema:
       if (novo && novo.trim()) {
         cronoDadosTurma.matriz_aulas.assuntos[aIdx].nome = novo.trim();
         renderCronogramaMsep();
+        saveStateToStorage();
       }
     }
 
@@ -14756,6 +15798,7 @@ Instruções do Sistema:
       if (!confirm("Deseja remover esta linha do cronograma?")) return;
       cronoDadosTurma.matriz_aulas.assuntos.splice(aIdx, 1);
       renderCronogramaMsep();
+      saveStateToStorage();
     }
 
     function sincronizarAssuntosComPlanoEnsino() {
@@ -14766,8 +15809,9 @@ Instruções do Sistema:
         novosAssuntos.push({
           id: p.id || `proj-${idx+1}`,
           nome: p.nome || p.descricao,
-          qa_total: Math.round(60 / (activeClass.projetos.length || 1)),
-          celulas: {}
+          qa_total: Math.max(5, Math.round(60 / (activeClass.projetos.length || 1))),
+          celulas: {},
+          executado: {}
         });
       });
 
@@ -14775,8 +15819,9 @@ Instruções do Sistema:
         novosAssuntos.push({
           id: `conhec-${idx+1}`,
           nome: c.titulo || c,
-          qa_total: 8,
-          celulas: {}
+          qa_total: 10,
+          celulas: {},
+          executado: {}
         });
       });
 
@@ -14787,34 +15832,46 @@ Instruções do Sistema:
 
       if (!cronoDadosTurma) inicializarEstruturaPadraoCronograma();
       cronoDadosTurma.matriz_aulas.assuntos = novosAssuntos;
+      distribuirAssuntosAutomaticamenteNoCronograma(false);
       renderCronogramaMsep();
-      alert(`${novosAssuntos.length} assuntos e projetos foram importados com sucesso do Plano de Ensino para o Cronograma!`);
+      salvarCronogramaAtual(false);
+      alert(`✅ ${novosAssuntos.length} assuntos e SAs importados do Plano de Ensino e distribuídos no Cronograma FR 93!`);
     }
 
     async function salvarCronogramaAtual(mostrarAlerta = true) {
-      if (!cronoDadosTurma) return;
+      const crono = getCronogramaDaTurmaAtiva();
+      if (!crono) return;
 
-      cronoDadosTurma.semestre = document.getElementById('cronoSemestre').value;
-      cronoDadosTurma.docente_titular = document.getElementById('cronoDocente').value;
-      cronoDadosTurma.dias_semana = document.getElementById('cronoDiaSemana').value;
-      cronoDadosTurma.data_inicio = document.getElementById('cronoDataInicio').value;
-      cronoDadosTurma.data_fim = document.getElementById('cronoDataFim').value;
+      crono.regime = document.getElementById('cronoRegimeCurso')?.value || crono.regime || 'semestral';
+      crono.semestre = document.getElementById('cronoSemestre')?.value || crono.semestre;
+      crono.docente_titular = document.getElementById('cronoDocente')?.value || crono.docente_titular;
+      crono.dias_semana = obterDiasSemanaCronogramaSelecionados().join(',');
+      crono.feriados = document.getElementById('cronoFeriados')?.value || '';
+      crono.qa_por_dia = parseInt(document.getElementById('cronoQaPorAula')?.value, 10) || 5;
+      crono.data_inicio = document.getElementById('cronoDataInicio')?.value || crono.data_inicio;
+      crono.data_fim = document.getElementById('cronoDataFim')?.value || crono.data_fim;
+      crono.atualizado_por = (currentUser && currentUser.name) || crono.docente_titular;
+      crono.atualizado_em = new Date().toISOString();
+
+      if (!appData.cronogramas) appData.cronogramas = {};
+      appData.cronogramas[appData.activeClassId] = crono;
+      saveStateToStorage();
 
       try {
         await fetch('/api/cronogramas', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(cronoDadosTurma)
+          body: JSON.stringify(crono)
         });
       } catch (e) {
         console.warn("Cronograma salvo localmente:", e);
       }
 
-      // Salva em localStorage de apoio
-      localStorage.setItem(`senai_cronograma_${appData.activeClassId}`, JSON.stringify(cronoDadosTurma));
+      localStorage.setItem(`senai_cronograma_${appData.activeClassId}`, JSON.stringify(crono));
+      if (typeof renderDiario === 'function') renderDiario();
 
       if (mostrarAlerta) {
-        alert("Cronograma de Situação de Aprendizagem (8.50 FR 93) salvo com sucesso!");
+        alert("✅ Cronograma (8.50 FR 93) salvo e sincronizado automaticamente com o Diário Sequencial!");
       }
     }
 
@@ -14823,7 +15880,7 @@ Instruções do Sistema:
     }
 
     // =========================================================================
-    // MÓDULO 6: TABELA DE NÍVEIS DE DESEMPENHO E NOTAS (ITEM G)
+    // MÓDULO 6: TABELA DE NÍVEIS DE DESEMPENHO E NOTAS (PÁGINA 6 PDF MSEP - 6 NÍVEIS)
     // =========================================================================
     function renderTabelaNiveisDesempenho() {
       const tbody = document.getElementById('tbodyNiveisDesempenho');
@@ -14841,71 +15898,52 @@ Instruções do Sistema:
       });
 
       if (totalCriticos === 0 && totalDesejaveis === 0) {
-        totalCriticos = 14;
+        totalCriticos = 5;
         totalDesejaveis = 14;
       }
 
-      // Níveis de 10 a 1 (ou 15 a 1 se muitos critérios)
+      const maioriaDesMin = Math.max(1, Math.ceil(totalDesejaveis * 0.6));
+      const maioriaDesMax = Math.max(maioriaDesMin, totalDesejaveis - 1);
+      const algunsDesMax = Math.max(1, maioriaDesMin - 1);
+      const metadeCritMin = Math.max(1, Math.ceil(totalCriticos * 0.5));
+      const metadeCritMax = Math.max(metadeCritMin, totalCriticos - 1);
+
       const niveis = [
         {
-          nivel: 10,
-          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e todos os critérios desejáveis (${totalDesejaveis})`,
-          nota: 100,
+          nivel: 'Nível 6',
+          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e todos os critérios desejáveis (${totalDesejaveis}). — Aprovado Pleno (Excelência)`,
+          nota: '100',
           classe: 'bg-emerald-50 text-emerald-950 font-bold'
         },
         {
-          nivel: 9,
-          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e de ${Math.max(1, totalDesejaveis - 2)} a ${Math.max(1, totalDesejaveis - 1)} critérios desejáveis`,
-          nota: 90,
-          classe: 'text-slate-800'
+          nivel: 'Nível 5',
+          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e a maioria dos critérios desejáveis (${maioriaDesMin} a ${maioriaDesMax} de ${totalDesejaveis}, ≥ 60%). — Aprovado (Desempenho Forte)`,
+          nota: '80',
+          classe: 'bg-emerald-50/40 text-slate-900 font-semibold'
         },
         {
-          nivel: 8,
-          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e de ${Math.max(1, Math.round(totalDesejaveis * 0.6))} a ${Math.max(1, totalDesejaveis - 3)} critérios desejáveis`,
-          nota: 80,
-          classe: 'text-slate-800'
+          nivel: 'Nível 4',
+          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e alguns critérios desejáveis (1 a ${algunsDesMax} de ${totalDesejaveis}). — Aprovado (Satisfatório)`,
+          nota: '65',
+          classe: 'bg-blue-50/40 text-slate-800'
         },
         {
-          nivel: 7,
-          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e de ${Math.max(1, Math.round(totalDesejaveis * 0.4))} a ${Math.max(1, Math.round(totalDesejaveis * 0.5))} critérios desejáveis`,
-          nota: 70,
-          classe: 'text-slate-800'
-        },
-        {
-          nivel: 6,
-          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e até ${Math.max(1, Math.round(totalDesejaveis * 0.2))} critérios desejáveis`,
-          nota: 60,
-          classe: 'text-slate-800'
-        },
-        {
-          nivel: 5,
-          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e nenhum critério desejável`,
-          nota: 50,
+          nivel: 'Nível 3',
+          descricao: `Alcançou todos os critérios críticos (${totalCriticos}) e nenhum critério desejável (0 de ${totalDesejaveis}). — Aprovado no Nível Mínimo Esperado`,
+          nota: '50',
           classe: 'bg-amber-50 text-amber-950 font-bold'
         },
         {
-          nivel: 4,
-          descricao: `Alcançou de ${Math.max(1, Math.round(totalCriticos * 0.7))} a ${Math.max(1, totalCriticos - 1)} critérios críticos [Requer Recuperação]`,
-          nota: 40,
-          classe: 'text-rose-700 font-semibold'
+          nivel: 'Nível 2',
+          descricao: `Alcançou entre 50% e 99% dos critérios críticos (${metadeCritMin} a ${metadeCritMax} de ${totalCriticos}). — [Retido em Recuperação Paralela]`,
+          nota: '30',
+          classe: 'bg-rose-50/60 text-rose-800 font-semibold'
         },
         {
-          nivel: 3,
-          descricao: `Alcançou de ${Math.max(1, Math.round(totalCriticos * 0.4))} a ${Math.max(1, Math.round(totalCriticos * 0.6))} critérios críticos [Requer Recuperação]`,
-          nota: 30,
-          classe: 'text-rose-700 font-semibold'
-        },
-        {
-          nivel: 2,
-          descricao: `Alcançou de ${Math.max(1, Math.round(totalCriticos * 0.2))} a ${Math.max(1, Math.round(totalCriticos * 0.3))} critérios críticos [Requer Recuperação]`,
-          nota: 20,
-          classe: 'text-rose-800 font-semibold'
-        },
-        {
-          nivel: 1,
-          descricao: `Alcançou menos de ${Math.max(1, Math.round(totalCriticos * 0.2))} critérios críticos ou não resolveu a situação problema`,
-          nota: '0 a 10',
-          classe: 'text-rose-900 font-bold bg-rose-50'
+          nivel: 'Nível 1',
+          descricao: `Alcançou menos de 50% dos critérios críticos (< ${metadeCritMin} de ${totalCriticos}) ou não resolveu a Situação de Aprendizagem. — [Retido em Recuperação Intensiva]`,
+          nota: '15',
+          classe: 'bg-rose-100/70 text-rose-950 font-bold'
         }
       ];
 
@@ -18019,31 +19057,39 @@ Instruções do Sistema:
       box.textContent = `✅ Pré-Validação do Tutor Copiloto IA:\n\n• Evidência / Link: ${link ? 'Informado (' + link + ')' : 'Não informado (recomendado anexar link se houver protótipo/arquivo)'}\n• Detalhamento Técnico: ${texto.length >= 30 ? 'Bom nível de detalhamento técnico!' : 'Sua descrição está curta. Recomendamos explicar quais passos técnicos você executou para comprovar os critérios críticos.'}\n• Autoavaliação: Verifique se você marcou com sinceridade técnica cada critério abaixo antes de clicar em "Submeter Entrega & Autoavaliação".`;
     }
 
+    function registrarAutoAvaliacaoAluno(critId, mencao) {
+      const alunoId = currentUser.id || 1;
+      const turmaId = appData.activeClassId;
+      if (!appData.selfEvaluations) appData.selfEvaluations = {};
+      const key = `${turmaId}_${alunoId}_${critId}`;
+      appData.selfEvaluations[key] = appData.selfEvaluations[key] === mencao ? '' : mencao;
+      saveStateToStorage();
+      renderPortalAluno();
+      if (typeof renderInstrumentoRegistroOficialPDF === 'function') renderInstrumentoRegistroOficialPDF();
+    }
+
     function renderSecaoDesempenhoCompletoAluno() {
       const container = document.getElementById('containerAlunoDesempenhoCompleto');
       if (!container) return;
 
       const alunoId = currentUser.id || 1;
-      const turmaId = appData.activeClassId;
       const activeClass = getActiveClass();
       if (!activeClass) return;
 
       const gradeInfo = calculateStudentGrade(alunoId);
+      const hojeISO = new Date().toISOString().substring(0, 10);
+      const metUC = calcularMetricasDedicacaoAluno(alunoId, null);
+      const metHoje = calcularMetricasDedicacaoAluno(alunoId, hojeISO);
 
-      // Frequência do aluno no Diário de Classe
-      const classAtt = (appData.attendance && appData.attendance[turmaId] && appData.attendance[turmaId][alunoId])
-        ? appData.attendance[turmaId][alunoId]
-        : { dates: {} };
-      const dateKeys = Object.keys(classAtt.dates || {});
-      const totalAulasChamada = dateKeys.length || 10;
-      const presencas = dateKeys.filter(k => classAtt.dates[k] === 'P' || classAtt.dates[k] === 'A').length || totalAulasChamada;
-      const taxaFrequencia = Math.round((presencas / Math.max(1, totalAulasChamada)) * 100);
-
-      // Notas acumuladas de 0 a 100 nas atividades do dia a dia
       const entregasAluno = (appData.entregas || []).filter(e => String(e.id_aluno) === String(alunoId));
       const mediaAtividadesDia = entregasAluno.length > 0
         ? Math.round(entregasAluno.reduce((acc, e) => acc + (Number(e.nota_final) || 0), 0) / entregasAluno.length)
         : gradeInfo.notaFinal;
+
+      const pctSala = metUC.minutosPresencaReal > 0 ? Math.min(100, Math.round((metUC.minutosEmSala / metUC.minutosPresencaReal) * 100)) : 100;
+      const pctAtivUC = metUC.minutosPresencaReal > 0 ? Math.min(100 - pctSala, Math.round((metUC.minutosAtividadeUC / metUC.minutosPresencaReal) * 100)) : 0;
+      const pctBanheiro = metUC.minutosPresencaReal > 0 ? Math.min(100, Math.round((metUC.minutosBanheiro / metUC.minutosPresencaReal) * 100)) : 0;
+      const pctSesi = metUC.minutosPresencaReal > 0 ? Math.min(100, Math.round((metUC.minutosSesi / metUC.minutosPresencaReal) * 100)) : 0;
 
       container.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -18055,14 +19101,14 @@ Instruções do Sistema:
 
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
             <span class="text-[10px] font-extrabold uppercase text-slate-500 block">Nível de Desempenho MSEP</span>
-            <span class="text-2xl font-display font-black text-emerald-700 mt-1 block">Nível ${gradeInfo.nivelMsep}</span>
+            <span class="text-2xl font-display font-black ${gradeInfo.emRecuperacaoParalela ? 'text-rose-700' : 'text-emerald-700'} mt-1 block">${gradeInfo.nivelMsep > 0 ? `Nível ${gradeInfo.nivelMsep} (${gradeInfo.notaFinal})` : 'Pendente'}</span>
             <span class="text-[11px] text-slate-600 font-semibold">${gradeInfo.situacaoRegimental}</span>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-            <span class="text-[10px] font-extrabold uppercase text-slate-500 block">Frequência no Diário de Classe</span>
-            <span class="text-2xl font-display font-black ${taxaFrequencia >= 75 ? 'text-emerald-700' : 'text-rose-700'} mt-1 block">${taxaFrequencia}%</span>
-            <span class="text-[11px] text-slate-500">${presencas} presenças em ${totalAulasChamada} aulas</span>
+            <span class="text-[10px] font-extrabold uppercase text-slate-500 block">Frequência Real (Diário FR 93)</span>
+            <span class="text-2xl font-display font-black ${metUC.frequenciaPct >= 75 ? 'text-emerald-700' : 'text-rose-700'} mt-1 block">${metUC.frequenciaPct}%</span>
+            <span class="text-[11px] text-slate-500">${metUC.presencasQA} de ${metUC.totalQA} aulas (45 min)</span>
           </div>
 
           <div class="bg-gradient-to-br from-purple-900 to-indigo-950 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
@@ -18073,6 +19119,66 @@ Instruções do Sistema:
             <button type="button" onclick="abrirCopilotoIA('tutor_aluno')" class="mt-2 bg-purple-500 hover:bg-purple-400 text-white font-extrabold px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-robot text-amber-300"></i> Abrir Tutor Copiloto IA
             </button>
+          </div>
+        </div>
+
+        <!-- ESPELHO DE DEDICAÇÃO & TEMPO APROVEITADO (HOJE + UNIDADE CURRICULAR) -->
+        <div class="bg-white border-2 border-teal-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 block"><i class="fa-solid fa-stopwatch mr-1"></i> Espelho de Dedicação & Aproveitamento Real</span>
+              <h4 class="font-display font-extrabold text-slate-900 text-base">Quanto tempo você aproveitou hoje e nesta Unidade Curricular</h4>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${metUC.statusBadgeClass}">${metUC.statusLabel}</span>
+          </div>
+
+          <!-- Comparativo Hoje vs UC -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-800"><i class="fa-solid fa-calendar-day text-teal-600 mr-1"></i> Aproveitamento de Hoje</span>
+                <span class="text-lg font-display font-black text-teal-700">${metHoje.percentualAproveitamentoPresenca}% útil</span>
+              </div>
+              <p class="text-[11px] text-slate-600">
+                Tempo útil em sala + prática da UC: <strong>${formatarMinutosLegiveis(metHoje.minutosEfetivosAproveitados)}</strong> •
+                Banheiro/Água: <strong>${metHoje.minutosBanheiro} min</strong> •
+                Atividade Externa UC: <strong>${metHoje.minutosAtividadeUC} min</strong> •
+                Demanda SESI/Externa: <strong>${metHoje.minutosSesi} min</strong>.
+              </p>
+            </div>
+
+            <div class="bg-teal-50/60 border border-teal-200 rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-teal-950"><i class="fa-solid fa-graduation-cap text-teal-700 mr-1"></i> Acumulado na UC (${activeClass.uc})</span>
+                <span class="text-lg font-display font-black text-teal-800">${metUC.percentualAproveitamentoPresenca}% útil</span>
+              </div>
+              <p class="text-[11px] text-teal-900">
+                Presença total: <strong>${formatarMinutosLegiveis(metUC.minutosPresencaReal)}</strong> •
+                Aproveitamento efetivo: <strong>${formatarMinutosLegiveis(metUC.minutosEfetivosAproveitados)}</strong> •
+                Dispersão (Banheiro): <strong>${formatarMinutosLegiveis(metUC.minutosBanheiro)}</strong> •
+                Demandas SESI (abonadas): <strong>${formatarMinutosLegiveis(metUC.minutosSesi)}</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Barra Segmentada Visual do Tempo na UC -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+              <span>Distribuição do seu tempo de presença na UC</span>
+              <span class="font-mono">${pctSala + pctAtivUC}% produtivo na UC</span>
+            </div>
+            <div class="w-full h-4 rounded-full bg-slate-200 overflow-hidden flex">
+              <div style="width: ${pctSala}%" class="bg-emerald-500 h-full" title="Em sala (Conteúdo): ${pctSala}%"></div>
+              <div style="width: ${pctAtivUC}%" class="bg-sky-500 h-full" title="Atividade Externa da UC: ${pctAtivUC}%"></div>
+              <div style="width: ${pctBanheiro}%" class="bg-amber-500 h-full" title="Banheiro/Água/Dispersão: ${pctBanheiro}%"></div>
+              <div style="width: ${pctSesi}%" class="bg-purple-500 h-full" title="Demandas Externas/SESI (Abonado): ${pctSesi}%"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-[10px] font-bold text-slate-600 pt-1">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Em Sala (${formatarMinutosLegiveis(metUC.minutosEmSala)})</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Ativ. Externa da UC (${formatarMinutosLegiveis(metUC.minutosAtividadeUC)})</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Banheiro/Água (${formatarMinutosLegiveis(metUC.minutosBanheiro)})</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span> Externo Não-Conteúdo / SESI (${formatarMinutosLegiveis(metUC.minutosSesi)})</span>
+            </div>
           </div>
         </div>
       `;
@@ -18531,9 +19637,234 @@ Instruções do Sistema:
       alert(`✅ Saída de ${student.name} registrada com sucesso!`);
     }
 
+    // =========================================================================
+    // MOTOR DE DEDICAÇÃO & APROVEITAMENTO REAL DE TEMPO (45 MIN/AULA - GESTÃO & ALUNO)
+    // =========================================================================
+    function calcularMetricasDedicacaoAluno(studentId, filtroDataISO = null) {
+      const turmaId = appData.activeClassId;
+      const dates = typeof getDiarioDatesForActiveClass === 'function' ? getDiarioDatesForActiveClass() : [];
+      const classAtt = (appData.attendance && appData.attendance[turmaId] && appData.attendance[turmaId][studentId])
+        ? appData.attendance[turmaId][studentId]
+        : { dates: {} };
+
+      let presencasQA = 0;
+      let faltasQA = 0;
+      let totalQA = 0;
+
+      const datasFiltradas = filtroDataISO ? dates.filter(d => d.dataISO === filtroDataISO) : dates;
+
+      if (datasFiltradas.length > 0) {
+        datasFiltradas.forEach(d => {
+          const val = classAtt.dates ? classAtt.dates[d.key] : undefined;
+          if (val !== undefined) {
+            const p = interpretarRegistroPresencaDiario(val, d.qa);
+            presencasQA += p.presencas;
+            faltasQA += p.faltas;
+            totalQA += d.qa;
+          }
+        });
+      }
+
+      // Se for cálculo de "Hoje" e ainda não houve chamada lançada para hoje, assume carga padrão do dia (5 aulas = 225 min)
+      const qaPadraoDia = parseInt(document.getElementById('cronoQaPorAula')?.value, 10) || 5;
+      const totalQARef = totalQA > 0 ? totalQA : (filtroDataISO ? qaPadraoDia : (dates.reduce((s, d) => s + (d.qa || 5), 0) || qaPadraoDia));
+      const presencasQARef = totalQA > 0 ? presencasQA : totalQARef;
+
+      const minutosPrevistos = totalQARef * MINUTOS_POR_AULA_SENAI;
+      const minutosPresencaReal = presencasQARef * MINUTOS_POR_AULA_SENAI;
+      const frequenciaPct = totalQARef > 0 ? Math.round((presencasQARef / totalQARef) * 100) : 100;
+
+      // Filtra saídas do aluno na turma (e na data, se filtroDataISO informado)
+      const saidasAluno = (appData.saidasSala || []).filter(s => {
+        if (String(s.alunoId) !== String(studentId)) return false;
+        if (s.classId && String(s.classId) !== String(turmaId)) return false;
+        if (filtroDataISO && !(s.saida || '').startsWith(filtroDataISO)) return false;
+        return true;
+      });
+
+      let minutosBanheiro = 0;
+      let minutosAtividadeUC = 0;
+      let minutosSesi = 0;
+      let minutosEnfermaria = 0;
+      let qtdBanheiro = 0;
+
+      saidasAluno.forEach(s => {
+        const dur = s.duracaoMinutos !== null && s.duracaoMinutos !== undefined
+          ? Number(s.duracaoMinutos)
+          : Math.max(1, Math.round((Date.now() - new Date(s.saida).getTime()) / 60000));
+
+        if (s.categoria === 'banheiro') {
+          minutosBanheiro += dur;
+          qtdBanheiro++;
+        } else if (s.categoria === 'atividade_uc') {
+          minutosAtividadeUC += dur;
+        } else if (s.categoria === 'atividade_sesi') {
+          minutosSesi += dur;
+        } else if (s.categoria === 'enfermaria') {
+          minutosEnfermaria += dur;
+        }
+      });
+
+      // Tempo efetivo em sala (presença menos TODAS as saídas físicas da sala)
+      const totalSaidasFisicas = minutosBanheiro + minutosAtividadeUC + minutosSesi + minutosEnfermaria;
+      const minutosEmSala = Math.max(0, minutosPresencaReal - totalSaidasFisicas);
+      // Tempo produtivo na UC = Em Sala + Atividade Externa da UC (conteúdo!)
+      const minutosEfetivosAproveitados = Math.min(minutosPresencaReal, minutosEmSala + minutosAtividadeUC);
+      const percentualAproveitamentoPresenca = minutosPresencaReal > 0
+        ? Math.max(0, Math.min(100, Math.round((minutosEfetivosAproveitados / minutosPresencaReal) * 100)))
+        : 0;
+
+      // Radar Preditivo IA (cruza Frequência + Dispersão Banheiro + Nível MSEP)
+      const grade = typeof calculateStudentGrade === 'function' ? calculateStudentGrade(studentId) : { nivelMsep: 0, emRecuperacaoParalela: false };
+      let statusLabel = 'Excelente Dedicação';
+      let statusBadgeClass = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+      let riscoNivel = 'baixo';
+
+      if (frequenciaPct < 75 || grade.emRecuperacaoParalela || percentualAproveitamentoPresenca < 75) {
+        statusLabel = 'Risco Pedagógico (Ação)';
+        statusBadgeClass = 'bg-rose-100 text-rose-800 border border-rose-300';
+        riscoNivel = 'alto';
+      } else if (minutosBanheiro >= 30 || percentualAproveitamentoPresenca < 90 || frequenciaPct < 85) {
+        statusLabel = 'Atenção (Monitorar)';
+        statusBadgeClass = 'bg-amber-100 text-amber-900 border border-amber-300';
+        riscoNivel = 'medio';
+      }
+
+      return {
+        presencasQA: presencasQARef,
+        faltasQA,
+        totalQA: totalQARef,
+        frequenciaPct,
+        minutosPrevistos,
+        minutosPresencaReal,
+        minutosEmSala,
+        minutosAtividadeUC,
+        minutosBanheiro,
+        qtdBanheiro,
+        minutosSesi,
+        minutosEnfermaria,
+        minutosEfetivosAproveitados,
+        percentualAproveitamentoPresenca,
+        statusLabel,
+        statusBadgeClass,
+        riscoNivel
+      };
+    }
+
+    function renderizarPainelDedicacaoGestao() {
+      const kpiBox = document.getElementById('gestaoDedicacaoKpisTurma');
+      const tbody = document.getElementById('gestaoDedicacaoTabelaBody');
+      if (!tbody) return;
+
+      const modoPeriodo = document.getElementById('filtroPeriodoDedicacaoGestao')?.value || 'uc';
+      const filtroData = modoPeriodo === 'hoje' ? new Date().toISOString().substring(0, 10) : null;
+      const students = getActiveStudents();
+
+      if (students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400">Nenhum aluno cadastrado na turma ativa.</td></tr>`;
+        return;
+      }
+
+      let somaAproveit = 0;
+      let somaFreq = 0;
+      let totalMinSesiTurma = 0;
+      let totalRiscoAlto = 0;
+
+      const linhasHtml = students.map(st => {
+        const m = calcularMetricasDedicacaoAluno(st.id, filtroData);
+        const g = calculateStudentGrade(st.id);
+
+        somaAproveit += m.percentualAproveitamentoPresenca;
+        somaFreq += m.frequenciaPct;
+        totalMinSesiTurma += m.minutosSesi;
+        if (m.riscoNivel === 'alto') totalRiscoAlto++;
+
+        const barColor = m.percentualAproveitamentoPresenca >= 90 ? 'bg-emerald-500' : (m.percentualAproveitamentoPresenca >= 75 ? 'bg-amber-500' : 'bg-rose-500');
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-bold text-slate-900">${st.name}</td>
+            <td class="py-2.5 px-2.5 text-center">
+              <span class="font-mono font-extrabold ${m.frequenciaPct < 75 ? 'text-rose-700' : 'text-indigo-700'}">${m.frequenciaPct}%</span>
+              <span class="block text-[10px] text-slate-500">${m.presencasQA}/${m.totalQA} QA</span>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                <span class="text-slate-800">${formatarMinutosLegiveis(m.minutosEfetivosAproveitados)}</span>
+                <span class="font-mono ${m.percentualAproveitamentoPresenca < 75 ? 'text-rose-700' : 'text-emerald-700'}">${m.percentualAproveitamentoPresenca}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div style="width: ${m.percentualAproveitamentoPresenca}%" class="${barColor} h-full"></div>
+              </div>
+            </td>
+            <td class="py-2.5 px-2.5 text-center font-mono font-bold text-sky-700">${m.minutosAtividadeUC > 0 ? formatarMinutosLegiveis(m.minutosAtividadeUC) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center font-mono font-bold ${m.minutosBanheiro >= 30 ? 'text-rose-700 bg-rose-50' : 'text-amber-700'}">${m.minutosBanheiro > 0 ? `${m.minutosBanheiro}m (${m.qtdBanheiro}x)` : '0m'}</td>
+            <td class="py-2.5 px-2.5 text-center font-mono font-bold text-purple-700">${m.minutosSesi > 0 ? formatarMinutosLegiveis(m.minutosSesi) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center">
+              <span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${g.emRecuperacaoParalela ? 'bg-rose-100 text-rose-800' : (g.nivelMsep === 0 ? 'bg-slate-100 text-slate-600' : 'bg-emerald-100 text-emerald-800')}">
+                ${g.nivelMsep > 0 ? `N${g.nivelMsep} (${g.notaFinal})` : 'Pendente'}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${m.statusBadgeClass}">${m.statusLabel}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.innerHTML = linhasHtml;
+
+      if (kpiBox) {
+        const mediaAproveit = Math.round(somaAproveit / students.length);
+        const mediaFreq = Math.round(somaFreq / students.length);
+        kpiBox.innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-emerald-800 block">Aproveitamento Médio da Turma</span>
+            <span class="text-2xl font-display font-black text-emerald-900">${mediaAproveit}%</span>
+            <span class="block text-[10px] text-emerald-700 mt-0.5">Tempo efetivo em sala + práticas da UC</span>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-indigo-800 block">Frequência Média (Diário FR 93)</span>
+            <span class="text-2xl font-display font-black text-indigo-900">${mediaFreq}%</span>
+            <span class="block text-[10px] text-indigo-700 mt-0.5">${students.length} estudante(s) monitorado(s)</span>
+          </div>
+          <div class="bg-purple-50 border border-purple-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-purple-800 block">Retido por Externo / SESI</span>
+            <span class="text-2xl font-display font-black text-purple-900">${formatarMinutosLegiveis(totalMinSesiTurma)}</span>
+            <span class="block text-[10px] text-purple-700 mt-0.5">Justificado institucionalmente (Não-UC)</span>
+          </div>
+          <div class="${totalRiscoAlto > 0 ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'} border rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase ${totalRiscoAlto > 0 ? 'text-rose-800' : 'text-slate-600'} block">Alertas Radar Preditivo IA</span>
+            <span class="text-2xl font-display font-black ${totalRiscoAlto > 0 ? 'text-rose-900' : 'text-emerald-700'}">${totalRiscoAlto} aluno(s)</span>
+            <span class="block text-[10px] text-slate-600 mt-0.5">Freq &lt;75%, dispersão alta ou crítico em R</span>
+          </div>
+        `;
+      }
+    }
+
+    function exportarRelatorioDedicacaoCSV() {
+      const cls = getActiveClass();
+      const modoPeriodo = document.getElementById('filtroPeriodoDedicacaoGestao')?.value || 'uc';
+      const filtroData = modoPeriodo === 'hoje' ? new Date().toISOString().substring(0, 10) : null;
+      const students = getActiveStudents();
+
+      let csv = '\uFEFFEstudante;Frequencia_Pct;Presencas_QA;Total_QA;Min_Aproveitados_UC;Aproveitamento_Pct;Min_Ativ_Externa_UC;Min_Banheiro_Dispersao;Min_Externo_SESI;Nivel_MSEP;Nota_MSEP;Radar_IA\n';
+      students.forEach(st => {
+        const m = calcularMetricasDedicacaoAluno(st.id, filtroData);
+        const g = calculateStudentGrade(st.id);
+        csv += `"${st.name}";${m.frequenciaPct}%;${m.presencasQA};${m.totalQA};${m.minutosEfetivosAproveitados};${m.percentualAproveitamentoPresenca}%;${m.minutosAtividadeUC};${m.minutosBanheiro};${m.minutosSesi};${g.nivelMsep};${g.notaFinal};"${m.statusLabel}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Dedicacao_Aproveitamento_${cls ? cls.uc.replace(/\s+/g, '_') : 'SENAI'}_${modoPeriodo}.csv`;
+      a.click();
+    }
+
     // Renderização do Painel Completo na Aba tab-saidasSala
     function renderizarPainelSaidasSala() {
-      const cls = getActiveClass();
       const todasSaidas = (appData.saidasSala || []).filter(s => {
         return !s.classId || String(s.classId) === String(appData.activeClassId);
       });
@@ -18541,28 +19872,35 @@ Instruções do Sistema:
       const ativas = todasSaidas.filter(s => !s.retorno);
       const concluidas = todasSaidas.filter(s => s.retorno);
 
-      // 1. KPIs
-      const kpiForaAgora = document.getElementById('kpiSaidasForaAgora');
+      // 1. KPIs (IDs sincronizados com o HTML)
+      const kpiForaAgora = document.getElementById('statSaidasForaAgora');
       if (kpiForaAgora) kpiForaAgora.textContent = String(ativas.length);
 
-      // Minutos em atividade prática UC
+      const excedidos = ativas.filter(s => s.categoria === 'banheiro' && Math.floor((Date.now() - new Date(s.saida).getTime()) / 60000) >= 15).length;
+      const alertaFora = document.getElementById('statSaidasForaAlerta');
+      if (alertaFora) {
+        alertaFora.textContent = excedidos > 0 ? `⚠️ ${excedidos} acima de 15 min` : 'Nenhum tempo excedido';
+        alertaFora.className = excedidos > 0 ? 'text-[10px] text-rose-600 font-extrabold' : 'text-[10px] text-slate-400';
+      }
+
       const minUC = concluidas.filter(s => s.categoria === 'atividade_uc')
         .reduce((acc, curr) => acc + (curr.duracaoMinutos || 0), 0);
-      const kpiUC = document.getElementById('kpiSaidasMinutosUC');
+      const kpiUC = document.getElementById('statSaidasTempoUC');
       if (kpiUC) kpiUC.textContent = formatarMinutosLegiveis(minUC);
 
-      // Minutos em atividade SESI (não aula)
       const minSESI = concluidas.filter(s => s.categoria === 'atividade_sesi')
         .reduce((acc, curr) => acc + (curr.duracaoMinutos || 0), 0);
-      const kpiSESI = document.getElementById('kpiSaidasMinutosSESI');
+      const kpiSESI = document.getElementById('statSaidasTempoSESI');
       if (kpiSESI) kpiSESI.textContent = formatarMinutosLegiveis(minSESI);
 
-      // Média banheiro
       const saidasBanheiro = concluidas.filter(s => s.categoria === 'banheiro');
       const mediaBanheiro = saidasBanheiro.length > 0 ?
         Math.round(saidasBanheiro.reduce((acc, c) => acc + (c.duracaoMinutos || 0), 0) / saidasBanheiro.length) : 0;
-      const kpiMediaBanheiro = document.getElementById('kpiSaidasMediaBanheiro');
+      const kpiMediaBanheiro = document.getElementById('statSaidasMediaBanheiro');
       if (kpiMediaBanheiro) kpiMediaBanheiro.textContent = `${mediaBanheiro} min`;
+
+      const totalSaidasEl = document.getElementById('statSaidasTotalSaidas');
+      if (totalSaidasEl) totalSaidasEl.textContent = `${todasSaidas.length} saída(s) registrada(s)`;
 
       // 2. Lista Ao Vivo na Aba
       const containerLive = document.getElementById('saidasSalaListaAusentesLive');
@@ -18590,7 +19928,7 @@ Instruções do Sistema:
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="font-mono text-base font-black text-amber-600">${minPassados}m</span>
-                  <button type="button" onclick="totemRegistrarRetorno('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg">
+                  <button type="button" onclick="totemRegistrarRetorno('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg cursor-pointer">
                     Retornou
                   </button>
                 </div>
@@ -18600,43 +19938,61 @@ Instruções do Sistema:
         }
       }
 
-      // 3. Tabela Histórico com Filtros
+      // 3. Tabela Histórico com Filtros (9 colunas alinhadas ao thead)
       const catFiltro = document.getElementById('filtroSaidasCategoria')?.value || 'todas';
-      const periodoFiltro = document.getElementById('filtroSaidasPeriodo')?.value || 'hoje';
+      const periodoFiltro = document.getElementById('filtroSaidasPeriodo')?.value || 'mes';
       const buscaAluno = (document.getElementById('filtroSaidasBuscaAluno')?.value || '').toLowerCase().trim();
 
-      const hojeStr = new Date().toISOString().substring(0, 10);
+      const agora = new Date();
+      const hojeStr = agora.toISOString().substring(0, 10);
+      const mesStr = hojeStr.substring(0, 7);
+      const seteDiasAtras = Date.now() - 7 * 86400000;
+
       let filtradas = todasSaidas.filter(s => {
         if (catFiltro !== 'todas' && s.categoria !== catFiltro) return false;
-        if (periodoFiltro === 'hoje' && !s.saida.startsWith(hojeStr)) return false;
+        if (periodoFiltro === 'hoje' && !(s.saida || '').startsWith(hojeStr)) return false;
+        if (periodoFiltro === 'semana' && new Date(s.saida).getTime() < seteDiasAtras) return false;
+        if (periodoFiltro === 'mes' && !(s.saida || '').startsWith(mesStr)) return false;
         if (buscaAluno && !s.alunoNome.toLowerCase().includes(buscaAluno)) return false;
         return true;
-      });
+      }).sort((a, b) => new Date(b.saida) - new Date(a.saida));
+
+      const labelsCat = {
+        banheiro: '🚻 Banheiro / Água',
+        atividade_uc: '🎬 Ativ. Externa UC',
+        atividade_sesi: '🏛️ Externo / SESI',
+        enfermaria: '🩺 Enfermaria'
+      };
 
       const tbody = document.getElementById('saidasSalaTabelaHistoricoBody');
       if (tbody) {
         if (filtradas.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400 text-xs">Nenhum registro encontrado para o filtro selecionado.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-400 text-xs">Nenhum registro encontrado para o filtro selecionado.</td></tr>`;
         } else {
           tbody.innerHTML = filtradas.map(s => {
             const dataHoraSaida = new Date(s.saida);
             const dataHoraRetorno = s.retorno ? new Date(s.retorno) : null;
             return `
               <tr class="hover:bg-slate-50/80 transition">
-                <td class="px-4 py-3 font-medium text-slate-800">${s.alunoNome}</td>
-                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700">${s.categoria}</span></td>
-                <td class="px-4 py-3 font-mono text-slate-600">${dataHoraSaida.toLocaleDateString('pt-BR')} ${dataHoraSaida.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
-                <td class="px-4 py-3 font-mono text-slate-600">${dataHoraRetorno ? dataHoraRetorno.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '<span class="text-amber-600 font-bold">Em aberto</span>'}</td>
-                <td class="px-4 py-3 font-bold text-slate-800">${formatarMinutosLegiveis(s.duracaoMinutos)}</td>
-                <td class="px-4 py-3 text-slate-500">${s.origem === 'totem_kiosk' ? '🖥️ Totem Kiosk' : '👤 Manual'}</td>
-                <td class="px-4 py-3 text-right">
-                  ${!s.retorno ? `<button onclick="totemRegistrarRetorno('${s.id}')" class="text-emerald-600 hover:text-emerald-800 font-bold text-xs">Registrar Volta</button>` : '<span class="text-slate-400 text-xs">Finalizado</span>'}
+                <td class="px-3 py-2.5 font-mono text-slate-600">${dataHoraSaida.toLocaleDateString('pt-BR')}</td>
+                <td class="px-3 py-2.5 font-bold text-slate-900">${s.alunoNome}</td>
+                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-700">${labelsCat[s.categoria] || s.categoria}</span></td>
+                <td class="px-3 py-2.5 text-slate-500">${s.observacoes || (s.origem === 'totem_kiosk' ? '🖥️ Totem Kiosk' : '👤 Registro Docente')}</td>
+                <td class="px-3 py-2.5 font-mono text-slate-700">${dataHoraSaida.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
+                <td class="px-3 py-2.5 font-mono text-slate-700">${dataHoraRetorno ? dataHoraRetorno.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '<span class="text-amber-600 font-bold">Em aberto</span>'}</td>
+                <td class="px-3 py-2.5 font-extrabold text-slate-900">${formatarMinutosLegiveis(s.duracaoMinutos)}</td>
+                <td class="px-3 py-2.5">${!s.retorno ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Fora</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Retornou</span>'}</td>
+                <td class="px-3 py-2.5 text-center">
+                  ${!s.retorno ? `<button onclick="totemRegistrarRetorno('${s.id}')" class="text-emerald-600 hover:text-emerald-800 font-bold text-xs cursor-pointer">Registrar Volta</button>` : '<span class="text-slate-400 text-xs">OK</span>'}
                 </td>
               </tr>
             `;
           }).join('');
         }
       }
+
+      // 4. Painel Consolidado de Dedicação & Aproveitamento para a Gestão
+      renderizarPainelDedicacaoGestao();
 
       // 4. Tabela Consolidada Demandas SESI
       const containerSesi = document.getElementById('saidasSalaTabelaSesiConsolidada');
