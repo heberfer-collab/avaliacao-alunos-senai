@@ -914,12 +914,14 @@ const server = http.createServer(async (req, res) => {
     // --- CONFIGURAÇÃO PÚBLICA DO GOOGLE OAUTH (SEM EXPOR API KEY) ---
     if (urlPath === '/api/auth/google/config' && req.method === 'GET') {
       const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
-      const geminiServerReady = Boolean((process.env.GEMINI_API_KEY || '').trim().length > 5);
+      const apiKeyEnv = (process.env.GEMINI_API_KEY || '').trim();
+      const isPlaceholderId = !clientId || clientId.startsWith('senai-avaliacao') || /SEU_ID|YOUR_CLIENT|EXEMPLO/i.test(clientId);
+      const isPlaceholderKey = !apiKeyEnv || apiKeyEnv.length < 10 || /SUA_CHAVE|YOUR_KEY|EXEMPLO/i.test(apiKeyEnv);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
-        clientId,
-        configured: Boolean(clientId && !clientId.startsWith('senai-avaliacao')),
-        geminiServerReady
+        clientId: isPlaceholderId ? '' : clientId,
+        configured: !isPlaceholderId,
+        geminiServerReady: !isPlaceholderKey
       }));
       return;
     }
@@ -973,7 +975,7 @@ const server = http.createServer(async (req, res) => {
           role = 'GESTAO';
           id = '4';
           resolvedName = nome || 'Secretaria / Gestão Escolar';
-        } else if (email.includes('@docentes.senai.br') || email.includes('heber') || email.includes('scalfi') || email.includes('bruno') || email.includes('prof')) {
+        } else if (email.includes('@docente.senai.br') || email.includes('@docentes.senai.br') || email.includes('heber') || email.includes('scalfi') || email.includes('bruno') || email.includes('prof')) {
           role = 'TEACHER';
           id = email.includes('heber') ? '1' : (email.includes('scalfi') ? '2' : '3');
           resolvedName = nome || (email.includes('heber') ? 'Heber Roberto Ferreira' : (email.includes('scalfi') ? 'Rafael Forti Scalfi' : 'Docente SENAI'));
@@ -1209,9 +1211,13 @@ const server = http.createServer(async (req, res) => {
           structuredResult = {
             feedbackSugerido: `Excelente progresso na atividade prática de ${ucNome}, ${nomeAl}! Sua entrega demonstra aplicação prática das capacidades técnicas e compromisso com a autoavaliação MSEP. Os critérios atingidos já foram atualizados automaticamente na Tabela da Situação de Aprendizagem.`
           };
+        } else if (acao === 'analise_gestao') {
+          structuredResult = {
+            resumo: `✨ [Análise Pedagógica para Gestão & Conselho — ${ucNome}]\n\n• Turma / Curso: ${cursoNome}\n• Indicadores consolidados: frequência do Diário FR 93, aproveitamento útil em sala + atividades externas da UC, dispersão em banheiro e horas retidas por demandas institucionais (SESI).\n• Recomendações MSEP para a Equipe Gestora:\n  1. Acionar Recuperação Paralela imediata para alunos com critério crítico em R.\n  2. Abonar formalmente no Conselho de Classe as horas registradas em demandas institucionais SESI.\n  3. Acompanhar individualmente estudantes com aproveitamento útil inferior a 80% ou frequência abaixo de 75%.`
+          };
         } else {
           structuredResult = {
-            orientacaoTutor: `✨ Tutor Google AI Studio / Gemini SENAI — Roteiro Passo a Passo para "${ctx.atividadeTitulo || ucNome}":\n\n1️⃣ Compreensão do Cenário: Identifique qual requisito técnico principal o desafio de ${ucNome} exige.\n2️⃣ Execução Prática: Resolva uma etapa por vez, priorizando sempre os Critérios Críticos (obrigatórios para aprovação direta no Nível MSEP).\n3️⃣ Registro da Evidência: Descreva no campo de texto o que você implementou/executou e cole o link da sua evidência (Google Drive / Classroom / GitHub).\n4️⃣ Autoavaliação Consciente: Revise cada critério antes de submeter.`
+            orientacaoTutor: `✨ Tutor Google AI Studio / Gemini SENAI — Roteiro Passo a Passo para "${ctx.atividadeTitulo || ucNome}":\n\n1️⃣ Compreensão do Cenário: Identifique qual requisito técnico principal o desafio de ${ucNome} exige.\n2️⃣ Execução Prática: Resolva uma etapa por vez, priorizando sempre os Critérios Críticos (obrigatórios para aprovação direta no Nível MSEP).\n3️⃣ Registro da Evidência: Descreva no campo de texto o que você implementou/executou e cole o link da sua evidência (Google Drive / Classroom / GitHub).\n4️⃣ Autoavaliação Consciente: Revise cada critério (C/R) antes de submeter.`
           };
         }
 

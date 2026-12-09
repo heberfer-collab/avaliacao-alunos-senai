@@ -4484,19 +4484,22 @@
       </div>
 
       <div class="p-6 overflow-y-auto space-y-4 flex-grow text-xs">
-        <!-- Seletor de Modo de Ação do Copiloto -->
+        <!-- Seletor de Modo de Ação do Copiloto (Adaptado para Docente, Aluno e Gestão/Coordenação) -->
         <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
           <button type="button" onclick="selecionarModoCopilotoIA('plano_ensino')" id="btnModoIA-plano_ensino" class="px-3 py-2 rounded-xl font-extrabold text-xs bg-blue-600 text-white cursor-pointer flex items-center gap-1.5 shadow-xs">
-            <i class="fa-solid fa-file-signature"></i> 1. Formular Plano de Ensino & SAs
+            <i class="fa-solid fa-file-signature"></i> 1. Plano de Ensino & SAs
           </button>
           <button type="button" onclick="selecionarModoCopilotoIA('cronograma')" id="btnModoIA-cronograma" class="px-3 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-calendar-days"></i> 2. Gerar Cronograma (Dia/Mês/Ano)
+            <i class="fa-solid fa-calendar-days"></i> 2. Cronograma FR 93
           </button>
           <button type="button" onclick="selecionarModoCopilotoIA('criar_atividade')" id="btnModoIA-criar_atividade" class="px-3 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-list-check"></i> 3. Criar Atividade do Dia (0 a 100)
+            <i class="fa-solid fa-list-check"></i> 3. Atividade do Dia (0-100)
           </button>
           <button type="button" onclick="selecionarModoCopilotoIA('tutor_aluno')" id="btnModoIA-tutor_aluno" class="px-3 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-user-graduate"></i> 4. Tutor IA do Aluno & Plano de Estudos
+            <i class="fa-solid fa-user-graduate"></i> 4. Tutor IA do Aluno
+          </button>
+          <button type="button" onclick="selecionarModoCopilotoIA('analise_gestao')" id="btnModoIA-analise_gestao" class="px-3 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-line text-amber-600"></i> 5. Análise Gestão & Conselho
           </button>
         </div>
 
@@ -4510,24 +4513,42 @@
               Turma / UC Ativa
             </span>
           </div>
-          <label class="block font-bold text-slate-700 text-[11px]">Instrução ou Tema Específico para o Google AI Studio / Gemini (opcional):</label>
-          <input type="text" id="iaPromptCustomizado" placeholder="Ex: 150 aulas projeto audio video 1 para 1º termo, projeto de gerar audio para video foto..." class="w-full bg-white border border-blue-300 rounded-lg px-3 py-2 text-slate-800 font-medium text-xs">
+          <label class="block font-bold text-slate-700 text-[11px]">Instrução ou Dúvida Específica para o Google AI Studio / Gemini (opcional):</label>
+          <input type="text" id="iaPromptCustomizado" placeholder="Ex: 150 aulas projeto audio video 1 para 1º termo, ou dúvida de estudo do aluno, ou parecer para conselho..." class="w-full bg-white border border-blue-300 rounded-lg px-3 py-2 text-slate-800 font-medium text-xs">
         </div>
 
-        <!-- Disparo Direto Sem Chave de API -->
+        <!-- Disparo Direto OU Ponte 1-Clique com a Conta Educacional do Próprio Usuário (Sem API Key) -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <span id="iaDescricaoModoAtivo" class="text-xs text-slate-800 font-bold block">
-                Gera Situações de Aprendizagem (Formativa e Somativa), Capacidades e Critérios Críticos/Desejáveis com o Google AI Studio.
-              </span>
-              <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
-                <i class="fa-solid fa-bolt text-amber-500"></i> Conexão direta ativa: processa e renderiza instantaneamente na tela.
-              </span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-              <button type="button" id="btnExecutarCopilotoIA" onclick="executarAcaoCopilotoIA()" class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2 cursor-pointer transition">
-                <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Gerar Automaticamente com Google AI Studio
+          <div class="space-y-1">
+            <span id="iaDescricaoModoAtivo" class="text-xs text-slate-800 font-bold block">
+              Gera Situações de Aprendizagem (Formativa e Somativa), Capacidades e Critérios Críticos/Desejáveis com o Google AI Studio.
+            </span>
+            <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+              <i class="fa-solid fa-user-shield text-blue-600"></i> Cada usuário (Aluno, Docente ou Gestão) pode gerar direto aqui ou abrir no seu próprio Google AI Studio / Gemini educacional sem API Key.
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" id="btnExecutarCopilotoIA" onclick="executarAcaoCopilotoIA()" class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2 cursor-pointer transition">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Gerar Direto Aqui no Portal
+            </button>
+            <button type="button" onclick="abrirNoMicrosoftCopilotWebOficial('aistudio')" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold px-3.5 py-2.5 rounded-xl text-xs shadow-sm flex items-center gap-2 cursor-pointer transition" title="Copia o Prompt MSEP do seu perfil e abre o seu Google AI Studio (aistudio.google.com) logado na sua conta educacional">
+              <i class="fa-brands fa-google text-amber-400"></i> Abrir no Meu AI Studio
+            </button>
+            <button type="button" onclick="abrirNoMicrosoftCopilotWebOficial('gemini')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-2.5 rounded-xl text-xs shadow-sm flex items-center gap-2 cursor-pointer transition" title="Copia o Prompt MSEP do seu perfil e abre o seu Google Gemini Educacional (gemini.google.com)">
+              <i class="fa-solid fa-sparkles text-amber-300"></i> Abrir no Meu Gemini Educacional
+            </button>
+          </div>
+
+          <!-- Caixa para Colar Resposta vinda do Google AI Studio / Gemini do Próprio Usuário -->
+          <div id="boxColarRespostaMicrosoftCopilot" class="hidden pt-3 border-t border-slate-200 space-y-2">
+            <label class="block font-extrabold text-blue-950 text-[11px]">
+              📋 Prompt MSEP contextualizado do seu perfil já copiado! Dê <code>Ctrl+V</code> no seu Google AI Studio / Gemini educacional e cole a resposta abaixo para aplicar no Portal:
+            </label>
+            <textarea id="iaTextoColadoMicrosoftWeb" rows="3" placeholder="Cole aqui a resposta gerada no seu Google AI Studio ou Gemini educacional..." class="w-full bg-white border border-blue-300 rounded-lg p-2.5 text-slate-800 text-xs"></textarea>
+            <div class="flex justify-end">
+              <button type="button" onclick="importarRespostaColadaMicrosoftCopilot()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-1.5 rounded-lg text-xs cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-file-import"></i> Processar e Aplicar Resposta no Portal
               </button>
             </div>
           </div>
@@ -17630,32 +17651,47 @@ Instruções do Sistema:
       return null;
     }
 
-    async function abrirCopilotoIA(modoInicial = 'plano_ensino') {
+    async function abrirCopilotoIA(modoInicial = null) {
       const cls = getActiveClass();
       const elCtx = document.getElementById('iaContextoTurmaUC');
       if (elCtx && cls) {
         elCtx.textContent = `${cls.curso || 'Curso SENAI'} • UC: ${cls.uc || 'UC Ativa'} (${getActiveStudents().length} alunos)`;
       }
 
+      // Seleciona o modo ideal automaticamente para o perfil logado (Aluno, Gestão ou Docente)
+      let modoResolvido = modoInicial;
+      if (currentUser?.role === 'STUDENT') {
+        modoResolvido = 'tutor_aluno';
+      } else if ((currentUser?.role === 'GESTAO' || currentUser?.role === 'ADMIN') && (!modoInicial || modoInicial === 'plano_ensino')) {
+        modoResolvido = 'analise_gestao';
+      } else if (!modoResolvido) {
+        modoResolvido = 'plano_ensino';
+      }
+
+      const emailAtivo = currentUser?.email || localStorage.getItem('senai_google_email') || '';
+      const badge = document.getElementById('badgeMotorCopilotoAtivo');
+      if (badge && emailAtivo) {
+        badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> Conta: ${emailAtivo} (Sem API Key)`;
+      }
+
       try {
         const res = await fetch('/api/ai/config');
         if (res.ok) {
           const cfg = await res.json();
-          const badge = document.getElementById('badgeMotorCopilotoAtivo');
-          if (badge) {
+          if (badge && !emailAtivo) {
             badge.textContent = cfg.accountEmail
               ? `Conectado: ${cfg.accountEmail} (Sem API Key)`
-              : 'Conta @docentes.senai.br Ativa';
+              : 'Conta Educacional SENAI Ativa (Sem API Key)';
           }
           const selProv = document.getElementById('iaConfigProvider');
           const inpEmail = document.getElementById('iaConfigAccountEmail');
           if (selProv && cfg.provider) selProv.value = cfg.provider;
           if (inpEmail && cfg.accountEmail) inpEmail.value = cfg.accountEmail;
         }
-      } catch (e) {}
+      } catch (_) {}
 
-      selecionarModoCopilotoIA(modoInicial);
-      document.getElementById('modalCopilotoIA').classList.remove('hidden');
+      selecionarModoCopilotoIA(modoResolvido);
+      document.getElementById('modalCopilotoIA')?.classList.remove('hidden');
     }
 
     function fecharCopilotoIA() {
@@ -17693,7 +17729,7 @@ Instruções do Sistema:
 
     function selecionarModoCopilotoIA(modo) {
       modoCopilotoIAAtual = modo;
-      ['plano_ensino', 'cronograma', 'criar_atividade', 'tutor_aluno'].forEach(m => {
+      ['plano_ensino', 'cronograma', 'criar_atividade', 'tutor_aluno', 'analise_gestao'].forEach(m => {
         const btn = document.getElementById(`btnModoIA-${m}`);
         if (!btn) return;
         btn.className = (m === modo)
@@ -17703,39 +17739,55 @@ Instruções do Sistema:
 
       const desc = document.getElementById('iaDescricaoModoAtivo');
       if (desc) {
-        if (modo === 'plano_ensino') desc.textContent = 'Gera Situações de Aprendizagem (Formativa e Somativa), Capacidades e Critérios Críticos/Desejáveis com o Google AI Studio.';
-        else if (modo === 'cronograma') desc.textContent = 'Distribui os assuntos e Situações de Aprendizagem nas datas (Dia/Mês/Ano) do Cronograma e vincula ao Diário de Chamada.';
-        else if (modo === 'criar_atividade') desc.textContent = 'Cria uma Atividade Prática do dia a dia (valendo de 0 a 100 pontos, pronta para Google Classroom) vinculada à Situação de Aprendizagem.';
-        else desc.textContent = 'Gera orientações passo a passo e um Plano de Estudos personalizado via Gemini para o estudante atingir 100% dos critérios.';
+        if (modo === 'plano_ensino') desc.textContent = 'Gera Situações de Aprendizagem (Formativa e Somativa), Capacidades e Critérios Críticos/Desejáveis (C/R) com o Google AI Studio.';
+        else if (modo === 'cronograma') desc.textContent = 'Distribui os assuntos e Situações de Aprendizagem nas datas (Dia/Mês/Ano) do Cronograma FR 93 e vincula ao Diário Sequencial.';
+        else if (modo === 'criar_atividade') desc.textContent = 'Cria uma Atividade Prática do dia a dia (0 a 100 pontos, pronta para Google Classroom) vinculada à Situação de Aprendizagem.';
+        else if (modo === 'analise_gestao') desc.textContent = 'Analisa frequência do Diário, tempo aproveitado em sala, demandas SESI e alunos em risco para Gestão Escolar e Conselho de Classe.';
+        else desc.textContent = 'Tutor IA do Estudante: gera explicações passo a passo e um Plano de Estudos personalizado para atingir 100% dos critérios críticos e desejáveis.';
       }
 
       document.getElementById('iaResultadoContainer')?.classList.add('hidden');
       document.getElementById('boxColarRespostaMicrosoftCopilot')?.classList.add('hidden');
     }
 
-    // Ponte Oficial: Copia o Prompt MSEP estruturado e abre o Google AI Studio (aistudio.google.com) para usar a conta institucional @docentes.senai.br
-    function abrirNoMicrosoftCopilotWebOficial() {
+    // Ponte Oficial 1-Clique: Copia o Prompt MSEP do perfil (Docente, Aluno ou Gestão) e abre o AI Studio ou Gemini Educacional do próprio usuário
+    function abrirNoMicrosoftCopilotWebOficial(destino = 'aistudio') {
       const cls = getActiveClass();
       if (!cls) return;
       const instrucaoExtra = document.getElementById('iaPromptCustomizado')?.value.trim() || '';
       const capTec = (cls.capacidadesTecnicas || []).join('; ');
       const capSoc = (cls.capacidadesSociais || []).join('; ');
       const conh = (cls.conhecimentos || []).map(c => c.titulo || c).join('; ');
+      const contaEmail = currentUser?.email || localStorage.getItem('senai_google_email') || 'conta educacional SENAI';
 
       let promptGoogleAIStudio = '';
       if (modoCopilotoIAAtual === 'plano_ensino') {
-        promptGoogleAIStudio = `Atue como Especialista na Metodologia SENAI de Educação Profissional (MSEP) integrado ao Google Classroom (@docentes.senai.br).\nElabore 2 Situações de Aprendizagem (SA 01 Formativa e SA 02 Somativa) para o Plano de Ensino da seguinte turma:\n- Escola: ${cls.escola || 'SENAI'}\n- Curso: ${cls.curso}\n- Unidade Curricular: ${cls.uc} (Carga Horária: ${cls.chUC || '100h'})\n- Capacidades Técnicas: ${capTec}\n- Capacidades Sociais, Organizativas e Metodológicas: ${capSoc}\n- Conhecimentos: ${conh}\n${instrucaoExtra ? `- Foco específico solicitado pelo docente: ${instrucaoExtra}\n` : ''}\nPara cada Situação de Aprendizagem, apresente: Nome da SA, Estratégia Desafiadora, Contextualização Industrial, Desafio, Resultados Esperados e a Tabela de Critérios de Avaliação (indicando quais são CRÍTICOS e quais são DESEJÁVEIS).`;
+        promptGoogleAIStudio = `Atue como Especialista na Metodologia SENAI de Educação Profissional (MSEP) conectado à conta ${contaEmail}.\nElabore 2 Situações de Aprendizagem (SA 01 Formativa e SA 02 Somativa) sem alterar os verbos das capacidades:\n- Curso: ${cls.curso}\n- Unidade Curricular: ${cls.uc} (Carga Horária: ${cls.chUC || '100h'})\n- Capacidades Técnicas: ${capTec}\n- Capacidades Socioemocionais: ${capSoc}\n- Conhecimentos: ${conh}\n${instrucaoExtra ? `- Foco específico solicitado: ${instrucaoExtra}\n` : ''}\nPara cada SA, apresente: Título com o problema, Estratégia Desafiadora, Contextualização (O quê, Para quê, Como, Com o quê, Onde), Desafio, Resultados Esperados e Critérios de Avaliação (Críticos e Desejáveis, vertentes Processo e Produto, legenda C=Realizou / R=Não Realizou).`;
       } else if (modoCopilotoIAAtual === 'cronograma') {
-        promptGoogleAIStudio = `Atue como Especialista na Metodologia SENAI de Educação Profissional (MSEP).\nOrganize um Cronograma de Aulas (Dia/Mês/Ano) distribuindo as Situações de Aprendizagem e os Conhecimentos da Unidade Curricular "${cls.uc}" (${cls.chUC || '100h'}) do curso "${cls.curso}".\nConhecimentos: ${conh}.\n${instrucaoExtra ? `Observação: ${instrucaoExtra}` : ''}`;
+        promptGoogleAIStudio = `Atue como Analista de Ensino SENAI (MSEP - Formulário FR 93).\nOrganize um Cronograma de Aulas (QA de 45 minutos) distribuindo as Situações de Aprendizagem e Conhecimentos da UC "${cls.uc}" (${cls.chUC || '100h'}) do curso "${cls.curso}".\nConhecimentos: ${conh}.\n${instrucaoExtra ? `Observação: ${instrucaoExtra}` : ''}`;
       } else if (modoCopilotoIAAtual === 'criar_atividade') {
-        promptGoogleAIStudio = `Atue como Docente Especialista na Metodologia SENAI de Educação Profissional (MSEP) com Google Classroom (@docentes.senai.br).\nCrie uma Atividade Prática do Dia a Dia (valendo de 0 a 100 pontos) para os alunos resolverem na prática na Unidade Curricular "${cls.uc}" (${cls.curso}).\nInclua:\n1. Título da Atividade Prática\n2. Contextualização (cenário real da indústria)\n3. Desafio Prático para o aluno resolver\n4. Resultados Esperados (Entregável no Google Classroom / Registro Escolar)\n5. Critérios de Avaliação somando 100 pontos (Críticos e Desejáveis).\n${instrucaoExtra ? `Tema específico: ${instrucaoExtra}` : ''}`;
+        promptGoogleAIStudio = `Atue como Docente SENAI (MSEP) com conta ${contaEmail}.\nCrie uma Atividade Prática do Dia a Dia (0 a 100 pontos) para a UC "${cls.uc}" (${cls.curso}) contendo: Título, Contextualização real, Desafio prático, Resultados Esperados e Critérios Críticos/Desejáveis (C/R).\n${instrucaoExtra ? `Tema específico: ${instrucaoExtra}` : ''}`;
+      } else if (modoCopilotoIAAtual === 'analise_gestao') {
+        const alunos = getActiveStudents();
+        const resumoTurma = alunos.map(s => {
+          const m = typeof calcularMetricasDedicacaoAluno === 'function' ? calcularMetricasDedicacaoAluno(s.id) : { frequenciaPct: 100, percentualAproveitamentoPresenca: 100, minutosBanheiro: 0, minutosSesi: 0 };
+          const g = typeof calculateStudentGrade === 'function' ? calculateStudentGrade(s.id) : { nivelMsep: 0, notaFinal: 0 };
+          return `- ${s.name}: Freq ${m.frequenciaPct}%, Tempo Útil ${m.percentualAproveitamentoPresenca}%, Banheiro ${m.minutosBanheiro}m, Externo SESI ${m.minutosSesi}m, MSEP Nível ${g.nivelMsep} (${g.notaFinal} pts)`;
+        }).join('\n');
+        promptGoogleAIStudio = `Atue como Analista Pedagógico e Coordenador SENAI (MSEP).\nAnalise os indicadores reais da turma "${cls.curso} — UC: ${cls.uc}" abaixo e elabore um Parecer Executivo para a Gestão Escolar e Conselho de Classe (destacando alunos em risco, impacto das demandas externas SESI e plano de ação de Recuperação Paralela):\n\n${resumoTurma}\n${instrucaoExtra ? `\nFoco adicional da Gestão: ${instrucaoExtra}` : ''}`;
       } else {
-        promptGoogleAIStudio = `Atue como Tutor Pedagógico SENAI (MSEP) para o estudante ${currentUser.name || 'SENAI'} na Unidade Curricular "${cls.uc}" (${cls.curso}).\nExplique passo a passo como estudar e resolver as situações práticas para atingir 100% dos critérios críticos e desejáveis desta UC.\n${instrucaoExtra ? `Dúvida específica: ${instrucaoExtra}` : ''}`;
+        const alunoId = currentUser?.id || 1;
+        const g = typeof calculateStudentGrade === 'function' ? calculateStudentGrade(alunoId) : { nivelMsep: 0, notaFinal: 0 };
+        const m = typeof calcularMetricasDedicacaoAluno === 'function' ? calcularMetricasDedicacaoAluno(alunoId) : { frequenciaPct: 100, percentualAproveitamentoPresenca: 100 };
+        promptGoogleAIStudio = `Atue como Tutor Pedagógico SENAI (MSEP) auxiliando o estudante ${currentUser?.name || 'SENAI'} (${contaEmail}) na UC "${cls.uc}" (${cls.curso}).\nSituação atual do estudante: Nível MSEP ${g.nivelMsep} (${g.notaFinal} pts), Frequência ${m.frequenciaPct}%, Aproveitamento de tempo útil ${m.percentualAproveitamentoPresenca}%.\nOriente passo a passo (sem dar resposta pronta!) como estudar, melhorar a dedicação nas aulas e atingir 100% dos critérios críticos e desejáveis.\n${instrucaoExtra ? `Dúvida do estudante: ${instrucaoExtra}` : ''}`;
       }
 
       navigator.clipboard.writeText(promptGoogleAIStudio).catch(() => {});
       document.getElementById('boxColarRespostaMicrosoftCopilot')?.classList.remove('hidden');
-      window.open('https://gemini.google.com/app', '_blank');
+      const targetUrl = destino === 'gemini'
+        ? 'https://gemini.google.com/app'
+        : 'https://aistudio.google.com/prompts/new_chat';
+      window.open(targetUrl, '_blank');
     }
 
     function importarRespostaColadaMicrosoftCopilot() {
@@ -18684,7 +18736,7 @@ Instruções do Sistema:
       if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) return false;
 
       const scopes = incluirEscopoGemini
-        ? 'openid email profile https://www.googleapis.com/auth/generative-language.retriever'
+        ? 'openid email profile https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/generative-language.retriever'
         : 'openid email profile';
 
       try {
@@ -18790,7 +18842,7 @@ Instruções do Sistema:
       } else if (email.includes('gestao') || email.includes('secretaria')) {
         role = 'GESTAO';
         nome = 'Gestão Escolar';
-      } else if (email.includes('@docentes.senai.br') || email.includes('prof')) {
+      } else if (email.includes('@docente.senai.br') || email.includes('@docentes.senai.br') || email.includes('prof')) {
         role = 'TEACHER';
         nome = 'Prof. ' + nome;
       }
@@ -18807,7 +18859,7 @@ Instruções do Sistema:
         let role = 'STUDENT';
         if (email.includes('admin') || email.includes('coord')) role = 'ADMIN';
         else if (email.includes('gestao') || email.includes('secretaria')) role = 'GESTAO';
-        else if (email.includes('@docentes.senai.br') || email.includes('prof') || email.includes('heber')) role = 'TEACHER';
+        else if (email.includes('@docente.senai.br') || email.includes('@docentes.senai.br') || email.includes('prof') || email.includes('heber')) role = 'TEACHER';
         confirmarLoginGoogleConta(email, name, role);
       } catch (err) {
         console.warn('Erro ao decodificar token Google:', err);
