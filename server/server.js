@@ -926,43 +926,50 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // --- AUTENTICAÇÃO DIRETA COM CONTA GOOGLE (@docentes.senai.br / @aluno.senai.br) ---
+    // --- AUTENTICAÇÃO REAL COM CONTA GOOGLE OAUTH 2.0 (EXIGE ACCESS TOKEN VALIDADO NA GOOGLE) ---
     if (urlPath === '/api/auth/google' && req.method === 'POST') {
       try {
         const body = await getJsonBody();
-        let email = (body.email || '').trim().toLowerCase();
-        let nome = (body.name || '').trim();
-        let picture = body.picture || '';
-        let oauthVerified = false;
+        const accessToken = (body.accessToken && typeof body.accessToken === 'string') ? body.accessToken.trim() : '';
 
-        // Se veio um OAuth2 Access Token real do Google, valida diretamente na API oficial do Google
-        if (body.accessToken && typeof body.accessToken === 'string' && body.accessToken.length > 20) {
-          try {
-            const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-              headers: { 'Authorization': `Bearer ${body.accessToken}` },
-              signal: AbortSignal.timeout(8000)
-            });
-            if (uRes.ok) {
-              const uInfo = await uRes.json();
-              if (uInfo && uInfo.email) {
-                email = String(uInfo.email).trim().toLowerCase();
-                nome = uInfo.name || nome;
-                picture = uInfo.picture || picture;
-                oauthVerified = true;
-              }
-            }
-          } catch (oauthErr) {
-            console.warn('[GOOGLE OAUTH] Falha ao validar userinfo:', oauthErr.message);
-          }
-        }
-
-        if (!email) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'E-mail Google é obrigatório' }));
+        if (!accessToken || accessToken.length < 20) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({
+            error: 'Autenticação real da Conta Google (OAuth 2.0) obrigatória. Nenhum token Google foi fornecido.'
+          }));
           return;
         }
 
-        // Determina perfil institucional baseado no e-mail e regras SENAI
+        // Valida obrigatoriamente o token diretamente na API oficial da Google
+        let uInfo = null;
+        try {
+          const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+            headers: { 'Authorization': `Bearer ${accessToken}` },
+            signal: AbortSignal.timeout(10000)
+          });
+          if (!uRes.ok) {
+            res.writeHead(401, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Token Google inválido ou expirado. Faça login novamente na Conta Google.' }));
+            return;
+          }
+          uInfo = await uRes.json();
+        } catch (oauthErr) {
+          res.writeHead(502, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Falha ao validar token junto aos servidores do Google', details: oauthErr.message }));
+          return;
+        }
+
+        const email = String(uInfo?.email || '').trim().toLowerCase();
+        const nome = String(uInfo?.name || '').trim();
+        const picture = String(uInfo?.picture || '');
+
+        if (!email) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'A Conta Google não retornou um e-mail verificado.' }));
+          return;
+        }
+
+        // Determina perfil institucional baseado no e-mail autenticado pela Google
         let role = 'STUDENT';
         let id = '1';
         let resolvedName = nome || 'Estudante SENAI';
@@ -981,7 +988,7 @@ const server = http.createServer(async (req, res) => {
           resolvedName = nome || (email.includes('heber') ? 'Heber Roberto Ferreira' : (email.includes('scalfi') ? 'Rafael Forti Scalfi' : 'Docente SENAI'));
         }
 
-        // Atualiza a conta de e-mail do Copiloto IA automaticamente no banco
+        // Vincula e registra o e-mail Google autenticado do usuário
         try {
           const aiRows = await db.query('SELECT value FROM app_state WHERE `key` = ?', ['ai_copilot_config']);
           let aiCfg = { provider: 'google_workspace_account', model: 'gemini-2.5-flash', endpointUrl: 'https://aistudio.google.com' };
@@ -995,7 +1002,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           success: true,
-          oauthVerified,
+          oauthVerified: true,
           user: {
             role,
             id,
@@ -1006,7 +1013,7 @@ const server = http.createServer(async (req, res) => {
         }));
       } catch (e) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Erro no login Google', details: e.message }));
+        res.end(JSON.stringify({ error: 'Erro na autenticação OAuth Google', details: e.message }));
       }
       return;
     }
@@ -1405,6 +1412,140 @@ const server = http.createServer(async (req, res) => {
       } catch (e) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Erro no Google AI Studio Copilot', details: e.message }));
+      }
+      return;
+    }
+
+    // --- GOOGLE CLASSROOM API REAL (USANDO O TOKEN OAUTH 2.0 DO PRÓPRIO USUÁRIO) ---
+    if (urlPath === '/api/classroom/courses' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const accessToken = (body.accessToken || '').trim();
+        if (!accessToken) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Conecte sua Conta Google (OAuth 2.0) para acessar suas turmas do Google Classroom.' }));
+          return;
+        }
+        const gRes = await fetch('https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE&pageSize=50', {
+          headers: { 'Authorization': `Bearer ${accessToken}` },
+          signal: AbortSignal.timeout(12000)
+        });
+        const gData = await gRes.json();
+        if (!gRes.ok) {
+          res.writeHead(gRes.status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: gData?.error?.message || 'Erro ao consultar turmas no Google Classroom', details: gData }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, courses: gData.courses || [] }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao conectar com Google Classroom API', details: e.message }));
+      }
+      return;
+    }
+
+    if (urlPath === '/api/classroom/students' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const accessToken = (body.accessToken || '').trim();
+        const courseId = (body.courseId || '').trim();
+        if (!accessToken || !courseId) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'accessToken e courseId são obrigatórios.' }));
+          return;
+        }
+        const gRes = await fetch(`https://classroom.googleapis.com/v1/courses/${encodeURIComponent(courseId)}/students?pageSize=100`, {
+          headers: { 'Authorization': `Bearer ${accessToken}` },
+          signal: AbortSignal.timeout(12000)
+        });
+        const gData = await gRes.json();
+        if (!gRes.ok) {
+          res.writeHead(gRes.status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: gData?.error?.message || 'Erro ao importar alunos do Google Classroom', details: gData }));
+          return;
+        }
+        const students = (gData.students || []).map(st => ({
+          googleUserId: st.userId,
+          name: st.profile?.name?.fullName || 'Aluno Classroom',
+          email: st.profile?.emailAddress || '',
+          photoUrl: st.profile?.photoUrl || ''
+        }));
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, students }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao buscar alunos do Google Classroom', details: e.message }));
+      }
+      return;
+    }
+
+    if (urlPath === '/api/classroom/coursework/list' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const accessToken = (body.accessToken || '').trim();
+        const courseId = (body.courseId || '').trim();
+        if (!accessToken || !courseId) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'accessToken e courseId são obrigatórios.' }));
+          return;
+        }
+        const gRes = await fetch(`https://classroom.googleapis.com/v1/courses/${encodeURIComponent(courseId)}/courseWork?pageSize=50`, {
+          headers: { 'Authorization': `Bearer ${accessToken}` },
+          signal: AbortSignal.timeout(12000)
+        });
+        const gData = await gRes.json();
+        if (!gRes.ok) {
+          res.writeHead(gRes.status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: gData?.error?.message || 'Erro ao listar atividades do Classroom', details: gData }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, courseWork: gData.courseWork || [] }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao listar atividades do Classroom', details: e.message }));
+      }
+      return;
+    }
+
+    if (urlPath === '/api/classroom/coursework' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const accessToken = (body.accessToken || '').trim();
+        const courseId = (body.courseId || '').trim();
+        if (!accessToken || !courseId || !body.title) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'accessToken, courseId e title são obrigatórios.' }));
+          return;
+        }
+        const payload = {
+          title: String(body.title).substring(0, 200),
+          description: String(body.description || 'Atividade Prática MSEP — Portal SENAI'),
+          workType: 'ASSIGNMENT',
+          state: 'PUBLISHED',
+          maxPoints: Number(body.maxPoints) || 100
+        };
+        const gRes = await fetch(`https://classroom.googleapis.com/v1/courses/${encodeURIComponent(courseId)}/courseWork`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`
+          },
+          signal: AbortSignal.timeout(15000),
+          body: JSON.stringify(payload)
+        });
+        const gData = await gRes.json();
+        if (!gRes.ok) {
+          res.writeHead(gRes.status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: gData?.error?.message || 'Erro ao publicar atividade no Google Classroom', details: gData }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, courseWork: gData }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao publicar atividade no Google Classroom', details: e.message }));
       }
       return;
     }

@@ -560,7 +560,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- MODAL: SELETOR DE CONTA GOOGLE WORKSPACE (@docentes.senai.br) -->
+  <!-- MODAL: CONEXÃO E AUTENTICAÇÃO REAL GOOGLE OAUTH 2.0 (CLASSROOM + DRIVE + IA) -->
   <!-- ========================================== -->
   <div id="modalSeletorContaGoogle" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[110] flex items-center justify-center hidden p-4">
     <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fadeIn">
@@ -570,8 +570,8 @@
             <i class="fa-brands fa-google text-lg"></i>
           </div>
           <div>
-            <h3 class="font-display font-extrabold text-base">Fazer Login com Google</h3>
-            <p class="text-xs text-sky-200">Escolha uma conta <code>@docentes.senai.br</code> ou <code>@aluno.senai.br</code></p>
+            <h3 class="font-display font-extrabold text-base">Autenticação Real Google OAuth 2.0</h3>
+            <p class="text-xs text-sky-200">Integre sua conta Google para usar seus próprios tokens (Classroom, Drive e IA)</p>
           </div>
         </div>
         <button type="button" onclick="fecharModalSeletorContaGoogle()" class="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 cursor-pointer">
@@ -580,82 +580,20 @@
       </div>
 
       <div class="p-6 space-y-4 text-xs">
-        <p class="text-slate-600 font-medium">
-          Selecione seu perfil institucional abaixo para entrar <strong>direto sem precisar de senha</strong>, com sincronização automática do Google Classroom e Copiloto Gemini:
-        </p>
-
-        <!-- Lista de Contas Oficiais Rápidas -->
-        <div class="space-y-2">
-          <!-- 1. Prof. Heber -->
-          <button type="button" onclick="confirmarLoginGoogleConta('heber.ferreira@docentes.senai.br', 'Heber Roberto Ferreira', 'TEACHER')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition flex items-center gap-3 cursor-pointer group">
-            <div class="w-10 h-10 rounded-full bg-red-100 text-senai-red font-bold text-sm flex items-center justify-center border border-red-200 group-hover:scale-105 transition">
-              HF
-            </div>
-            <div class="flex-grow">
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-slate-900 text-xs">Prof. Heber Roberto Ferreira</span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-red-100 text-senai-red">Docente</span>
-              </div>
-              <span class="text-[11px] text-slate-500 font-mono block">heber.ferreira@docentes.senai.br</span>
-            </div>
-            <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-blue-600 transition"></i>
-          </button>
-
-          <!-- 2. Coordenação -->
-          <button type="button" onclick="confirmarLoginGoogleConta('coordenacao@docentes.senai.br', 'Coordenador Pedagógico', 'ADMIN')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-purple-500 hover:bg-purple-50/50 transition flex items-center gap-3 cursor-pointer group">
-            <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 font-bold text-sm flex items-center justify-center border border-purple-200 group-hover:scale-105 transition">
-              CP
-            </div>
-            <div class="flex-grow">
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-slate-900 text-xs">Coordenação Pedagógica</span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-purple-100 text-purple-700">Admin</span>
-              </div>
-              <span class="text-[11px] text-slate-500 font-mono block">coordenacao@docentes.senai.br</span>
-            </div>
-            <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-purple-600 transition"></i>
-          </button>
-
-          <!-- 3. Gestão Escolar -->
-          <button type="button" onclick="confirmarLoginGoogleConta('gestao.escolar@docentes.senai.br', 'Secretaria / Gestão Escolar', 'GESTAO')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 transition flex items-center gap-3 cursor-pointer group">
-            <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center border border-amber-200 group-hover:scale-105 transition">
-              GE
-            </div>
-            <div class="flex-grow">
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-slate-900 text-xs">Secretaria / Gestão Escolar</span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-100 text-amber-700">Gestão</span>
-              </div>
-              <span class="text-[11px] text-slate-500 font-mono block">gestao.escolar@docentes.senai.br</span>
-            </div>
-            <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-amber-600 transition"></i>
-          </button>
-
-          <!-- 4. Aluno -->
-          <button type="button" onclick="confirmarLoginGoogleConta('aluno.demo@aluno.senai.br', 'Afonso Silva (Aluno Demo)', 'STUDENT')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition flex items-center gap-3 cursor-pointer group">
-            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center border border-blue-200 group-hover:scale-105 transition">
-              AS
-            </div>
-            <div class="flex-grow">
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-slate-900 text-xs">Estudante SENAI (Portal do Aluno)</span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-blue-100 text-blue-700">Aluno</span>
-              </div>
-              <span class="text-[11px] text-slate-500 font-mono block">aluno.demo@aluno.senai.br</span>
-            </div>
-            <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-blue-600 transition"></i>
-          </button>
+        <div id="googleOAuthStatusBox" class="rounded-xl p-3.5 border bg-slate-50 border-slate-200 space-y-1.5">
+          <span class="font-extrabold text-slate-900 block">Verificando configuração Google OAuth 2.0...</span>
+          <p class="text-[11px] text-slate-600">O login via Google exige autenticação oficial nos servidores da Google (<code>accounts.google.com</code>) para gerar seu Access Token pessoal.</p>
         </div>
 
-        <!-- Opção de digitar outro e-mail Google -->
-        <div class="pt-2 border-t border-slate-200 space-y-2">
-          <label class="block font-bold text-slate-700 text-[11px]">Ou digite qualquer outro e-mail Google:</label>
-          <div class="flex gap-2">
-            <input type="email" id="inputOutroEmailGoogle" placeholder="outro.docente@docentes.senai.br" class="flex-grow bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-800">
-            <button type="button" onclick="loginComEmailGooglePersonalizado()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-3 py-2 rounded-lg text-xs cursor-pointer flex-shrink-0">
-              Entrar
-            </button>
-          </div>
+        <button type="button" id="btnDispararOAuthRealModal" onclick="dispararPopupGoogleOAuth2(true, false)" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer transition">
+          <i class="fa-brands fa-google text-amber-300"></i> Autenticar na minha Conta Google (Pop-up Oficial)
+        </button>
+
+        <div id="googleOAuthInstrucaoEnv" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-[11px] text-amber-950 space-y-1.5">
+          <strong class="block text-amber-900"><i class="fa-solid fa-triangle-exclamation mr-1"></i> GOOGLE_CLIENT_ID real ainda não configurado no servidor (.env):</strong>
+          <p>Para abrir a autenticação real da Google (e receber o token OAuth para Classroom/Drive/IA), adicione um <code>GOOGLE_CLIENT_ID</code> real gerado no Google Cloud Console dentro do arquivo <code>.env</code> da VPS e reinicie o Docker:</p>
+          <code class="block bg-white border border-amber-200 rounded p-2 font-mono text-[10px] text-slate-800">GOOGLE_CLIENT_ID=1234567890-xxxx.apps.googleusercontent.com</code>
+          <p class="text-slate-600">Enquanto não configura o OAuth Google, utilize seu <strong>Usuário e Senha</strong> do Portal na tela de login.</p>
         </div>
       </div>
     </div>
@@ -4867,39 +4805,62 @@
         </button>
       </div>
       <div class="p-6 overflow-y-auto space-y-5 text-xs flex-grow">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Status Real do Token OAuth 2.0 Google -->
+        <div id="classroomOAuthCard" class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="text-[10px] font-extrabold uppercase text-emerald-800 bg-emerald-200/70 px-2 py-0.5 rounded">Conta Conectada</span>
-            <h4 class="font-bold text-slate-900 text-sm mt-1" id="classroomEmailConectado">heber.ferreira@docentes.senai.br</h4>
-            <p class="text-[11px] text-slate-600">Turma Ativa Vinculada: <strong id="classroomNomeTurmaAtiva">---</strong></p>
+            <span id="classroomOAuthBadge" class="text-[10px] font-extrabold uppercase text-rose-800 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded">🔴 Token Google OAuth Não Conectado</span>
+            <h4 class="font-bold text-slate-900 text-sm mt-1" id="classroomEmailConectado">Nenhuma conta Google autenticada</h4>
+            <p class="text-[11px] text-slate-600">Turma Ativa no Portal: <strong id="classroomNomeTurmaAtiva">---</strong></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="sincronizarTodasAtividadesClassroom()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs">
-              <i class="fa-solid fa-rotate"></i> Sincronizar Atividades & Notas
+            <button type="button" onclick="vincularContaGoogleAoUsuarioAtual()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <i class="fa-brands fa-google text-amber-300"></i> Conectar / Vincular Conta Google
             </button>
-            <button type="button" onclick="openGoogleClassroomModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-table-list"></i> Importar Planilha / CSV Classroom
+            <button type="button" onclick="carregarTurmasReaisGoogleClassroom()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <i class="fa-solid fa-rotate"></i> Carregar Turmas do Classroom
             </button>
           </div>
+        </div>
+
+        <!-- Seletor de Turma Real do Google Classroom (via API Oficial) -->
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="font-extrabold text-blue-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-chalkboard text-blue-600"></i> Turma Real do Seu Google Classroom (API Oficial)
+            </h4>
+            <span id="classroomApiStatusMsg" class="text-[11px] text-blue-800 font-semibold">Conecte sua conta Google e clique em "Carregar Turmas".</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="classroomSelectCursoReal" class="flex-grow bg-white border border-blue-300 rounded-lg px-3 py-2 text-xs font-bold text-slate-800">
+              <option value="">-- Selecione uma turma do seu Google Classroom --</option>
+            </select>
+            <button type="button" onclick="importarAlunosReaisDoClassroom()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-3.5 py-2 rounded-lg text-xs cursor-pointer whitespace-nowrap">
+              <i class="fa-solid fa-users-viewfinder mr-1"></i> Puxar Alunos Reais
+            </button>
+            <button type="button" onclick="puxarAtividadesReaisDoClassroom()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-2 rounded-lg text-xs cursor-pointer whitespace-nowrap">
+              <i class="fa-solid fa-download mr-1"></i> Puxar Atividades
+            </button>
+          </div>
+          <div id="classroomAtividadesRemotasBox" class="hidden bg-white border border-blue-200 rounded-lg p-3 space-y-1.5 max-h-32 overflow-y-auto text-[11px]"></div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/60">
             <h4 class="font-extrabold text-slate-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-users-Between-lines text-blue-600"></i> 1. Importar Alunos do Google Classroom
+              <i class="fa-solid fa-users-between-lines text-blue-600"></i> 1. Importação Manual / CSV de Alunos
             </h4>
-            <p class="text-[11px] text-slate-600">Cole abaixo a lista de alunos ou e-mails (<code>@aluno.senai.br</code>) da sua turma do Google Classroom (1 por linha no formato <code>Nome Completo;email@aluno.senai.br</code>):</p>
+            <p class="text-[11px] text-slate-600">Alternativa offline: cole abaixo a lista (<code>Nome Completo;email@aluno.senai.br</code>):</p>
             <textarea id="classroomListaAlunosImport" rows="4" placeholder="Lucas Mendes;lucas.mendes@aluno.senai.br&#10;Mariana Costa;mariana.costa@aluno.senai.br" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs"></textarea>
             <button type="button" onclick="importarAlunosDiretoClassroom()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2 rounded-lg text-xs cursor-pointer">
-              <i class="fa-solid fa-user-plus mr-1"></i> Importar Alunos para a Turma Ativa
+              <i class="fa-solid fa-user-plus mr-1"></i> Importar Lista Manual
             </button>
           </div>
 
           <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/60">
             <h4 class="font-extrabold text-slate-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> 2. Publicar Atividades Práticas (0-100) no Classroom
+              <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> 2. Publicar Atividade (0-100) no Google Classroom
             </h4>
-            <p class="text-[11px] text-slate-600">Envie as atividades práticas e Situações de Aprendizagem diretamente para o mural de atividades do Google Classroom com rubrica MSEP:</p>
+            <p class="text-[11px] text-slate-600">Envia atividades do Portal diretamente para a turma selecionada acima no Google Classroom (usando seu token Google):</p>
             <div id="classroomListaAtividadesPublicar" class="space-y-2 max-h-36 overflow-y-auto"></div>
             <button type="button" onclick="exportarBoletimCSVParaGoogleClassroom()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-2 rounded-lg text-xs cursor-pointer">
               <i class="fa-solid fa-file-csv mr-1"></i> Baixar CSV Oficial de Notas p/ Google Classroom
@@ -18696,9 +18657,23 @@ Instruções do Sistema:
       return googleOAuthConfigCache;
     }
 
-    async function concluirLoginComGoogleAccessToken(accessToken) {
+    const GOOGLE_OAUTH_SCOPES_FULL = [
+      'openid',
+      'email',
+      'profile',
+      'https://www.googleapis.com/auth/classroom.courses.readonly',
+      'https://www.googleapis.com/auth/classroom.rosters.readonly',
+      'https://www.googleapis.com/auth/classroom.coursework.students',
+      'https://www.googleapis.com/auth/classroom.coursework.me',
+      'https://www.googleapis.com/auth/drive.file'
+    ].join(' ');
+
+    const GOOGLE_OAUTH_SCOPES_BASIC = 'openid email profile';
+
+    async function concluirLoginComGoogleAccessToken(accessToken, modoVinculo = false, escopoConcedido = '') {
       if (!accessToken) return;
       sessionStorage.setItem('senai_google_access_token', accessToken);
+      if (escopoConcedido) sessionStorage.setItem('senai_google_scopes', escopoConcedido);
 
       try {
         const res = await fetch('/api/auth/google', {
@@ -18706,58 +18681,78 @@ Instruções do Sistema:
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ accessToken })
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.user && data.user.email) {
+        const data = await res.json();
+        if (res.ok && data && data.user && data.user.email) {
+          if (modoVinculo && currentUser && currentUser.role) {
+            // Mantém o perfil atual do usuário logado no Portal e vincula a conta Google + token OAuth real dele!
+            currentUser.email = data.user.email;
+            currentUser.picture = data.user.picture || currentUser.picture || '';
+            currentUser.oauthVerified = true;
+          } else {
             currentUser = {
               role: data.user.role,
               id: data.user.id,
               name: data.user.name,
               email: data.user.email,
               picture: data.user.picture || '',
-              oauthVerified: Boolean(data.oauthVerified)
+              oauthVerified: true
             };
-            sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
-            localStorage.setItem('senai_google_email', currentUser.email);
-            document.getElementById('loginOverlay')?.classList.add('hidden');
-            fecharModalSeletorContaGoogle();
-            applyRolePermissions();
-            return;
           }
+          sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
+          localStorage.setItem('senai_google_email', currentUser.email);
+          document.getElementById('loginOverlay')?.classList.add('hidden');
+          fecharModalSeletorContaGoogle();
+          applyRolePermissions();
+
+          const modalClass = document.getElementById('modalCentralClassroomCompleta');
+          if (modalClass && !modalClass.classList.contains('hidden')) {
+            abrirCentralGoogleClassroomCompleta();
+            carregarTurmasReaisGoogleClassroom();
+          } else if (modoVinculo) {
+            alert(`✅ Conta Google (${currentUser.email}) autenticada e vinculada com sucesso! Seus tokens OAuth para Google Classroom, Drive e IA estão ativos nesta sessão.`);
+          }
+          return;
         }
+        alert(`🔒 Falha na autenticação Google: ${data?.error || 'Token inválido.'}`);
       } catch (err) {
         console.warn('[GOOGLE OAUTH] Erro ao finalizar login no backend:', err);
+        alert('Não foi possível validar sua Conta Google junto ao servidor. Verifique sua conexão e tente novamente.');
       }
-      alert('Não foi possível validar sua conta Google no servidor. Tente novamente ou use o acesso institucional.');
     }
 
-    function dispararPopupGoogleOAuth2(incluirEscopoGemini = true) {
-      if (!googleOAuthConfigCache.configured || !googleOAuthConfigCache.clientId) return false;
-      if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) return false;
+    function dispararPopupGoogleOAuth2(incluirClassroomEDrive = true, modoVinculo = false) {
+      if (!googleOAuthConfigCache.configured || !googleOAuthConfigCache.clientId) {
+        abrirModalSeletorContaGoogle();
+        return false;
+      }
+      if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) {
+        alert('A biblioteca oficial Google Identity Services ainda está carregando. Aguarde 2 segundos e clique novamente.');
+        return false;
+      }
 
-      const scopes = incluirEscopoGemini
-        ? 'openid email profile https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/generative-language.retriever'
-        : 'openid email profile';
+      const scopes = incluirClassroomEDrive ? GOOGLE_OAUTH_SCOPES_FULL : GOOGLE_OAUTH_SCOPES_BASIC;
 
       try {
         googleOAuthTokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: googleOAuthConfigCache.clientId,
           scope: scopes,
-          prompt: 'select_account',
+          prompt: 'select_account consent',
           callback: (tokenResponse) => {
             if (tokenResponse && tokenResponse.access_token) {
-              concluirLoginComGoogleAccessToken(tokenResponse.access_token);
-            } else if (tokenResponse && tokenResponse.error && incluirEscopoGemini) {
-              // Se o Google Workspace @docentes.senai.br recusar o escopo de IA, autentica só com perfil e usa fallback transparente do servidor!
-              console.warn('[GOOGLE OAUTH] Escopo Gemini bloqueado pelo domínio; autenticando com perfil básico Google...');
-              dispararPopupGoogleOAuth2(false);
+              concluirLoginComGoogleAccessToken(tokenResponse.access_token, modoVinculo, tokenResponse.scope || scopes);
+            } else if (tokenResponse && tokenResponse.error) {
+              if (incluirClassroomEDrive && tokenResponse.error !== 'access_denied') {
+                console.warn('[GOOGLE OAUTH] Escopos estendidos recusados pelo domínio; tentando login Google básico...');
+                dispararPopupGoogleOAuth2(false, modoVinculo);
+              } else {
+                alert(`🔒 Autenticação Google não concluída (${tokenResponse.error}). Nenhum acesso foi liberado sem autenticação válida da Google.`);
+              }
             }
           },
-          error_callback: () => {
-            if (incluirEscopoGemini) {
-              dispararPopupGoogleOAuth2(false);
-            } else {
-              abrirModalSeletorContaGoogle();
+          error_callback: (errObj) => {
+            console.warn('[GOOGLE OAUTH] Popup fechado ou erro:', errObj);
+            if (errObj && errObj.type === 'popup_failed_to_open') {
+              alert('⚠️ O navegador bloqueou o pop-up oficial da Google. Libere pop-ups para este site e clique novamente.');
             }
           }
         });
@@ -18770,20 +18765,55 @@ Instruções do Sistema:
     }
 
     async function iniciarFluxoGoogleAuth() {
-      if (!googleOAuthConfigCache.clientId) {
-        await carregarConfigGoogleOAuth();
-      }
-
-      // Se o GOOGLE_CLIENT_ID real estiver configurado no .env, abre o pop-up oficial do Google imediatamente!
-      if (googleOAuthConfigCache.configured && dispararPopupGoogleOAuth2(true)) {
+      await carregarConfigGoogleOAuth();
+      if (googleOAuthConfigCache.configured && googleOAuthConfigCache.clientId) {
+        dispararPopupGoogleOAuth2(true, false);
         return;
       }
-
-      // Caso o GOOGLE_CLIENT_ID ainda não tenha sido configurado no .env, abre o seletor institucional
+      // Nunca loga clicando em e-mail falso: exibe o modal explicando que falta o GOOGLE_CLIENT_ID real no .env
       abrirModalSeletorContaGoogle();
     }
 
-    function abrirModalSeletorContaGoogle() {
+    async function vincularContaGoogleAoUsuarioAtual() {
+      await carregarConfigGoogleOAuth();
+      if (googleOAuthConfigCache.configured && googleOAuthConfigCache.clientId) {
+        dispararPopupGoogleOAuth2(true, true);
+        return;
+      }
+      abrirModalSeletorContaGoogle();
+    }
+
+    async function abrirModalSeletorContaGoogle() {
+      await carregarConfigGoogleOAuth();
+      const statusBox = document.getElementById('googleOAuthStatusBox');
+      const btnAuth = document.getElementById('btnDispararOAuthRealModal');
+      const boxEnv = document.getElementById('googleOAuthInstrucaoEnv');
+      const temToken = Boolean(sessionStorage.getItem('senai_google_access_token'));
+
+      if (googleOAuthConfigCache.configured && googleOAuthConfigCache.clientId) {
+        if (boxEnv) boxEnv.classList.add('hidden');
+        if (btnAuth) {
+          btnAuth.disabled = false;
+          btnAuth.className = 'w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer transition';
+        }
+        if (statusBox) {
+          statusBox.className = 'rounded-xl p-3.5 border bg-emerald-50 border-emerald-200 space-y-1';
+          statusBox.innerHTML = temToken
+            ? `<span class="font-extrabold text-emerald-900 block">🟢 Conta Google Autenticada (${currentUser?.email || 'Token OAuth Ativo'})</span><p class="text-[11px] text-emerald-800">Seu Access Token Google OAuth 2.0 está ativo nesta sessão para Google Classroom, Drive e serviços Google.</p>`
+            : `<span class="font-extrabold text-emerald-900 block">✅ Google OAuth 2.0 Configurado e Pronto</span><p class="text-[11px] text-emerald-800">Clique no botão abaixo para abrir a tela oficial da Google (<code>accounts.google.com</code>), autenticar sua conta e autorizar Classroom/Drive.</p>`;
+        }
+      } else {
+        if (boxEnv) boxEnv.classList.remove('hidden');
+        if (btnAuth) {
+          btnAuth.disabled = true;
+          btnAuth.className = 'w-full py-3 px-4 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-xs flex items-center justify-center gap-2 cursor-not-allowed';
+        }
+        if (statusBox) {
+          statusBox.className = 'rounded-xl p-3.5 border bg-rose-50 border-rose-200 space-y-1';
+          statusBox.innerHTML = `<span class="font-extrabold text-rose-900 block">🔒 Autenticação Google bloqueada até configurar o GOOGLE_CLIENT_ID real</span><p class="text-[11px] text-rose-800">Por segurança, o portal não permite login simulado apenas clicando em um e-mail. Configure o <code>GOOGLE_CLIENT_ID</code> real no <code>.env</code> do servidor.</p>`;
+        }
+      }
+
       document.getElementById('modalSeletorContaGoogle')?.classList.remove('hidden');
     }
 
@@ -18791,121 +18821,234 @@ Instruções do Sistema:
       document.getElementById('modalSeletorContaGoogle')?.classList.add('hidden');
     }
 
-    async function confirmarLoginGoogleConta(email, nome, role = 'TEACHER') {
-      const cleanEmail = (email || '').trim().toLowerCase();
-      localStorage.setItem('senai_google_email', cleanEmail);
-
-      let targetId = '1';
-      if (role === 'ADMIN') targetId = 'admin';
-      else if (role === 'GESTAO') targetId = '4';
-      else if (role === 'STUDENT') {
-        const student = (appData && appData.students && appData.students[0]) ? appData.students[0] : { id: 1 };
-        targetId = student.id;
-      } else {
-        targetId = cleanEmail.includes('scalfi') ? '2' : (cleanEmail.includes('bruno') ? '3' : '1');
-      }
-
-      currentUser = {
-        role: role,
-        id: targetId,
-        name: nome,
-        email: cleanEmail
-      };
-
-      sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
-      document.getElementById('loginOverlay')?.classList.add('hidden');
-      fecharModalSeletorContaGoogle();
-      applyRolePermissions();
-
-      // Sincroniza login Google no backend e atualiza o Copiloto IA automaticamente no MySQL
-      try {
-        await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: cleanEmail, name: nome })
-        });
-      } catch (_) {}
-    }
-
-    function loginComEmailGooglePersonalizado() {
-      const inp = document.getElementById('inputOutroEmailGoogle');
-      const email = (inp ? inp.value : '').trim().toLowerCase();
-      if (!email || !email.includes('@')) {
-        alert('Digite um e-mail válido (ex: seu.nome@docentes.senai.br ou seu.nome@aluno.senai.br)!');
-        return;
-      }
-      let role = 'STUDENT';
-      let nome = email.split('@')[0].replace(/\./g, ' ').toUpperCase();
-      if (email.includes('admin') || email.includes('coord')) {
-        role = 'ADMIN';
-        nome = 'Coordenação Pedagógica';
-      } else if (email.includes('gestao') || email.includes('secretaria')) {
-        role = 'GESTAO';
-        nome = 'Gestão Escolar';
-      } else if (email.includes('@docente.senai.br') || email.includes('@docentes.senai.br') || email.includes('prof')) {
-        role = 'TEACHER';
-        nome = 'Prof. ' + nome;
-      }
-      confirmarLoginGoogleConta(email, nome, role);
-    }
-
-    function handleGoogleIdentityCredentialResponse(response) {
-      if (!response || !response.credential) return;
-      try {
-        const payloadBase64 = response.credential.split('.')[1];
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(payloadBase64))));
-        const email = decoded.email || '';
-        const name = decoded.name || 'Usuário Google';
-        let role = 'STUDENT';
-        if (email.includes('admin') || email.includes('coord')) role = 'ADMIN';
-        else if (email.includes('gestao') || email.includes('secretaria')) role = 'GESTAO';
-        else if (email.includes('@docente.senai.br') || email.includes('@docentes.senai.br') || email.includes('prof') || email.includes('heber')) role = 'TEACHER';
-        confirmarLoginGoogleConta(email, name, role);
-      } catch (err) {
-        console.warn('Erro ao decodificar token Google:', err);
-      }
-    }
-
     async function initGoogleIdentityServices() {
-      const cfg = await carregarConfigGoogleOAuth();
-      if (cfg && cfg.configured && cfg.clientId && window.google && window.google.accounts && window.google.accounts.id) {
-        try {
-          window.google.accounts.id.initialize({
-            client_id: cfg.clientId,
-            callback: handleGoogleIdentityCredentialResponse,
-            auto_select: false
-          });
-        } catch (_) {}
-      }
+      await carregarConfigGoogleOAuth();
     }
 
     function abrirLoginGoogleWorkspace() {
-      iniciarFluxoGoogleAuth();
+      if (currentUser && currentUser.role) {
+        vincularContaGoogleAoUsuarioAtual();
+      } else {
+        iniciarFluxoGoogleAuth();
+      }
     }
 
+    // =========================================================================
+    // CENTRAL GOOGLE CLASSROOM REAL (USANDO O TOKEN OAUTH 2.0 DO PRÓPRIO USUÁRIO)
+    // =========================================================================
     function abrirCentralGoogleClassroomCompleta() {
       const cls = getActiveClass();
+      const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const badge = document.getElementById('classroomOAuthBadge');
+      const card = document.getElementById('classroomOAuthCard');
       const elEmail = document.getElementById('classroomEmailConectado');
       const elTurma = document.getElementById('classroomNomeTurmaAtiva');
-      if (elEmail) elEmail.textContent = localStorage.getItem('senai_google_email') || 'heber.ferreira@docentes.senai.br';
-      if (elTurma && cls) elTurma.textContent = `${cls.nome} — ${cls.uc}`;
+
+      if (token && currentUser?.oauthVerified) {
+        if (badge) {
+          badge.className = 'text-[10px] font-extrabold uppercase text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded';
+          badge.textContent = '🟢 Token Google OAuth 2.0 Real Ativo (Classroom + Drive)';
+        }
+        if (card) card.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        if (elEmail) elEmail.textContent = currentUser.email || 'Conta Google Autenticada';
+      } else {
+        if (badge) {
+          badge.className = 'text-[10px] font-extrabold uppercase text-rose-800 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded';
+          badge.textContent = '🔴 Conta Google Ainda Não Autenticada (Sem Token OAuth)';
+        }
+        if (card) card.className = 'bg-rose-50/60 border border-rose-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        if (elEmail) elEmail.textContent = 'Clique em "Conectar / Vincular Conta Google" para autenticar';
+      }
+
+      if (elTurma && cls) elTurma.textContent = `${cls.nome || cls.id} — ${cls.uc}`;
 
       const listaAtiv = document.getElementById('classroomListaAtividadesPublicar');
       if (listaAtiv) {
         const ativs = (appData.atividades || []).filter(a => !a.id_turma || a.id_turma === appData.activeClassId);
         if (ativs.length === 0) {
-          listaAtiv.innerHTML = `<div class="text-slate-500 italic p-2">Nenhuma atividade cadastrada ainda nesta UC.</div>`;
+          listaAtiv.innerHTML = `<div class="text-slate-500 italic p-2">Nenhuma atividade cadastrada ainda nesta UC. Crie uma atividade na aba Atividades para publicar no Google Classroom.</div>`;
         } else {
           listaAtiv.innerHTML = ativs.map(a => `
-            <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-slate-200">
-              <span class="font-bold text-slate-800 truncate pr-2">${a.titulo}</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px] whitespace-nowrap">Publicada no Classroom</span>
+            <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-slate-200">
+              <span class="font-bold text-slate-800 truncate">${a.titulo}</span>
+              <button type="button" onclick="publicarAtividadeRealNoClassroom('${a.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] whitespace-nowrap cursor-pointer">
+                <i class="fa-solid fa-paper-plane mr-1"></i>Enviar p/ Classroom
+              </button>
             </div>
           `).join('');
         }
       }
 
       document.getElementById('modalCentralClassroomCompleta')?.classList.remove('hidden');
+    }
+
+    async function carregarTurmasReaisGoogleClassroom() {
+      const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const statusEl = document.getElementById('classroomApiStatusMsg');
+      const sel = document.getElementById('classroomSelectCursoReal');
+      if (!token) {
+        alert('🔒 Primeiro clique em "Conectar / Vincular Conta Google" para autenticar na Google e obter seu token OAuth.');
+        vincularContaGoogleAoUsuarioAtual();
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = '⏳ Buscando suas turmas reais na API do Google Classroom...';
+      try {
+        const res = await fetch('/api/classroom/courses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken: token })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (statusEl) statusEl.textContent = `❌ Erro Classroom API: ${data.error || res.status}`;
+          alert(`Não foi possível carregar turmas do Google Classroom:\n${data.error || 'Verifique se a Google Classroom API está ativada no Google Cloud Console e se você concedeu a permissão.'}`);
+          return;
+        }
+        const courses = data.courses || [];
+        if (sel) {
+          sel.innerHTML = `<option value="">-- ${courses.length} turma(s) encontrada(s) no seu Google Classroom --</option>` +
+            courses.map(c => `<option value="${c.id}">${c.name}${c.section ? ` — ${c.section}` : ''} (ID: ${c.id})</option>`).join('');
+        }
+        if (statusEl) statusEl.textContent = `✅ ${courses.length} turma(s) ativa(s) carregada(s) diretamente do Google Classroom!`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '❌ Erro de conexão ao consultar Google Classroom.';
+      }
+    }
+
+    async function importarAlunosReaisDoClassroom() {
+      const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const courseId = document.getElementById('classroomSelectCursoReal')?.value || '';
+      if (!token) {
+        alert('🔒 Conecte sua Conta Google primeiro.');
+        return;
+      }
+      if (!courseId) {
+        alert('Selecione uma turma do seu Google Classroom na lista acima primeiro!');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/classroom/students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken: token, courseId })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`❌ Erro ao importar alunos do Classroom: ${data.error || res.status}`);
+          return;
+        }
+        const remotos = data.students || [];
+        if (remotos.length === 0) {
+          alert('Nenhum aluno retornado para esta turma no Google Classroom.');
+          return;
+        }
+
+        const cls = getActiveClass();
+        if (!cls) return;
+        if (!Array.isArray(cls.students)) cls.students = [];
+        let adicionados = 0;
+
+        remotos.forEach((st, idx) => {
+          const nomeUpper = (st.name || 'ALUNO CLASSROOM').toUpperCase();
+          if (!cls.students.some(s => s.name.toLowerCase() === nomeUpper.toLowerCase() || (st.email && s.email === st.email))) {
+            const newId = cls.students.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0) + 1 + idx;
+            cls.students.push({
+              id: newId,
+              name: nomeUpper,
+              email: st.email || '',
+              googleUserId: st.googleUserId || '',
+              grades: {}
+            });
+            adicionados++;
+          }
+        });
+
+        saveStateToStorage();
+        renderActiveTab();
+        alert(`✅ ${adicionados} novo(s) aluno(s) importado(s) diretamente da API do Google Classroom (total na turma Classroom: ${remotos.length})!`);
+      } catch (err) {
+        alert('Erro de conexão ao importar alunos do Google Classroom.');
+      }
+    }
+
+    async function puxarAtividadesReaisDoClassroom() {
+      const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const courseId = document.getElementById('classroomSelectCursoReal')?.value || '';
+      const box = document.getElementById('classroomAtividadesRemotasBox');
+      if (!token || !courseId) {
+        alert('Conecte sua Conta Google e selecione uma turma do Classroom primeiro.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/classroom/coursework/list', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken: token, courseId })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`❌ Erro ao listar atividades do Classroom: ${data.error || res.status}`);
+          return;
+        }
+        const items = data.courseWork || [];
+        if (box) {
+          box.classList.remove('hidden');
+          box.innerHTML = items.length === 0
+            ? `<div class="text-slate-500 italic">Nenhuma atividade encontrada nesta turma do Google Classroom.</div>`
+            : `<strong class="block text-blue-950 mb-1">📋 ${items.length} Atividade(s) encontrada(s) no Google Classroom:</strong>` +
+              items.map(cw => `<div class="flex items-center justify-between border-b border-slate-100 py-1"><span class="font-bold text-slate-800 truncate">${cw.title}</span><span class="font-mono text-emerald-700 font-bold">${cw.maxPoints || 100} pts</span></div>`).join('');
+        }
+      } catch (err) {
+        alert('Erro ao buscar atividades do Google Classroom.');
+      }
+    }
+
+    async function publicarAtividadeRealNoClassroom(atividadeId) {
+      const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const courseId = document.getElementById('classroomSelectCursoReal')?.value || '';
+      if (!token) {
+        alert('🔒 Conecte sua Conta Google (OAuth 2.0) primeiro!');
+        return;
+      }
+      if (!courseId) {
+        alert('Selecione primeiro em qual turma real do Google Classroom você deseja publicar esta atividade!');
+        return;
+      }
+
+      const ativ = (appData.atividades || []).find(a => String(a.id) === String(atividadeId));
+      if (!ativ) return;
+
+      const descricao = [
+        ativ.contextualizacao ? `CONTEXTUALIZAÇÃO:\n${ativ.contextualizacao}` : '',
+        ativ.desafio ? `DESAFIO:\n${ativ.desafio}` : '',
+        ativ.resultadosEsperados ? `RESULTADOS ESPERADOS:\n${ativ.resultadosEsperados}` : '',
+        ativ.descricao || ''
+      ].filter(Boolean).join('\n\n');
+
+      try {
+        const res = await fetch('/api/classroom/coursework', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            accessToken: token,
+            courseId,
+            title: ativ.titulo,
+            description: descricao || 'Atividade Prática MSEP — Portal SENAI',
+            maxPoints: 100
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`❌ Erro ao publicar no Google Classroom: ${data.error || res.status}`);
+          return;
+        }
+        alert(`🎉 Atividade "${ativ.titulo}" publicada de verdade no seu Google Classroom!\nLink direto: ${data.courseWork?.alternateLink || 'Verifique no Classroom'}`);
+      } catch (err) {
+        alert('Erro de conexão ao enviar atividade para o Google Classroom.');
+      }
     }
 
     function fecharCentralGoogleClassroomCompleta() {
