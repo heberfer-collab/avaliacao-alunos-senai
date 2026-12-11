@@ -582,18 +582,24 @@
       <div class="p-6 space-y-4 text-xs">
         <div id="googleOAuthStatusBox" class="rounded-xl p-3.5 border bg-slate-50 border-slate-200 space-y-1.5">
           <span class="font-extrabold text-slate-900 block">Verificando configuração Google OAuth 2.0...</span>
-          <p class="text-[11px] text-slate-600">O login via Google exige autenticação oficial nos servidores da Google (<code>accounts.google.com</code>) para gerar seu Access Token pessoal.</p>
+          <p class="text-[11px] text-slate-600">O login via Google exige autenticação oficial nos servidores da Google (<code>accounts.google.com</code>) para gerar seu token OAuth 2.0 + Refresh Token persistente.</p>
         </div>
 
-        <button type="button" id="btnDispararOAuthRealModal" onclick="dispararPopupGoogleOAuth2(true, false)" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer transition">
-          <i class="fa-brands fa-google text-amber-300"></i> Autenticar na minha Conta Google (Pop-up Oficial)
+        <button type="button" id="btnDispararOAuthRealModal" onclick="iniciarLoginGoogleOAuthRedirect('login')" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer transition">
+          <i class="fa-brands fa-google text-amber-300"></i> Autenticar na minha Conta Google (OAuth 2.0 SaaS)
         </button>
 
-        <div id="googleOAuthInstrucaoEnv" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-[11px] text-amber-950 space-y-1.5">
-          <strong class="block text-amber-900"><i class="fa-solid fa-triangle-exclamation mr-1"></i> GOOGLE_CLIENT_ID real ainda não configurado no servidor (.env):</strong>
-          <p>Para abrir a autenticação real da Google (e receber o token OAuth para Classroom/Drive/IA), adicione um <code>GOOGLE_CLIENT_ID</code> real gerado no Google Cloud Console dentro do arquivo <code>.env</code> da VPS e reinicie o Docker:</p>
-          <code class="block bg-white border border-amber-200 rounded p-2 font-mono text-[10px] text-slate-800">GOOGLE_CLIENT_ID=1234567890-xxxx.apps.googleusercontent.com</code>
-          <p class="text-slate-600">Enquanto não configura o OAuth Google, utilize seu <strong>Usuário e Senha</strong> do Portal na tela de login.</p>
+        <div id="googleOAuthInstrucaoEnv" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-[11px] text-amber-950 space-y-2.5">
+          <strong class="block text-amber-900"><i class="fa-solid fa-key mr-1"></i> Configurar Credenciais OAuth 2.0 do Portal (1 única vez):</strong>
+          <p class="text-slate-700">Cole abaixo o <strong>Client ID</strong> e o <strong>Client Secret</strong> (criados gratuitamente no Google Cloud Console com conta <code>@gmail.com</code> pessoal em modo <em>Externo</em>) e cadastre esta URI de redirecionamento:</p>
+          <div class="bg-white border border-amber-300 rounded-lg p-2 font-mono text-[10px] text-blue-900 select-all" id="googleOAuthRedirectUriDisplay">https://avaliacao.hrftec.com.br/api/auth/google/callback</div>
+          <div class="space-y-1.5">
+            <input type="text" id="inputAdminGoogleClientId" placeholder="GOOGLE_CLIENT_ID (ex: 1234567890-xxxx.apps.googleusercontent.com)" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-[11px] font-mono text-slate-800">
+            <input type="password" id="inputAdminGoogleClientSecret" placeholder="GOOGLE_CLIENT_SECRET (ex: GOCSPX-xxxxxxxx — p/ Refresh Token contínuo)" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-[11px] font-mono text-slate-800">
+            <button type="button" onclick="salvarCredenciaisGoogleOAuthPeloPortal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-lg text-xs cursor-pointer shadow-xs">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Credenciais Google OAuth & Ativar Agora
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -17591,6 +17597,7 @@ Instruções do Sistema:
             action,
             context: contextPayload,
             prompt: promptCustom,
+            userEmail: currentUser?.email || '',
             googleAccessToken
           })
         });
@@ -18764,18 +18771,64 @@ Instruções do Sistema:
       }
     }
 
+    function iniciarLoginGoogleOAuthRedirect(mode = 'login') {
+      if (googleOAuthConfigCache.serverFlowReady) {
+        // Fluxo SaaS completo (Authorization Code + Refresh Token persistente no banco): redireciona para Google
+        window.location.href = `/api/auth/google/start?mode=${encodeURIComponent(mode)}`;
+        return true;
+      }
+      if (googleOAuthConfigCache.configured && googleOAuthConfigCache.clientId) {
+        return dispararPopupGoogleOAuth2(true, mode === 'link');
+      }
+      abrirModalSeletorContaGoogle();
+      return false;
+    }
+
+    async function salvarCredenciaisGoogleOAuthPeloPortal() {
+      const clientId = (document.getElementById('inputAdminGoogleClientId')?.value || '').trim();
+      const clientSecret = (document.getElementById('inputAdminGoogleClientSecret')?.value || '').trim();
+      if (!clientId || !clientId.includes('.apps.googleusercontent.com')) {
+        alert('Informe um GOOGLE_CLIENT_ID válido terminado em .apps.googleusercontent.com');
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/google/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientId, clientSecret })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`Erro ao salvar: ${data.error || res.status}`);
+          return;
+        }
+        await carregarConfigGoogleOAuth();
+        alert(`✅ Credenciais Google OAuth 2.0 salvas com sucesso!\n${data.serverFlowReady ? 'Modo SaaS Completo (Refresh Token contínuo) ATIVADO!' : 'Modo Popup OAuth ATIVADO!'}\nClique agora em "Autenticar na minha Conta Google".`);
+        abrirModalSeletorContaGoogle();
+      } catch (e) {
+        alert('Erro de conexão ao salvar credenciais Google OAuth.');
+      }
+    }
+
     async function iniciarFluxoGoogleAuth() {
       await carregarConfigGoogleOAuth();
+      if (googleOAuthConfigCache.serverFlowReady) {
+        window.location.href = '/api/auth/google/start?mode=login';
+        return;
+      }
       if (googleOAuthConfigCache.configured && googleOAuthConfigCache.clientId) {
         dispararPopupGoogleOAuth2(true, false);
         return;
       }
-      // Nunca loga clicando em e-mail falso: exibe o modal explicando que falta o GOOGLE_CLIENT_ID real no .env
       abrirModalSeletorContaGoogle();
     }
 
     async function vincularContaGoogleAoUsuarioAtual() {
       await carregarConfigGoogleOAuth();
+      if (googleOAuthConfigCache.serverFlowReady) {
+        window.location.href = '/api/auth/google/start?mode=link';
+        return;
+      }
       if (googleOAuthConfigCache.configured && googleOAuthConfigCache.clientId) {
         dispararPopupGoogleOAuth2(true, true);
         return;
@@ -18788,7 +18841,12 @@ Instruções do Sistema:
       const statusBox = document.getElementById('googleOAuthStatusBox');
       const btnAuth = document.getElementById('btnDispararOAuthRealModal');
       const boxEnv = document.getElementById('googleOAuthInstrucaoEnv');
-      const temToken = Boolean(sessionStorage.getItem('senai_google_access_token'));
+      const redirectDisp = document.getElementById('googleOAuthRedirectUriDisplay');
+      if (redirectDisp && googleOAuthConfigCache.redirectUri) {
+        redirectDisp.textContent = googleOAuthConfigCache.redirectUri;
+      }
+
+      const temToken = Boolean(sessionStorage.getItem('senai_google_access_token') || currentUser?.hasRefreshToken);
 
       if (googleOAuthConfigCache.configured && googleOAuthConfigCache.clientId) {
         if (boxEnv) boxEnv.classList.add('hidden');
@@ -18799,8 +18857,8 @@ Instruções do Sistema:
         if (statusBox) {
           statusBox.className = 'rounded-xl p-3.5 border bg-emerald-50 border-emerald-200 space-y-1';
           statusBox.innerHTML = temToken
-            ? `<span class="font-extrabold text-emerald-900 block">🟢 Conta Google Autenticada (${currentUser?.email || 'Token OAuth Ativo'})</span><p class="text-[11px] text-emerald-800">Seu Access Token Google OAuth 2.0 está ativo nesta sessão para Google Classroom, Drive e serviços Google.</p>`
-            : `<span class="font-extrabold text-emerald-900 block">✅ Google OAuth 2.0 Configurado e Pronto</span><p class="text-[11px] text-emerald-800">Clique no botão abaixo para abrir a tela oficial da Google (<code>accounts.google.com</code>), autenticar sua conta e autorizar Classroom/Drive.</p>`;
+            ? `<span class="font-extrabold text-emerald-900 block">🟢 Conta Google Autenticada (${currentUser?.email || 'Token OAuth Ativo'})</span><p class="text-[11px] text-emerald-800">${currentUser?.hasRefreshToken ? 'Refresh Token salvo no servidor: Google Classroom e Drive funcionam continuamente sem pedir login novamente!' : 'Access Token Google OAuth 2.0 ativo nesta sessão.'}</p>`
+            : `<span class="font-extrabold text-emerald-900 block">✅ Google OAuth 2.0 ${googleOAuthConfigCache.serverFlowReady ? 'SaaS (Refresh Token Contínuo)' : ''} Pronto</span><p class="text-[11px] text-emerald-800">Clique no botão abaixo para autenticar na tela oficial da Google (<code>accounts.google.com</code>) e integrar seu Google Classroom e Drive.</p>`;
         }
       } else {
         if (boxEnv) boxEnv.classList.remove('hidden');
@@ -18810,7 +18868,7 @@ Instruções do Sistema:
         }
         if (statusBox) {
           statusBox.className = 'rounded-xl p-3.5 border bg-rose-50 border-rose-200 space-y-1';
-          statusBox.innerHTML = `<span class="font-extrabold text-rose-900 block">🔒 Autenticação Google bloqueada até configurar o GOOGLE_CLIENT_ID real</span><p class="text-[11px] text-rose-800">Por segurança, o portal não permite login simulado apenas clicando em um e-mail. Configure o <code>GOOGLE_CLIENT_ID</code> real no <code>.env</code> do servidor.</p>`;
+          statusBox.innerHTML = `<span class="font-extrabold text-rose-900 block">🔒 Autenticação Google bloqueada até configurar o GOOGLE_CLIENT_ID real</span><p class="text-[11px] text-rose-800">Por segurança, o portal não permite login simulado clicando em e-mail. Configure o Client ID e Client Secret abaixo (ou no <code>.env</code>) para ativar o OAuth 2.0 oficial.</p>`;
         }
       }
 
@@ -18823,6 +18881,62 @@ Instruções do Sistema:
 
     async function initGoogleIdentityServices() {
       await carregarConfigGoogleOAuth();
+
+      // Verifica se retornou do callback oficial /api/auth/google/callback com ticket único!
+      const params = new URLSearchParams(window.location.search);
+      const googleTicket = params.get('google_ticket');
+      const googleErr = params.get('google_oauth_error');
+
+      if (googleErr) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        if (googleErr === 'missing_server_credentials') {
+          abrirModalSeletorContaGoogle();
+        } else {
+          alert(`🔒 Autenticação Google não concluída (${googleErr}). Tente novamente ou verifique a URI de redirecionamento no Google Cloud Console.`);
+        }
+        return;
+      }
+
+      if (googleTicket) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        try {
+          const res = await fetch('/api/auth/google/exchange-ticket', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ticket: googleTicket })
+          });
+          const data = await res.json();
+          if (res.ok && data && data.user && data.user.email) {
+            if (data.mode === 'link' && currentUser && currentUser.role) {
+              currentUser.email = data.user.email;
+              currentUser.picture = data.user.picture || currentUser.picture || '';
+              currentUser.oauthVerified = true;
+              currentUser.hasRefreshToken = Boolean(data.hasRefreshToken);
+            } else {
+              currentUser = {
+                role: data.user.role,
+                id: data.user.id,
+                name: data.user.name,
+                email: data.user.email,
+                picture: data.user.picture || '',
+                oauthVerified: true,
+                hasRefreshToken: Boolean(data.hasRefreshToken)
+              };
+            }
+            sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
+            localStorage.setItem('senai_google_email', currentUser.email);
+            document.getElementById('loginOverlay')?.classList.add('hidden');
+            fecharModalSeletorContaGoogle();
+            applyRolePermissions();
+            if (data.mode === 'link') {
+              abrirCentralGoogleClassroomCompleta();
+              carregarTurmasReaisGoogleClassroom();
+            }
+          }
+        } catch (err) {
+          console.warn('[GOOGLE OAUTH TICKET] Erro:', err);
+        }
+      }
     }
 
     function abrirLoginGoogleWorkspace() {
@@ -18834,23 +18948,44 @@ Instruções do Sistema:
     }
 
     // =========================================================================
-    // CENTRAL GOOGLE CLASSROOM REAL (USANDO O TOKEN OAUTH 2.0 DO PRÓPRIO USUÁRIO)
+    // CENTRAL GOOGLE CLASSROOM REAL (COM AUTO-REFRESH NO SERVIDOR SEM RELOGAR!)
     // =========================================================================
-    function abrirCentralGoogleClassroomCompleta() {
+    async function abrirCentralGoogleClassroomCompleta() {
       const cls = getActiveClass();
       const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const userEmail = currentUser?.email || '';
       const badge = document.getElementById('classroomOAuthBadge');
       const card = document.getElementById('classroomOAuthCard');
       const elEmail = document.getElementById('classroomEmailConectado');
       const elTurma = document.getElementById('classroomNomeTurmaAtiva');
 
-      if (token && currentUser?.oauthVerified) {
+      let serverConnected = false;
+      let autoRefreshReady = Boolean(currentUser?.hasRefreshToken);
+
+      if (userEmail) {
+        try {
+          const stRes = await fetch('/api/auth/google/status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: userEmail })
+          });
+          if (stRes.ok) {
+            const st = await stRes.json();
+            serverConnected = Boolean(st.connected);
+            autoRefreshReady = Boolean(st.autoRefreshReady);
+          }
+        } catch (_) {}
+      }
+
+      if (serverConnected || (token && currentUser?.oauthVerified)) {
         if (badge) {
           badge.className = 'text-[10px] font-extrabold uppercase text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded';
-          badge.textContent = '🟢 Token Google OAuth 2.0 Real Ativo (Classroom + Drive)';
+          badge.textContent = autoRefreshReady
+            ? '🟢 Conta Google Integrada (Auto-Refresh Ativo — Sem pedir login novamente)'
+            : '🟢 Token Google OAuth 2.0 Real Ativo (Classroom + Drive)';
         }
         if (card) card.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-        if (elEmail) elEmail.textContent = currentUser.email || 'Conta Google Autenticada';
+        if (elEmail) elEmail.textContent = userEmail || 'Conta Google Autenticada';
       } else {
         if (badge) {
           badge.className = 'text-[10px] font-extrabold uppercase text-rose-800 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded';
@@ -18884,10 +19019,11 @@ Instruções do Sistema:
 
     async function carregarTurmasReaisGoogleClassroom() {
       const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const email = currentUser?.email || '';
       const statusEl = document.getElementById('classroomApiStatusMsg');
       const sel = document.getElementById('classroomSelectCursoReal');
-      if (!token) {
-        alert('🔒 Primeiro clique em "Conectar / Vincular Conta Google" para autenticar na Google e obter seu token OAuth.');
+      if (!token && !email) {
+        alert('🔒 Primeiro clique em "Conectar / Vincular Conta Google" para autenticar na Google e salvar seu token.');
         vincularContaGoogleAoUsuarioAtual();
         return;
       }
@@ -18897,12 +19033,16 @@ Instruções do Sistema:
         const res = await fetch('/api/classroom/courses', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ accessToken: token })
+          body: JSON.stringify({ email, accessToken: token })
         });
         const data = await res.json();
         if (!res.ok) {
           if (statusEl) statusEl.textContent = `❌ Erro Classroom API: ${data.error || res.status}`;
-          alert(`Não foi possível carregar turmas do Google Classroom:\n${data.error || 'Verifique se a Google Classroom API está ativada no Google Cloud Console e se você concedeu a permissão.'}`);
+          if (res.status === 401) {
+            vincularContaGoogleAoUsuarioAtual();
+          } else {
+            alert(`Não foi possível carregar turmas do Google Classroom:\n${data.error || 'Verifique se a Google Classroom API está ativada.'}`);
+          }
           return;
         }
         const courses = data.courses || [];
@@ -18918,11 +19058,8 @@ Instruções do Sistema:
 
     async function importarAlunosReaisDoClassroom() {
       const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const email = currentUser?.email || '';
       const courseId = document.getElementById('classroomSelectCursoReal')?.value || '';
-      if (!token) {
-        alert('🔒 Conecte sua Conta Google primeiro.');
-        return;
-      }
       if (!courseId) {
         alert('Selecione uma turma do seu Google Classroom na lista acima primeiro!');
         return;
@@ -18932,7 +19069,7 @@ Instruções do Sistema:
         const res = await fetch('/api/classroom/students', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ accessToken: token, courseId })
+          body: JSON.stringify({ email, accessToken: token, courseId })
         });
         const data = await res.json();
         if (!res.ok) {
@@ -18975,10 +19112,11 @@ Instruções do Sistema:
 
     async function puxarAtividadesReaisDoClassroom() {
       const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const email = currentUser?.email || '';
       const courseId = document.getElementById('classroomSelectCursoReal')?.value || '';
       const box = document.getElementById('classroomAtividadesRemotasBox');
-      if (!token || !courseId) {
-        alert('Conecte sua Conta Google e selecione uma turma do Classroom primeiro.');
+      if (!courseId) {
+        alert('Selecione uma turma do Google Classroom primeiro.');
         return;
       }
 
@@ -18986,7 +19124,7 @@ Instruções do Sistema:
         const res = await fetch('/api/classroom/coursework/list', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ accessToken: token, courseId })
+          body: JSON.stringify({ email, accessToken: token, courseId })
         });
         const data = await res.json();
         if (!res.ok) {
@@ -19008,11 +19146,8 @@ Instruções do Sistema:
 
     async function publicarAtividadeRealNoClassroom(atividadeId) {
       const token = sessionStorage.getItem('senai_google_access_token') || '';
+      const email = currentUser?.email || '';
       const courseId = document.getElementById('classroomSelectCursoReal')?.value || '';
-      if (!token) {
-        alert('🔒 Conecte sua Conta Google (OAuth 2.0) primeiro!');
-        return;
-      }
       if (!courseId) {
         alert('Selecione primeiro em qual turma real do Google Classroom você deseja publicar esta atividade!');
         return;
@@ -19033,6 +19168,7 @@ Instruções do Sistema:
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            email,
             accessToken: token,
             courseId,
             title: ativ.titulo,

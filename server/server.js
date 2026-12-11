@@ -17,6 +17,168 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const MIGAE_SECRET = process.env.N8N_WEBHOOK_SECRET || 'migae_senai_heber_2026_secret';
 
 // =============================================================================
+// MOTOR OAUTH 2.0 SAAS GOOGLE (AUTHORIZATION CODE + REFRESH TOKEN PERSISTENTE)
+// Permite login real na Google + envio/leitura no Classroom/Drive sem relogar
+// =============================================================================
+const googleOAuthStates = new Map();
+const googleSessionTickets = new Map();
+
+const GOOGLE_SAAS_SCOPES = [
+  'openid',
+  'email',
+  'profile',
+  'https://www.googleapis.com/auth/classroom.courses.readonly',
+  'https://www.googleapis.com/auth/classroom.rosters.readonly',
+  'https://www.googleapis.com/auth/classroom.coursework.students',
+  'https://www.googleapis.com/auth/classroom.coursework.me',
+  'https://www.googleapis.com/auth/drive.file'
+].join(' ');
+
+function isPlaceholderCredential(val) {
+  const s = (val || '').trim();
+  return !s || s.length < 10 || s.startsWith('senai-avaliacao') || /SEU_ID|SEU_SECRET|SUA_CHAVE|YOUR_CLIENT|EXEMPLO/i.test(s);
+}
+
+function resolvePublicBaseUrl(req) {
+  if (process.env.APP_PUBLIC_URL && process.env.APP_PUBLIC_URL.startsWith('http')) {
+    return process.env.APP_PUBLIC_URL.replace(/\/+$/, '');
+  }
+  const protoHeader = (req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`).split(',')[0].trim();
+  const proto = protoHeader || (hostHeader.includes('localhost') || hostHeader.startsWith('127.') ? 'http' : 'https');
+  return `${proto}://${hostHeader}`;
+}
+
+async function getGoogleOAuthAppConfig(req) {
+  let dbCfg = {};
+  try {
+    const rows = await db.query('SELECT value FROM app_state WHERE `key` = ?', ['google_oauth_app_config']);
+    if (rows.length > 0 && rows[0].value) dbCfg = JSON.parse(rows[0].value);
+  } catch (_) {}
+
+  const rawId = (process.env.GOOGLE_CLIENT_ID || dbCfg.clientId || '').trim();
+  const rawSecret = (process.env.GOOGLE_CLIENT_SECRET || dbCfg.clientSecret || '').trim();
+  const rawGemini = (process.env.GEMINI_API_KEY || '').trim();
+
+  const clientId = isPlaceholderCredential(rawId) ? '' : rawId;
+  const clientSecret = isPlaceholderCredential(rawSecret) ? '' : rawSecret;
+  const geminiServerReady = !isPlaceholderCredential(rawGemini);
+  const baseUrl = req ? resolvePublicBaseUrl(req) : (process.env.APP_PUBLIC_URL || `http://localhost:${PORT}`);
+
+  return {
+    clientId,
+    clientSecret,
+    configured: Boolean(clientId),
+    serverFlowReady: Boolean(clientId && clientSecret),
+    geminiServerReady,
+    redirectUri: `${baseUrl}/api/auth/google/callback`
+  };
+}
+
+function resolveSenaiProfileFromEmail(email, nome = '') {
+  const clean = String(email || '').trim().toLowerCase();
+  let role = 'STUDENT';
+  let id = '1';
+  let resolvedName = nome || 'Estudante SENAI';
+
+  if (clean.includes('admin') || clean.includes('coord') || clean.includes('diretor')) {
+    role = 'ADMIN';
+    id = 'admin';
+    resolvedName = nome || 'Coordenador Pedagógico';
+  } else if (clean.includes('gestao') || clean.includes('secretaria') || clean.includes('reitoria')) {
+    role = 'GESTAO';
+    id = '4';
+    resolvedName = nome || 'Secretaria / Gestão Escolar';
+  } else if (clean.includes('@docente.senai.br') || clean.includes('@docentes.senai.br') || clean.includes('heber') || clean.includes('scalfi') || clean.includes('bruno') || clean.includes('prof')) {
+    role = 'TEACHER';
+    id = clean.includes('heber') ? '1' : (clean.includes('scalfi') ? '2' : '3');
+    resolvedName = nome || (clean.includes('heber') ? 'Heber Roberto Ferreira' : (clean.includes('scalfi') ? 'Rafael Forti Scalfi' : 'Docente SENAI'));
+  }
+  return { role, id, name: resolvedName, email: clean };
+}
+
+async function saveUserGoogleTokens(email, payload) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) return;
+  const key = `google_oauth_user_${cleanEmail}`;
+  let existing = {};
+  try {
+    const rows = await db.query('SELECT value FROM app_state WHERE `key` = ?', [key]);
+    if (rows.length > 0 && rows[0].value) existing = JSON.parse(rows[0].value);
+  } catch (_) {}
+
+  const merged = {
+    email: cleanEmail,
+    access_token: payload.access_token || existing.access_token || '',
+    refresh_token: payload.refresh_token || existing.refresh_token || '',
+    expires_at: payload.expires_in ? (Date.now() + Number(payload.expires_in) * 1000) : (payload.expires_at || existing.expires_at || (Date.now() + 3500 * 1000)),
+    scope: payload.scope || existing.scope || '',
+    user: payload.user || existing.user || null,
+    updated_at: new Date().toISOString()
+  };
+
+  await db.execute('REPLACE INTO app_state (`key`, value) VALUES (?, ?)', [key, JSON.stringify(merged)]);
+  return merged;
+}
+
+async function getUserGoogleTokenRecord(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) return null;
+  try {
+    const rows = await db.query('SELECT value FROM app_state WHERE `key` = ?', [`google_oauth_user_${cleanEmail}`]);
+    if (rows.length > 0 && rows[0].value) return JSON.parse(rows[0].value);
+  } catch (_) {}
+  return null;
+}
+
+async function getValidGoogleAccessToken(email, fallbackAccessToken = '', req = null) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (cleanEmail) {
+    const rec = await getUserGoogleTokenRecord(cleanEmail);
+    if (rec) {
+      // Ainda válido com margem de 60 segundos
+      if (rec.access_token && rec.expires_at && rec.expires_at > Date.now() + 60000) {
+        return rec.access_token;
+      }
+      // Expirou: renova silenciosamente usando refresh_token sem pedir login ao usuário!
+      if (rec.refresh_token) {
+        const cfg = await getGoogleOAuthAppConfig(req);
+        if (cfg.clientId && cfg.clientSecret) {
+          try {
+            const params = new URLSearchParams({
+              client_id: cfg.clientId,
+              client_secret: cfg.clientSecret,
+              refresh_token: rec.refresh_token,
+              grant_type: 'refresh_token'
+            });
+            const rRes = await fetch('https://oauth2.googleapis.com/token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: params.toString(),
+              signal: AbortSignal.timeout(10000)
+            });
+            if (rRes.ok) {
+              const rData = await rRes.json();
+              if (rData.access_token) {
+                await saveUserGoogleTokens(cleanEmail, {
+                  access_token: rData.access_token,
+                  expires_in: rData.expires_in || 3600,
+                  scope: rData.scope || rec.scope
+                });
+                return rData.access_token;
+              }
+            }
+          } catch (refErr) {
+            console.warn('[GOOGLE OAUTH REFRESH] Falha ao renovar token:', refErr.message);
+          }
+        }
+      }
+    }
+  }
+  return (fallbackAccessToken || '').trim();
+}
+
+// =============================================================================
 // MOTOR CIENTÍFICO MIGAE (FERREIRA, 2026)
 // 1ª Dimensão: Sanitização Anti-XSS/SQLi & Integridade Criptográfica (Robredo, 2003)
 // 2ª Dimensão: Conversão Informação Latente -> Manifesta (Borko, 1968; Ladeira, 2010)
@@ -911,18 +1073,201 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // --- CONFIGURAÇÃO PÚBLICA DO GOOGLE OAUTH (SEM EXPOR API KEY) ---
-    if (urlPath === '/api/auth/google/config' && req.method === 'GET') {
-      const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
-      const apiKeyEnv = (process.env.GEMINI_API_KEY || '').trim();
-      const isPlaceholderId = !clientId || clientId.startsWith('senai-avaliacao') || /SEU_ID|YOUR_CLIENT|EXEMPLO/i.test(clientId);
-      const isPlaceholderKey = !apiKeyEnv || apiKeyEnv.length < 10 || /SUA_CHAVE|YOUR_KEY|EXEMPLO/i.test(apiKeyEnv);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
-        clientId: isPlaceholderId ? '' : clientId,
-        configured: !isPlaceholderId,
-        geminiServerReady: !isPlaceholderKey
-      }));
+    // --- CONFIGURAÇÃO GOOGLE OAUTH 2.0 SAAS (GET PÚBLICO + POST ADMIN) ---
+    if (urlPath === '/api/auth/google/config') {
+      if (req.method === 'GET') {
+        const cfg = await getGoogleOAuthAppConfig(req);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          clientId: cfg.clientId,
+          configured: cfg.configured,
+          serverFlowReady: cfg.serverFlowReady,
+          redirectUri: cfg.redirectUri,
+          geminiServerReady: cfg.geminiServerReady
+        }));
+        return;
+      }
+      if (req.method === 'POST') {
+        try {
+          const body = await getJsonBody();
+          const clientId = String(body.clientId || '').trim();
+          const clientSecret = String(body.clientSecret || '').trim();
+          if (isPlaceholderCredential(clientId)) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Informe um GOOGLE_CLIENT_ID real (terminado em .apps.googleusercontent.com).' }));
+            return;
+          }
+          await db.execute(
+            'REPLACE INTO app_state (`key`, value) VALUES (?, ?)',
+            ['google_oauth_app_config', JSON.stringify({ clientId, clientSecret, updatedAt: new Date().toISOString() })]
+          );
+          const cfg = await getGoogleOAuthAppConfig(req);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: true, configured: cfg.configured, serverFlowReady: cfg.serverFlowReady, redirectUri: cfg.redirectUri }));
+        } catch (e) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: e.message }));
+        }
+        return;
+      }
+    }
+
+    // --- PASSO 1 OAUTH 2.0 SERVER-SIDE: REDIRECIONA PARA TELA OFICIAL DA GOOGLE (ACCESS_TYPE=OFFLINE) ---
+    if (urlPath === '/api/auth/google/start' && req.method === 'GET') {
+      const cfg = await getGoogleOAuthAppConfig(req);
+      if (!cfg.serverFlowReady) {
+        res.writeHead(302, { 'Location': '/?google_oauth_error=missing_server_credentials' });
+        res.end();
+        return;
+      }
+
+      const mode = urlObj.searchParams.get('mode') || 'login';
+      const state = crypto.randomBytes(24).toString('hex');
+      googleOAuthStates.set(state, { mode, createdAt: Date.now() });
+      // Limpeza simples de states expirados (>10 min)
+      for (const [k, v] of googleOAuthStates.entries()) {
+        if (Date.now() - v.createdAt > 10 * 60 * 1000) googleOAuthStates.delete(k);
+      }
+
+      const authParams = new URLSearchParams({
+        client_id: cfg.clientId,
+        redirect_uri: cfg.redirectUri,
+        response_type: 'code',
+        scope: GOOGLE_SAAS_SCOPES,
+        access_type: 'offline',
+        include_granted_scopes: 'true',
+        prompt: 'consent select_account',
+        state
+      });
+
+      res.writeHead(302, { 'Location': `https://accounts.google.com/o/oauth2/v2/auth?${authParams.toString()}` });
+      res.end();
+      return;
+    }
+
+    // --- PASSO 2 OAUTH 2.0 SERVER-SIDE: CALLBACK DA GOOGLE (TROCA CODE POR ACCESS + REFRESH TOKEN) ---
+    if (urlPath === '/api/auth/google/callback' && req.method === 'GET') {
+      const errParam = urlObj.searchParams.get('error');
+      const code = urlObj.searchParams.get('code');
+      const state = urlObj.searchParams.get('state');
+
+      if (errParam || !code || !state || !googleOAuthStates.has(state)) {
+        res.writeHead(302, { 'Location': `/?google_oauth_error=${encodeURIComponent(errParam || 'invalid_state_or_code')}` });
+        res.end();
+        return;
+      }
+
+      const stateMeta = googleOAuthStates.get(state);
+      googleOAuthStates.delete(state);
+
+      try {
+        const cfg = await getGoogleOAuthAppConfig(req);
+        const tokenParams = new URLSearchParams({
+          code,
+          client_id: cfg.clientId,
+          client_secret: cfg.clientSecret,
+          redirect_uri: cfg.redirectUri,
+          grant_type: 'authorization_code'
+        });
+
+        const tRes = await fetch('https://oauth2.googleapis.com/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: tokenParams.toString(),
+          signal: AbortSignal.timeout(12000)
+        });
+        const tData = await tRes.json();
+        if (!tRes.ok || !tData.access_token) {
+          res.writeHead(302, { 'Location': `/?google_oauth_error=${encodeURIComponent(tData.error || 'token_exchange_failed')}` });
+          res.end();
+          return;
+        }
+
+        const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { 'Authorization': `Bearer ${tData.access_token}` },
+          signal: AbortSignal.timeout(10000)
+        });
+        const uInfo = await uRes.json();
+        if (!uRes.ok || !uInfo.email) {
+          res.writeHead(302, { 'Location': '/?google_oauth_error=userinfo_failed' });
+          res.end();
+          return;
+        }
+
+        const profile = resolveSenaiProfileFromEmail(uInfo.email, uInfo.name || '');
+        const userObj = { ...profile, picture: uInfo.picture || '', oauthVerified: true };
+
+        // Persiste access_token + refresh_token no banco (MySQL/SQLite) para uso contínuo sem pedir login novamente!
+        const saved = await saveUserGoogleTokens(userObj.email, {
+          access_token: tData.access_token,
+          refresh_token: tData.refresh_token || '',
+          expires_in: tData.expires_in || 3600,
+          scope: tData.scope || GOOGLE_SAAS_SCOPES,
+          user: userObj
+        });
+
+        const ticket = crypto.randomBytes(24).toString('hex');
+        googleSessionTickets.set(ticket, {
+          user: userObj,
+          mode: stateMeta.mode || 'login',
+          hasRefreshToken: Boolean(saved && saved.refresh_token),
+          createdAt: Date.now()
+        });
+
+        res.writeHead(302, { 'Location': `/?google_ticket=${ticket}` });
+        res.end();
+      } catch (cbErr) {
+        console.error('[GOOGLE OAUTH CALLBACK ERROR]', cbErr);
+        res.writeHead(302, { 'Location': `/?google_oauth_error=${encodeURIComponent(cbErr.message)}` });
+        res.end();
+      }
+      return;
+    }
+
+    // --- TROCA DO TICKET DE USO ÚNICO APÓS CALLBACK DA GOOGLE ---
+    if (urlPath === '/api/auth/google/exchange-ticket' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const ticket = String(body.ticket || '').trim();
+        const entry = googleSessionTickets.get(ticket);
+        if (!entry || Date.now() - entry.createdAt > 120000) {
+          googleSessionTickets.delete(ticket);
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Ticket de autenticação expirado ou inválido.' }));
+          return;
+        }
+        googleSessionTickets.delete(ticket);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: true,
+          oauthVerified: true,
+          mode: entry.mode,
+          hasRefreshToken: entry.hasRefreshToken,
+          user: entry.user
+        }));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: e.message }));
+      }
+      return;
+    }
+
+    // --- STATUS DE INTEGRAÇÃO CONTÍNUA DA CONTA GOOGLE DO USUÁRIO ---
+    if (urlPath === '/api/auth/google/status' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const rec = await getUserGoogleTokenRecord(body.email || '');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          connected: Boolean(rec && (rec.access_token || rec.refresh_token)),
+          autoRefreshReady: Boolean(rec && rec.refresh_token),
+          scope: rec ? rec.scope : '',
+          updatedAt: rec ? rec.updated_at : null
+        }));
+      } catch (e) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ connected: false, autoRefreshReady: false }));
+      }
       return;
     }
 
@@ -1228,12 +1573,12 @@ const server = http.createServer(async (req, res) => {
           };
         }
 
-        // 1) Tenta primeiro via OAuth2 Bearer Token da conta Google do usuário (sem API Key!)
+        // 1) Tenta primeiro via OAuth2 Bearer Token da conta Google do usuário (renovado automaticamente via banco!)
         // 2) Se o domínio @docentes.senai.br bloquear o escopo OAuth ou não houver token, faz fallback invisível para GEMINI_API_KEY do servidor
         let respostaExterna = null;
         let jsonEstruturadoGemini = null;
         let authModeUsed = 'msep_engine';
-        const googleAccessToken = (body.googleAccessToken && typeof body.googleAccessToken === 'string') ? body.googleAccessToken.trim() : '';
+        const googleAccessToken = await getValidGoogleAccessToken(body.userEmail || aiConfig.accountEmail || '', body.googleAccessToken || '', req);
         const activeApiKey = (aiConfig.apiKey && aiConfig.apiKey.length > 5) ? aiConfig.apiKey : (process.env.GEMINI_API_KEY || '');
 
         let schemaInstruction = '';
@@ -1416,11 +1761,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // --- GOOGLE CLASSROOM API REAL (USANDO O TOKEN OAUTH 2.0 DO PRÓPRIO USUÁRIO) ---
+    // --- GOOGLE CLASSROOM API REAL (RENOVAÇÃO AUTOMÁTICA VIA REFRESH_TOKEN SALVO NO BANCO!) ---
     if (urlPath === '/api/classroom/courses' && req.method === 'POST') {
       try {
         const body = await getJsonBody();
-        const accessToken = (body.accessToken || '').trim();
+        const accessToken = await getValidGoogleAccessToken(body.email || '', body.accessToken || '', req);
         if (!accessToken) {
           res.writeHead(401, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'Conecte sua Conta Google (OAuth 2.0) para acessar suas turmas do Google Classroom.' }));
@@ -1448,11 +1793,11 @@ const server = http.createServer(async (req, res) => {
     if (urlPath === '/api/classroom/students' && req.method === 'POST') {
       try {
         const body = await getJsonBody();
-        const accessToken = (body.accessToken || '').trim();
+        const accessToken = await getValidGoogleAccessToken(body.email || '', body.accessToken || '', req);
         const courseId = (body.courseId || '').trim();
         if (!accessToken || !courseId) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'accessToken e courseId são obrigatórios.' }));
+          res.end(JSON.stringify({ error: 'Conecte sua Conta Google e informe o courseId.' }));
           return;
         }
         const gRes = await fetch(`https://classroom.googleapis.com/v1/courses/${encodeURIComponent(courseId)}/students?pageSize=100`, {
@@ -1483,11 +1828,11 @@ const server = http.createServer(async (req, res) => {
     if (urlPath === '/api/classroom/coursework/list' && req.method === 'POST') {
       try {
         const body = await getJsonBody();
-        const accessToken = (body.accessToken || '').trim();
+        const accessToken = await getValidGoogleAccessToken(body.email || '', body.accessToken || '', req);
         const courseId = (body.courseId || '').trim();
         if (!accessToken || !courseId) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'accessToken e courseId são obrigatórios.' }));
+          res.end(JSON.stringify({ error: 'Conecte sua Conta Google e informe o courseId.' }));
           return;
         }
         const gRes = await fetch(`https://classroom.googleapis.com/v1/courses/${encodeURIComponent(courseId)}/courseWork?pageSize=50`, {
@@ -1512,11 +1857,11 @@ const server = http.createServer(async (req, res) => {
     if (urlPath === '/api/classroom/coursework' && req.method === 'POST') {
       try {
         const body = await getJsonBody();
-        const accessToken = (body.accessToken || '').trim();
+        const accessToken = await getValidGoogleAccessToken(body.email || '', body.accessToken || '', req);
         const courseId = (body.courseId || '').trim();
         if (!accessToken || !courseId || !body.title) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'accessToken, courseId e title são obrigatórios.' }));
+          res.end(JSON.stringify({ error: 'Conecte sua Conta Google e informe courseId e title.' }));
           return;
         }
         const payload = {
