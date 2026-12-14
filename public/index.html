@@ -2881,6 +2881,9 @@
             <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Aplica início, término, feriados, dias a compensar e sábados de compensação diretamente no Cronograma FR 93 da turma ativa">
               <i class="fa-solid fa-link text-amber-300"></i> Aplicar no Cronograma FR 93 & Diário
             </button>
+            <button type="button" onclick="gerarCronogramasMultimidia2027(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Gera e salva automaticamente os 3 cronogramas 2027 do Técnico em Multimídia: FDD (375h), FTDI (75h) e PRAA1 (150h)">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> Pacote 2027 (FDD + FTDI + PRAA1)
+            </button>
             <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-senai-red text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-print"></i> Imprimir Mod. 370
             </button>
@@ -3019,6 +3022,9 @@
             </button>
             <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer" title="Importa Início, Término, Feriados, Dias a Compensar e Sábados de Compensação do Calendário Escolar Mod. 370">
               <i class="fa-solid fa-calendar-days text-senai-red"></i> Usar Calendário Escolar
+            </button>
+            <button type="button" onclick="gerarCronogramasMultimidia2027(true)" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Gera automaticamente os 3 cronogramas 2027 (FDD 375h, FTDI 75h e PRAA1 150h) alinhados ao Calendário CFP 8.50">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> Pacote 2027 (FDD+FTDI+PRAA1)
             </button>
             <button type="button" onclick="sincronizarAssuntosComPlanoEnsino()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Importa as Situações de Aprendizagem do Plano de Ensino da UC">
               <i class="fa-solid fa-rotate"></i> Sincronizar Plano
@@ -15325,9 +15331,27 @@ Instruções do Sistema:
       cronoDadosTurma = encontrado;
 
       if (!cronoDadosTurma || cronoDadosTurma.id_turma !== turmaId) {
-        inicializarEstruturaPadraoCronograma();
-      } else {
+        if (['fdd375', 'foto75', 'audiovideo300'].includes(turmaId) && typeof construirCronogramaMultimidia2027PorId === 'function') {
+          cronoDadosTurma = construirCronogramaMultimidia2027PorId(turmaId);
+          appData.cronogramas[turmaId] = cronoDadosTurma;
+        } else {
+          inicializarEstruturaPadraoCronograma();
+        }
+      }
+
+      if (cronoDadosTurma && cronoDadosTurma.id_turma === turmaId) {
         appData.cronogramas[turmaId] = cronoDadosTurma;
+        const meta = (cronoDadosTurma.matriz_aulas && cronoDadosTurma.matriz_aulas.meta) || {};
+        const regimeVal = cronoDadosTurma.regime || meta.regime;
+        const feriadosVal = cronoDadosTurma.feriados !== undefined ? cronoDadosTurma.feriados : meta.feriados;
+        const qaDiaVal = cronoDadosTurma.qa_por_dia || meta.qa_por_dia;
+        if (regimeVal) cronoDadosTurma.regime = regimeVal;
+        if (feriadosVal !== undefined) cronoDadosTurma.feriados = feriadosVal;
+        if (qaDiaVal) cronoDadosTurma.qa_por_dia = qaDiaVal;
+        if (!cronoDadosTurma.planos_aula && cronoDadosTurma.matriz_aulas && cronoDadosTurma.matriz_aulas.planos_aula) {
+          cronoDadosTurma.planos_aula = cronoDadosTurma.matriz_aulas.planos_aula;
+        }
+
         if (cronoDadosTurma.regime && document.getElementById('cronoRegimeCurso')) {
           document.getElementById('cronoRegimeCurso').value = cronoDadosTurma.regime;
         }
@@ -15343,7 +15367,7 @@ Instruções do Sistema:
         if (cronoDadosTurma.data_fim && document.getElementById('cronoDataFim')) {
           document.getElementById('cronoDataFim').value = cronoDadosTurma.data_fim;
         }
-        if (cronoDadosTurma.feriados && document.getElementById('cronoFeriados')) {
+        if (cronoDadosTurma.feriados !== undefined && document.getElementById('cronoFeriados')) {
           document.getElementById('cronoFeriados').value = cronoDadosTurma.feriados;
         }
         if (cronoDadosTurma.qa_por_dia && document.getElementById('cronoQaPorAula')) {
@@ -15987,6 +16011,16 @@ Instruções do Sistema:
       crono.data_fim = document.getElementById('cronoDataFim')?.value || crono.data_fim;
       crono.atualizado_por = (currentUser && currentUser.name) || crono.docente_titular;
       crono.atualizado_em = new Date().toISOString();
+      if (!crono.matriz_aulas) crono.matriz_aulas = { dias: [], assuntos: [] };
+      crono.matriz_aulas.meta = {
+        ...(crono.matriz_aulas.meta || {}),
+        regime: crono.regime,
+        feriados: crono.feriados,
+        qa_por_dia: crono.qa_por_dia
+      };
+      if (crono.planos_aula) {
+        crono.matriz_aulas.planos_aula = crono.planos_aula;
+      }
 
       if (!appData.cronogramas) appData.cronogramas = {};
       appData.cronogramas[appData.activeClassId] = crono;
@@ -20793,12 +20827,92 @@ Instruções do Sistema:
       };
     }
 
+    function criarCalendarioPadrao2027Sem2() {
+      // Calendário Escolar 2º SEM/2027 — SENAI CFP 8.50 (Mod. 370)
+      // Início: 26/07/2027 | Término: 17/12/2027 | Conselho Final: 16/12/2027
+      const tipos = {};
+      const pad2 = n => String(n).padStart(2, '0');
+      const inicioLetivo = new Date('2027-07-26T00:00:00');
+      const fimLetivo = new Date('2027-12-17T00:00:00');
+      const feriados = new Set([
+        '2027-09-07', // Independência do Brasil (Terça)
+        '2027-10-12', // Nossa Senhora Aparecida (Terça)
+        '2027-11-02', // Finados (Terça)
+        '2027-11-15', // Proclamação da República (Segunda)
+        '2027-11-20'  // Dia da Consciência Negra (Sábado)
+      ]);
+
+      for (let m = 6; m < 12; m++) {
+        const diasNoMes = new Date(2027, m + 1, 0).getDate();
+        for (let d = 1; d <= diasNoMes; d++) {
+          const dt = new Date(2027, m, d);
+          const iso = `2027-${pad2(m + 1)}-${pad2(d)}`;
+          const dow = dt.getDay();
+          if (feriados.has(iso)) tipos[iso] = 'feriado';
+          else if (dow === 0 || dow === 6) tipos[iso] = 'fim_semana';
+          else if (dt >= inicioLetivo && dt <= fimLetivo) tipos[iso] = 'letivo';
+          else tipos[iso] = 'nao_letivo';
+        }
+      }
+
+      return {
+        id: '2027_2',
+        titulo: '2º SEM/2027',
+        versao: 'Versão 01 (Projeção CFP 8.50)',
+        escola: 'CFP 8.50',
+        diretor: 'Cesar Ferraiolo Batista',
+        ano: 2027,
+        meses: [6, 7, 8, 9, 10, 11],
+        inicioAulas: '2027-07-26',
+        inicioFic: '2027-07-19',
+        terminoAulas: '2027-12-17',
+        compensacoes: [],
+        datasConselho: ['2027-10-08', '2027-12-16'],
+        dias: tipos,
+        eventosPorMes: {
+          '6': [
+            { texto: '01 a 20 - Recesso Escolar dos Professores' },
+            { texto: '26 - Início do 2º Semestre Letivo CAI/CT/SESI', destaque: 'feriado' },
+            { texto: '26 - Continuidade FDD (375h) — Seg e Qui (10 aulas/dia)', destaque: 'info' }
+          ],
+          '7': [
+            { texto: '23 - Encerramento da UC FDD (500 aulas / 375h)', destaque: 'conselho' },
+            { texto: '24 - Início simultâneo de FTDI (5a) e PRAA1 (5a) — Ter e Qui', destaque: 'info' }
+          ],
+          '8': [
+            { texto: '07 - Feriado Nacional - Independência do Brasil', destaque: 'feriado' }
+          ],
+          '9': [
+            { texto: '08 - Conselho de Classe Parcial (3º Bimestre)', destaque: 'conselho' },
+            { texto: '12 - Feriado Nacional - Nossa Senhora Aparecida', destaque: 'feriado' },
+            { texto: '15 - Dia do Professor', destaque: 'info' }
+          ],
+          '10': [
+            { texto: '02 - Feriado Nacional - Finados', destaque: 'feriado' },
+            { texto: '09 - Encerramento da UC FTDI (100 aulas / 75h)', destaque: 'conselho' },
+            { texto: '11 - PRAA1 assume turno integral (10 aulas/dia — Ter e Qui)', destaque: 'info' },
+            { texto: '15 - Feriado Nacional - Proclamação da República', destaque: 'feriado' },
+            { texto: '20 - Feriado Nacional - Consciência Negra', destaque: 'feriado' }
+          ],
+          '11': [
+            { texto: '01 a 14 - Período de Recuperação Paralela e Mostra PRAA1', destaque: 'conselho' },
+            { texto: '14 - Encerramento PRAA1 (200 aulas / 150h)', destaque: 'conselho' },
+            { texto: '16 - Conselho de Classe Final & Fechamento de Atas', destaque: 'conselho' },
+            { texto: '17 - Término do 2º Semestre Letivo', destaque: 'feriado' }
+          ]
+        }
+      };
+    }
+
     function garantirCalendariosEscolares() {
       if (!appData.calendariosEscolares || typeof appData.calendariosEscolares !== 'object') {
         appData.calendariosEscolares = {};
       }
       if (!appData.calendariosEscolares['2027_1']) {
         appData.calendariosEscolares['2027_1'] = criarCalendarioPadrao2027Sem1();
+      }
+      if (!appData.calendariosEscolares['2027_2']) {
+        appData.calendariosEscolares['2027_2'] = criarCalendarioPadrao2027Sem2();
       }
       if (!appData.calendariosEscolares[calEscolarAtivoId]) {
         calEscolarAtivoId = Object.keys(appData.calendariosEscolares)[0];
@@ -21147,6 +21261,361 @@ Instruções do Sistema:
       switchTab('cronograma');
 
       alert(`✅ Calendário Escolar "${cal.titulo}" (${cal.escola}) aplicado ao Cronograma FR 93 e Diário Sequencial!\n\n• Período: ${formatarDataBr(cal.inicioAulas)} a ${formatarDataBr(cal.terminoAulas)}\n• ${datasPular.length} feriado(s)/dia(s) a compensar pulados automaticamente.\n• Conselho de Classe e Gantt atualizados.`);
+    }
+
+    // =========================================================================
+    // PACOTE OFICIAL 2027 — TÉCNICO EM MULTIMÍDIA (CFP 8.50)
+    // FDD (375h / 500a) + FTDI (75h / 100a) + PRAA1 (150h / 200a) = 600h / 800a
+    // =========================================================================
+    function obterFeriadosOficiais2027Set() {
+      garantirCalendariosEscolares();
+      const set = new Set([
+        '2027-01-01', '2027-02-08', '2027-02-09', '2027-02-10',
+        '2027-03-26', '2027-04-21', '2027-05-01', '2027-05-27', '2027-05-28',
+        '2027-09-07', '2027-10-12', '2027-11-02', '2027-11-15', '2027-11-20'
+      ]);
+      ['2027_1', '2027_2'].forEach(calId => {
+        const cal = appData.calendariosEscolares && appData.calendariosEscolares[calId];
+        if (!cal || !cal.dias) return;
+        Object.entries(cal.dias).forEach(([iso, tipo]) => {
+          if (tipo === 'feriado' || tipo === 'a_compensar') set.add(iso);
+        });
+      });
+      return set;
+    }
+
+    function listarEncontrosPorFaixas(faixas, feriadosSet) {
+      const dias = [];
+      const pad2 = n => String(n).padStart(2, '0');
+      faixas.forEach(fx => {
+        let cur = new Date(fx.inicio + 'T00:00:00');
+        const fim = new Date(fx.fim + 'T00:00:00');
+        while (cur <= fim) {
+          const dow = cur.getDay();
+          if (fx.diasSemana.includes(dow)) {
+            const ano = cur.getFullYear();
+            const mesIdx = cur.getMonth();
+            const diaNum = pad2(cur.getDate());
+            const dataISO = `${ano}-${pad2(mesIdx + 1)}-${diaNum}`;
+            if (!feriadosSet.has(dataISO)) {
+              dias.push({
+                dataISO,
+                diaNum,
+                mesNome: NOMES_MESES_PT[mesIdx],
+                mesIdx,
+                ano,
+                diaSemana: NOMES_DIAS_SEMANA_CURTO[dow],
+                qa: fx.qa
+              });
+            }
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+      });
+      return dias;
+    }
+
+    function preencherMatrizGanttPorQa(dias, assuntosDef, datasRelatorio = []) {
+      let cursor = 0;
+      const assuntos = assuntosDef.map((def, idx) => {
+        const celulas = {};
+        let qaAcumulada = 0;
+        const alvoQa = def.qa_total;
+        const isUltimo = idx === assuntosDef.length - 1;
+
+        while (cursor < dias.length && (isUltimo || qaAcumulada < alvoQa)) {
+          const dia = dias[cursor];
+          celulas[dia.dataISO] = def.tipo || 'PREVISTO';
+          qaAcumulada += dia.qa;
+          cursor++;
+        }
+
+        return {
+          id: def.id,
+          nome: def.nome,
+          qa_total: qaAcumulada || alvoQa,
+          celulas,
+          executado: {}
+        };
+      });
+
+      // Marca datas de Conselho / Relatório no assunto ativo naquela data
+      datasRelatorio.forEach(dtRel => {
+        for (const a of assuntos) {
+          if (a.celulas[dtRel]) {
+            a.celulas[dtRel] = 'RELATORIO';
+            break;
+          }
+        }
+      });
+
+      return assuntos;
+    }
+
+    function construirCronogramasMultimidia2027() {
+      const feriadosSet = obterFeriadosOficiais2027Set();
+      const feriadosListaBr = Array.from(feriadosSet).sort().map(formatarDataBr).join(', ');
+      const elaborador = (currentUser && currentUser.name) || 'Heber Roberto Ferreira';
+      const perfil = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'coordenador')) ? 'Coordenador' : 'Docente';
+      const agora = new Date().toISOString();
+
+      // 1) FDD — Fundamentos de Design Digital (375h = 500 aulas | Seg & Qui | 10 aulas/dia)
+      const diasFdd = listarEncontrosPorFaixas([
+        { inicio: '2027-01-25', fim: '2027-06-21', diasSemana: [1, 4], qa: 10 }, // 41 encontros = 410a (307,5h)
+        { inicio: '2027-07-26', fim: '2027-08-23', diasSemana: [1, 4], qa: 10 }  // 9 encontros = 90a (67,5h)
+      ], feriadosSet);
+      const assuntosFdd = preencherMatrizGanttPorQa(diasFdd, [
+        { id: 'fdd-a1', nome: '1. Acolhimento, Design Digital, Briefing & Pesquisas (SP)', qa_total: 80, tipo: 'PREVISTO' },
+        { id: 'fdd-a2', nome: '2. Composição Visual, Gestalt, Tipografia & Cores (SP/EC)', qa_total: 90, tipo: 'PREVISTO' },
+        { id: 'fdd-a3', nome: '3. SA1 — Projeto Flixer: Revitalização de Marca & Prototipagem', qa_total: 90, tipo: 'FORMATIVA' },
+        { id: 'fdd-a4', nome: '4. SA2 — Projeto ConnectHub: Protótipo Interativo & Pitch', qa_total: 100, tipo: 'FORMATIVA' },
+        { id: 'fdd-a5', nome: '5. Front-End: HTML5 Semântico, CSS3 Grid/Flexbox & JS DOM', qa_total: 80, tipo: 'PREVISTO' },
+        { id: 'fdd-a6', nome: '6. SA3 (Somativa) — Web App Funcional, Git/GitHub & Fechamento FDD', qa_total: 60, tipo: 'SOMATIVA' }
+      ], ['2027-04-01', '2027-06-17', '2027-08-23']);
+
+      const cronoFdd = {
+        id: 'crono-fdd375',
+        id_turma: 'fdd375',
+        id_uc: 'Fundamentos de Design Digital (FDD — 375h)',
+        regime: 'anual',
+        semestre: '1º e 2º SEM/2027 (CFP 8.50)',
+        docente_titular: 'Heber Roberto Ferreira / Rafael Forti Scalfi',
+        elaborado_por: elaborador,
+        perfil_elaborador: perfil,
+        homologado_coordenacao: false,
+        dias_semana: '1,4',
+        feriados: feriadosListaBr,
+        qa_por_dia: 10,
+        data_inicio: '2027-01-25',
+        data_fim: '2027-08-23',
+        qa_total: 500,
+        planos_aula: {
+          '2027-01-25': {
+            qa: 10, funcaoAval: 'DIAGNOSTICA', instrumento: 'Dinâmica de Acolhimento & Diagnóstico Técnico',
+            capacidades: 'Identificar tipos de projetos e produtos de design digital; Interpretar briefing',
+            conhecimentos: 'Apresentação da UC FDD (375h), contrato pedagógico MSEP, introdução a Design Digital',
+            estrategias: 'Acolhimento institucional e exposição dialogada com estudo de referências de mercado.',
+            recursos: 'Laboratório de Multimídia, projetor, Portal SENAI MSEP e Google Classroom.',
+            criterios: 'Participação ativa e compreensão dos critérios de avaliação por competências (C/R).',
+            referencias: 'Plano de Curso Técnico em Multimídia — SENAI SP (CFP 8.50).'
+          },
+          '2027-08-23': {
+            qa: 10, funcaoAval: 'SOMATIVA', instrumento: 'Apresentação Final Web App + Lista de Verificação MSEP',
+            capacidades: 'Publicar site e app; Apresentar produtos e ideias utilizando recursos diversos',
+            conhecimentos: 'Entrega final SA3, publicação Git/GitHub, autoavaliação e fechamento da UC FDD',
+            estrategias: 'Banca prática de apresentação e devolutiva individualizada (Níveis 1 a 6).',
+            recursos: 'Computadores, repositório GitHub, Instrumento de Registro Individual MSEP.',
+            criterios: 'Atendimento dos critérios críticos de arquitetura HTML/CSS/JS, debugging e versionamento.',
+            referencias: 'Plano de Ensino FDD 375h — SENAI CFP 8.50.'
+          }
+        },
+        matriz_aulas: {
+          dias: diasFdd,
+          assuntos: assuntosFdd,
+          planos_aula: undefined,
+          meta: { regime: 'anual', feriados: feriadosListaBr, qa_por_dia: 10, pacote: 'MULTIMIDIA_2027' }
+        },
+        niveis_desempenho: []
+      };
+
+      // 2) FTDI — Fotografia Digital (75h = 100 aulas | Ter & Qui | 5 aulas/dia | 24/08 a 09/11/2027)
+      const diasFtdi = listarEncontrosPorFaixas([
+        { inicio: '2027-08-24', fim: '2027-11-09', diasSemana: [2, 4], qa: 5 } // 20 encontros = 100a (75h)
+      ], feriadosSet);
+      const assuntosFtdi = preencherMatrizGanttPorQa(diasFtdi, [
+        { id: 'ftdi-a1', nome: '1. Legislações (Direito de Imagem/Autoral) & Formação da Imagem Digital', qa_total: 20, tipo: 'PREVISTO' },
+        { id: 'ftdi-a2', nome: '2. Câmera Digital: Triângulo de Exposição (ISO, Obturador, Diafragma)', qa_total: 25, tipo: 'PREVISTO' },
+        { id: 'ftdi-a3', nome: '3. Iluminação Externa/Estúdio, Linguagem & Composição (SA Formativa)', qa_total: 30, tipo: 'FORMATIVA' },
+        { id: 'ftdi-a4', nome: '4. SA Somativa — Ensaio Editorial, Tratamento RAW/JPEG & Fechamento FTDI', qa_total: 25, tipo: 'SOMATIVA' }
+      ], ['2027-10-07', '2027-11-09']);
+
+      const cronoFtdi = {
+        id: 'crono-foto75',
+        id_turma: 'foto75',
+        id_uc: 'Fotografia Digital (FTDI — 75h)',
+        regime: 'semestral',
+        semestre: '2º SEM/2027 (CFP 8.50)',
+        docente_titular: 'Heber Roberto Ferreira / Rafael Forti Scalfi',
+        elaborado_por: elaborador,
+        perfil_elaborador: perfil,
+        homologado_coordenacao: false,
+        dias_semana: '2,4',
+        feriados: feriadosListaBr,
+        qa_por_dia: 5,
+        data_inicio: '2027-08-24',
+        data_fim: '2027-11-09',
+        qa_total: 100,
+        planos_aula: {
+          '2027-08-24': {
+            qa: 5, funcaoAval: 'DIAGNOSTICA', instrumento: 'Estudo de Caso + Diagnóstico Fotográfico',
+            capacidades: 'Identificar legislações relacionadas à captação de imagens e áudios',
+            conhecimentos: 'Direito de imagem, direito autoral, sensores, modos de cor e formatos RAW/JPEG',
+            estrategias: 'Exposição dialogada e análise de casos reais de licenciamento e produção fotográfica.',
+            recursos: 'Estúdio fotográfico, câmeras DSLR/Mirrorless e projetor.',
+            criterios: 'Identificação correta das exigências legais de uso de imagem em produções comerciais.',
+            referencias: 'Plano de Curso Técnico em Multimídia — UC Fotografia Digital (75h).'
+          },
+          '2027-11-09': {
+            qa: 5, funcaoAval: 'SOMATIVA', instrumento: 'Portfólio Editorial RAW/JPEG + Rubrica MSEP',
+            capacidades: 'Realizar tratamento de imagens para meios digitais; Exportar projetos para múltiplas plataformas',
+            conhecimentos: 'Entrega final do Ensaio Editorial, validação técnica e fechamento da UC FTDI',
+            estrategias: 'Curadoria comentada e avaliação somativa individual por critérios críticos.',
+            recursos: 'Estações de tratamento digital (Lightroom/Photoshop) e Portal MSEP.',
+            criterios: 'Domínio de exposição, enquadramento, tratamento digital e exportação multiplataforma.',
+            referencias: 'Plano de Ensino FTDI 75h — SENAI CFP 8.50.'
+          }
+        },
+        matriz_aulas: {
+          dias: diasFtdi,
+          assuntos: assuntosFtdi,
+          meta: { regime: 'semestral', feriados: feriadosListaBr, qa_por_dia: 5, pacote: 'MULTIMIDIA_2027' }
+        },
+        niveis_desempenho: []
+      };
+
+      // 3) PRAA1 — Projetos de Áudio e Vídeo 1 (150h = 200 aulas | Ter & Qui)
+      // Fase A (24/08 a 09/11): 5 aulas/dia (junto com FTDI) = 20 encontros × 5 = 100a (75h)
+      // Fase B (11/11 a 14/12): 10 aulas/dia (turno integral após fim de FTDI) = 10 encontros × 10 = 100a (75h)
+      const diasPraa1 = listarEncontrosPorFaixas([
+        { inicio: '2027-08-24', fim: '2027-11-09', diasSemana: [2, 4], qa: 5 },
+        { inicio: '2027-11-11', fim: '2027-12-14', diasSemana: [2, 4], qa: 10 }
+      ], feriadosSet);
+      const assuntosPraa1 = preencherMatrizGanttPorQa(diasPraa1, [
+        { id: 'praa1-a1', nome: '1. Pré-Produção: Tipos de Projetos AV, Roteiro Técnico & Storyboard (5a/dia)', qa_total: 35, tipo: 'PREVISTO' },
+        { id: 'praa1-a2', nome: '2. Orçamento, Direção de Fotografia & Captação de Imagem e Som (5a/dia)', qa_total: 45, tipo: 'FORMATIVA' },
+        { id: 'praa1-a3', nome: '3. Laboratório de Captação Áudio/Vídeo & Decupagem (Fim Fase 5a/dia)', qa_total: 20, tipo: 'FORMATIVA' },
+        { id: 'praa1-a4', nome: '4. Edição, Corte, Cor, Trilha Sonora & Animação 2D / Motion (10a/dia)', qa_total: 60, tipo: 'FORMATIVA' },
+        { id: 'praa1-a5', nome: '5. SA Somativa — Finalização Comercial, Publicação & Mostra PRAA1 (10a/dia)', qa_total: 40, tipo: 'SOMATIVA' }
+      ], ['2027-10-07', '2027-12-14']);
+
+      const cronoPraa1 = {
+        id: 'crono-audiovideo300',
+        id_turma: 'audiovideo300',
+        id_uc: 'Projetos de Áudio e Vídeo 1 (PRAA1 — 150h)',
+        regime: 'semestral',
+        semestre: '2º SEM/2027 — PRAA1 (5a → 10a/dia)',
+        docente_titular: 'Rafael Forti Scalfi / Heber Roberto Ferreira',
+        elaborado_por: elaborador,
+        perfil_elaborador: perfil,
+        homologado_coordenacao: false,
+        dias_semana: '2,4',
+        feriados: feriadosListaBr,
+        qa_por_dia: 5,
+        data_inicio: '2027-08-24',
+        data_fim: '2027-12-14',
+        qa_total: 200,
+        planos_aula: {
+          '2027-08-24': {
+            qa: 5, funcaoAval: 'DIAGNOSTICA', instrumento: 'Briefing Audiovisual & Mapa de Referências',
+            capacidades: 'Identificar tipos de projetos e produtos de áudio e vídeo; Utilizar técnica de processo criativo para elaboração de roteiro',
+            conhecimentos: 'Sinopse, argumento, storyboard e roteiro técnico (Turno dividido: 5a PRAA1 + 5a FTDI)',
+            estrategias: 'Oficina criativa em equipes para concepção do produto audiovisual comercial.',
+            recursos: 'Estúdio audiovisual, templates de roteiro/storyboard e projetor.',
+            criterios: 'Coerência narrativa e estrutura técnica do roteiro audiovisual.',
+            referencias: 'Plano de Curso Técnico em Multimídia — PRAA1 (150h).'
+          },
+          '2027-11-11': {
+            qa: 10, funcaoAval: 'FORMATIVA', instrumento: 'Checklist de Edição & Motion Graphics',
+            capacidades: 'Editar áudio e vídeo; Finalizar áudio e vídeo',
+            conhecimentos: 'Início do turno integral PRAA1 (10 aulas/dia): ilha de edição, cor, mixagem e animação 2D',
+            estrategias: 'Prática intensiva em ilhas de edição com acompanhamento formativo por sprint.',
+            recursos: 'Estações de edição (Premiere/After Effects/DaVinci Resolve) e banco de trilhas.',
+            criterios: 'Sincronismo audiovisual, ritmo de corte e aplicação de motion graphics.',
+            referencias: 'Plano de Ensino PRAA1 — SENAI CFP 8.50.'
+          },
+          '2027-12-14': {
+            qa: 10, funcaoAval: 'SOMATIVA', instrumento: 'Mostra Audiovisual + Registro Individual MSEP',
+            capacidades: 'Publicar áudio e vídeo; Analisar resultados',
+            conhecimentos: 'Entrega final e exibição do vídeo comercial PRAA1 (16/12 reservado para Conselho Final)',
+            estrategias: 'Mostra técnica comentada com autoavaliação e parecer docente MSEP.',
+            recursos: 'Auditório/Laboratório, sistema de som/projeção e Portal SENAI MSEP.',
+            criterios: 'Qualidade de captação, edição, mixagem sonora e publicação final nos formatos exigidos.',
+            referencias: 'Plano de Ensino PRAA1 — SENAI CFP 8.50.'
+          }
+        },
+        matriz_aulas: {
+          dias: diasPraa1,
+          assuntos: assuntosPraa1,
+          meta: { regime: 'semestral', feriados: feriadosListaBr, qa_por_dia: 5, pacote: 'MULTIMIDIA_2027', fases: '24/08-09/11 (5a) + 11/11-14/12 (10a)' }
+        },
+        niveis_desempenho: []
+      };
+
+      [cronoFdd, cronoFtdi, cronoPraa1].forEach(c => {
+        c.atualizado_por = elaborador;
+        c.atualizado_em = agora;
+        c.matriz_aulas.planos_aula = c.planos_aula;
+      });
+
+      return {
+        fdd375: cronoFdd,
+        foto75: cronoFtdi,
+        audiovideo300: cronoPraa1
+      };
+    }
+
+    function construirCronogramaMultimidia2027PorId(turmaId) {
+      const pacote = construirCronogramasMultimidia2027();
+      return pacote[turmaId] || null;
+    }
+
+    async function gerarCronogramasMultimidia2027(mostrarAlerta = true) {
+      if (mostrarAlerta) {
+        const ok = confirm(
+          'Gerar e salvar os 3 Cronogramas FR 93 Oficiais de 2027 (Técnico em Multimídia — CFP 8.50)?\n\n' +
+          '• FDD (375h = 500a): Seg & Qui (10a/dia) • 25/01 a 21/06 + 26/07 a 23/08/2027\n' +
+          '• FTDI (75h = 100a): Ter & Qui (5a/dia) • 24/08 a 09/11/2027\n' +
+          '• PRAA1 (150h = 200a): Ter & Qui (5a até 09/11 → 10a de 11/11 a 14/12/2027)\n\n' +
+          'Os 3 cronogramas serão salvos e sincronizados com o Diário Sequencial.'
+        );
+        if (!ok) return;
+      }
+
+      garantirCalendariosEscolares();
+      const pacote = construirCronogramasMultimidia2027();
+      if (!appData.cronogramas) appData.cronogramas = {};
+
+      for (const [turmaId, crono] of Object.entries(pacote)) {
+        appData.cronogramas[turmaId] = crono;
+        try {
+          localStorage.setItem(`senai_cronograma_${turmaId}`, JSON.stringify(crono));
+        } catch (e) {}
+        try {
+          await fetch('/api/cronogramas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(crono)
+          });
+        } catch (e) {
+          console.warn(`[MULTIMIDIA 2027] Persistência offline para ${turmaId}:`, e);
+        }
+      }
+
+      saveStateToStorage();
+
+      // Se a turma ativa não for uma das 3, permanece nela; se for, recarrega na tela na hora
+      if (pacote[appData.activeClassId]) {
+        cronoDadosTurma = pacote[appData.activeClassId];
+        await carregarCronogramaTurma();
+      } else {
+        renderCronogramaMsep();
+        if (typeof renderDiario === 'function') renderDiario();
+      }
+      renderCalendarioEscolar();
+      switchTab('cronograma');
+
+      if (mostrarAlerta) {
+        const qaFdd = pacote.fdd375.matriz_aulas.dias.reduce((s, d) => s + d.qa, 0);
+        const qaFtdi = pacote.foto75.matriz_aulas.dias.reduce((s, d) => s + d.qa, 0);
+        const qaPraa1 = pacote.audiovideo300.matriz_aulas.dias.reduce((s, d) => s + d.qa, 0);
+        alert(
+          `✅ Pacote 2027 do Técnico em Multimídia salvo e sincronizado com sucesso!\n\n` +
+          `• FDD (fdd375): ${pacote.fdd375.matriz_aulas.dias.length} encontros | ${qaFdd} aulas (${qaFdd * 0.75}h) — 25/01 a 23/08/2027\n` +
+          `• FTDI (foto75): ${pacote.foto75.matriz_aulas.dias.length} encontros | ${qaFtdi} aulas (${qaFtdi * 0.75}h) — 24/08 a 09/11/2027\n` +
+          `• PRAA1 (audiovideo300): ${pacote.audiovideo300.matriz_aulas.dias.length} encontros | ${qaPraa1} aulas (${qaPraa1 * 0.75}h) — 24/08 a 14/12/2027\n\n` +
+          `Troque a UC no seletor do topo para ver cada Cronograma FR 93 e seu respectivo Diário Sequencial!`
+        );
+      }
     }
 
     // =========================================================================
