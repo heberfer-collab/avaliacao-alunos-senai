@@ -1121,7 +1121,8 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const mode = urlObj.searchParams.get('mode') || 'login';
+      const reqUrlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+      const mode = reqUrlObj.searchParams.get('mode') || 'login';
       const state = crypto.randomBytes(24).toString('hex');
       googleOAuthStates.set(state, { mode, createdAt: Date.now() });
       // Limpeza simples de states expirados (>10 min)
@@ -1147,9 +1148,10 @@ const server = http.createServer(async (req, res) => {
 
     // --- PASSO 2 OAUTH 2.0 SERVER-SIDE: CALLBACK DA GOOGLE (TROCA CODE POR ACCESS + REFRESH TOKEN) ---
     if (urlPath === '/api/auth/google/callback' && req.method === 'GET') {
-      const errParam = urlObj.searchParams.get('error');
-      const code = urlObj.searchParams.get('code');
-      const state = urlObj.searchParams.get('state');
+      const reqUrlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+      const errParam = reqUrlObj.searchParams.get('error');
+      const code = reqUrlObj.searchParams.get('code');
+      const state = reqUrlObj.searchParams.get('state');
 
       if (errParam || !code || !state || !googleOAuthStates.has(state)) {
         res.writeHead(302, { 'Location': `/?google_oauth_error=${encodeURIComponent(errParam || 'invalid_state_or_code')}` });
