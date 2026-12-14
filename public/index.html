@@ -890,6 +890,10 @@
             <i class="fa-solid fa-calendar-week text-indigo-600"></i>
             <span>Cronograma MSEP (FR 93)</span>
           </button>
+          <button onclick="switchTab('calendarioEscolar')" id="tab-btn-calendarioEscolar" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70" title="Calendário Escolar Oficial SENAI (Mod. 370) integrado ao Cronograma FR 93 e Diário">
+            <i class="fa-solid fa-calendar-days text-amber-600"></i>
+            <span>Calendário Escolar (Mod. 370)</span>
+          </button>
           <button onclick="switchTab('calculadora')" id="tab-btn-calculadora" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
             <i class="fa-solid fa-calculator text-slate-500"></i>
             <span>Calculadora JSON</span>
@@ -2856,6 +2860,141 @@
 
       </div>
     <!-- ========================================== -->
+    <!-- TAB: CALENDÁRIO ESCOLAR OFICIAL SENAI (MOD. 370) -->
+    <!-- ========================================== -->
+    <section id="tab-calendarioEscolar" class="tab-content hidden space-y-6">
+      <!-- Barra de Controles (Não imprime) -->
+      <div class="no-print bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-senai-red font-extrabold text-xs uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-calendar-days"></i> Documento Oficial SENAI Mod. 370 • CFP 8.50
+            </div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Calendário Escolar Oficial & Gestão de Dias Letivos</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Feriados, compensações de sábados, recessos e eventos escolares integrados automaticamente ao <strong>Cronograma FR 93</strong> e ao <strong>Diário Sequencial</strong>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="selectCalendarioEscolarId" onchange="selecionarCalendarioEscolar(this.value)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900"></select>
+            <button type="button" onclick="criarNovoCalendarioEscolar()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-plus text-senai-red"></i> Novo Semestre
+            </button>
+            <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Aplica início, término, feriados, dias a compensar e sábados de compensação diretamente no Cronograma FR 93 da turma ativa">
+              <i class="fa-solid fa-link text-amber-300"></i> Aplicar no Cronograma FR 93 & Diário
+            </button>
+            <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-senai-red text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-print"></i> Imprimir Mod. 370
+            </button>
+          </div>
+        </div>
+
+        <!-- Pincel de Edição Rápida dos Dias (Coordenação / Docente) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-extrabold text-slate-700 text-[11px] uppercase mr-1"><i class="fa-solid fa-paintbrush text-senai-red mr-1"></i>Editar Dia ao Clicar:</span>
+            <button type="button" onclick="setPincelCalendarioEscolar('letivo')" id="cal-pincel-letivo" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-[#FACC15] text-black text-[11px] ring-2 ring-slate-900 cursor-pointer">🟨 Dia Letivo</button>
+            <button type="button" onclick="setPincelCalendarioEscolar('feriado')" id="cal-pincel-feriado" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-[#EF4444] text-white text-[11px] cursor-pointer">🟥 Feriado</button>
+            <button type="button" onclick="setPincelCalendarioEscolar('a_compensar')" id="cal-pincel-a_compensar" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-[#2563EB] text-white text-[11px] cursor-pointer">🟦 Dia a Compensar</button>
+            <button type="button" onclick="setPincelCalendarioEscolar('compensacao')" id="cal-pincel-compensacao" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-[#16A34A] text-white text-[11px] cursor-pointer">🟩 Dia de Compensação</button>
+            <button type="button" onclick="setPincelCalendarioEscolar('formatura')" id="cal-pincel-formatura" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-[#06B6D4] text-slate-950 text-[11px] cursor-pointer">🩵 Formatura CAI</button>
+            <button type="button" onclick="setPincelCalendarioEscolar('nao_letivo')" id="cal-pincel-nao_letivo" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-white text-slate-700 text-[11px] cursor-pointer">⬜ Recesso / Não Letivo</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adicionarCompensacaoCalendario()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+              <i class="fa-solid fa-arrows-rotate text-emerald-600 mr-1"></i>+ Compensação
+            </button>
+            <button type="button" onclick="salvarCalendarioEscolarAtual()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3 py-1 rounded-lg text-[11px] cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1"></i>Salvar Calendário
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOLHA OFICIAL DO CALENDÁRIO ESCOLAR SENAI (MOD. 370) -->
+      <div id="folhaCalendarioEscolarOficial" class="bg-white border-2 border-black rounded-2xl p-5 shadow-sm space-y-5">
+        <!-- Cabeçalho Oficial Mod. 370 -->
+        <div class="grid grid-cols-12 border-2 border-black text-center font-extrabold text-xs">
+          <div class="col-span-12 sm:col-span-3 bg-senai-red text-white py-2.5 px-3 flex items-center justify-center gap-2 border-b sm:border-b-0 sm:border-r-2 border-black">
+            <span class="text-lg font-display tracking-widest">SENAI</span>
+            <span class="text-[9px] font-mono bg-black/25 px-1.5 py-0.5 rounded">FIESP/CIESP</span>
+          </div>
+          <div class="col-span-12 sm:col-span-4 py-2.5 px-3 flex items-center justify-center text-base font-display tracking-wide border-b sm:border-b-0 sm:border-r-2 border-black">
+            CALENDÁRIO ESCOLAR
+          </div>
+          <div class="col-span-4 sm:col-span-1 py-2.5 px-2 flex items-center justify-center border-r-2 border-black" id="calHeaderVersao">Versão 01</div>
+          <div class="col-span-4 sm:col-span-2 py-2.5 px-2 flex items-center justify-center border-r-2 border-black" id="calHeaderEscola">CFP 8.50</div>
+          <div class="col-span-4 sm:col-span-2 py-2.5 px-2 flex items-center justify-center bg-slate-100 text-senai-red" id="calHeaderSemestre">1º SEM/2027</div>
+        </div>
+
+        <!-- Quadro Superior: Compensações + Início/Término + Tabela de Dias Letivos -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-[11px]">
+          <div class="lg:col-span-5 overflow-x-auto">
+            <table class="w-full border-collapse border-2 border-black text-center">
+              <thead>
+                <tr class="bg-slate-100 font-extrabold border-b border-black">
+                  <th rowspan="2" class="border-r border-black p-1.5">DIAS A COMPENSAR</th>
+                  <th colspan="2" class="border-b border-black p-1">DIAS DE COMPENSAÇÃO</th>
+                </tr>
+                <tr class="bg-slate-50 font-bold border-b border-black">
+                  <th class="border-r border-black p-1">DIURNO</th>
+                  <th class="p-1">NOTURNO</th>
+                </tr>
+              </thead>
+              <tbody id="calTabelaCompensacoesBody" class="divide-y divide-black font-mono font-semibold"></tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="border-2 border-black p-2 text-center bg-slate-50">
+                <span class="block text-[10px] font-extrabold uppercase text-slate-600">Início CAI/CT/SESI</span>
+                <span id="calDataInicioOficial" class="font-mono font-black text-sm text-senai-red">25/01/2027</span>
+              </div>
+              <div class="border-2 border-black p-2 text-center bg-slate-50">
+                <span class="block text-[10px] font-extrabold uppercase text-slate-600">Término Aulas</span>
+                <span id="calDataTerminoOficial" class="font-mono font-black text-sm text-slate-900">23/06/2027</span>
+              </div>
+              <div class="border-2 border-black p-2 text-center bg-amber-50">
+                <span class="block text-[10px] font-extrabold uppercase text-amber-900">Início FIC</span>
+                <span id="calDataInicioFic" class="font-mono font-black text-sm text-amber-900">18/01/2027</span>
+              </div>
+              <div class="border-2 border-black p-2 text-center bg-emerald-50">
+                <span class="block text-[10px] font-extrabold uppercase text-emerald-900">Total Dias Letivos</span>
+                <span id="calTotalDiasLetivosBadge" class="font-mono font-black text-base text-emerald-800">101</span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse border-2 border-black text-center text-[11px]" id="calTabelaResumoMeses"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade Oficial dos 6 Meses (Jan/Abr, Fev/Mai, Mar/Jun) + Eventos do Mês -->
+        <div id="calGridMesesContainer" class="grid grid-cols-1 xl:grid-cols-2 gap-5"></div>
+
+        <!-- Rodapé Oficial: Legenda + Diretor + Mod. 370 -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-3 border-t-2 border-black items-end text-[11px]">
+          <div class="md:col-span-8 space-y-1.5">
+            <span class="font-extrabold uppercase text-black block">Legenda Oficial:</span>
+            <div class="flex flex-wrap items-center gap-3 font-bold">
+              <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-3.5 bg-[#FACC15] border border-black"></span> Dias Letivos</span>
+              <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-3.5 bg-[#CBD5E1] border border-black"></span> Sábados e Domingos</span>
+              <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-3.5 bg-[#EF4444] border border-black"></span> Feriados</span>
+              <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-3.5 bg-[#2563EB] border border-black"></span> Dias a Compensar</span>
+              <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-3.5 bg-[#16A34A] border border-black"></span> Dias de Compensação</span>
+              <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-3.5 bg-[#06B6D4] border border-black"></span> Formatura CAI</span>
+            </div>
+          </div>
+          <div class="md:col-span-4 text-center space-y-1">
+            <div class="border-t border-black pt-1 font-extrabold uppercase text-[10px]">DIRETOR</div>
+            <div class="font-bold text-xs text-slate-900" id="calDiretorNome">Cesar Ferraiolo Batista</div>
+            <div class="text-right text-[10px] font-mono text-slate-500">Mod. 370</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
     <!-- TAB: CRONOGRAMA DE SITUAÇÃO DE APRENDIZAGEM - MSEP (8.50 FR 93) -->
     <!-- ========================================== -->
     <section id="tab-cronograma" class="tab-content hidden space-y-6">
@@ -2877,6 +3016,9 @@
             </span>
             <button type="button" onclick="homologarCronogramaCoordenacao()" id="btnHomologarCronograma" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Homologar cronograma como Coordenador / Equipe Pedagógica">
               <i class="fa-solid fa-stamp"></i> Homologar (Coord.)
+            </button>
+            <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer" title="Importa Início, Término, Feriados, Dias a Compensar e Sábados de Compensação do Calendário Escolar Mod. 370">
+              <i class="fa-solid fa-calendar-days text-senai-red"></i> Usar Calendário Escolar
             </button>
             <button type="button" onclick="sincronizarAssuntosComPlanoEnsino()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Importa as Situações de Aprendizagem do Plano de Ensino da UC">
               <i class="fa-solid fa-rotate"></i> Sincronizar Plano
@@ -7500,6 +7642,7 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       if (typeof renderTimesheetTable === 'function') renderTimesheetTable();
       if (typeof renderPainelMIGAE === 'function') renderPainelMIGAE();
       if (typeof renderizarPainelSaidasSala === 'function') renderizarPainelSaidasSala();
+      if (typeof renderCalendarioEscolar === 'function') renderCalendarioEscolar();
     }
 
     // =========================================================================
@@ -20525,6 +20668,485 @@ Instruções do Sistema:
       }).catch(() => {
         prompt('Copie o parecer abaixo:', texto);
       });
+    }
+
+    // =========================================================================
+    // MÓDULO: CALENDÁRIO ESCOLAR OFICIAL SENAI (MOD. 370 — CFP 8.50)
+    // Pré-carregado com 1º SEM/2027 oficial + integrado ao Cronograma FR 93 e Diário
+    // =========================================================================
+    let calPincelAtual = 'letivo';
+    let calEscolarAtivoId = '2027_1';
+
+    function criarCalendarioPadrao2027Sem1() {
+      // Construído exatamente conforme o PDF Oficial SENAI CFP 8.50 (Mod. 370 — 1º SEM/2027)
+      // Total oficial: JAN(5) + FEV(17) + MAR(22) + ABR(21) + MAI(19) + JUN(17) = 101 Dias Letivos
+      const tipos = {};
+      const pad2 = n => String(n).padStart(2, '0');
+
+      const inicioLetivo = new Date('2027-01-25T00:00:00');
+      const fimLetivo = new Date('2027-06-23T00:00:00');
+      const feriados = new Set([
+        '2027-01-01', // Ano Novo
+        '2027-02-09', // Carnaval
+        '2027-03-26', // Sexta-Feira da Paixão
+        '2027-04-21', // Tiradentes
+        '2027-05-01', // Dia do Trabalhador
+        '2027-05-27'  // Corpus Christi
+      ]);
+      const aCompensar = new Set([
+        '2027-02-08', // Compensado em 23/01
+        '2027-02-10', // Compensado em 20/02
+        '2027-05-28'  // Compensado em 22/05
+      ]);
+      const compensacoes = new Set([
+        '2027-01-23', // Sábado - compensação 08/02 (Reunião colaboradores)
+        '2027-02-20', // Sábado - compensação 10/02 (Dia não letivo)
+        '2027-05-22'  // Sábado - compensação 28/05 (Dia não letivo)
+      ]);
+
+      for (let m = 0; m < 6; m++) {
+        const diasNoMes = new Date(2027, m + 1, 0).getDate();
+        for (let d = 1; d <= diasNoMes; d++) {
+          const dt = new Date(2027, m, d);
+          const iso = `2027-${pad2(m + 1)}-${pad2(d)}`;
+          const dow = dt.getDay();
+          if (feriados.has(iso)) tipos[iso] = 'feriado';
+          else if (aCompensar.has(iso)) tipos[iso] = 'a_compensar';
+          else if (compensacoes.has(iso)) tipos[iso] = 'compensacao';
+          else if (dow === 0 || dow === 6) tipos[iso] = 'fim_semana';
+          else if (dt >= inicioLetivo && dt <= fimLetivo) tipos[iso] = 'letivo';
+          else tipos[iso] = 'nao_letivo';
+        }
+      }
+
+      return {
+        id: '2027_1',
+        titulo: '1º SEM/2027',
+        versao: 'Versão 01',
+        escola: 'CFP 8.50',
+        diretor: 'Cesar Ferraiolo Batista',
+        ano: 2027,
+        meses: [0, 1, 2, 3, 4, 5],
+        inicioAulas: '2027-01-25',
+        inicioFic: '2027-01-18',
+        terminoAulas: '2027-06-23',
+        compensacoes: [
+          { diaACompensar: '2027-02-08', diurno: '2027-01-23', noturno: '2027-01-23', obs: 'Reunião com todos os colaboradores' },
+          { diaACompensar: '2027-02-10', diurno: '2027-02-20', noturno: '2027-02-20', obs: 'Compensação 10/02 (Dia não letivo)' },
+          { diaACompensar: '2027-05-28', diurno: '2027-05-22', noturno: '2027-05-22', obs: 'Compensação 28/05 (Dia não letivo)' }
+        ],
+        datasConselho: ['2027-03-31', '2027-06-18'],
+        dias: tipos,
+        eventosPorMes: {
+          '0': [
+            { texto: '01 - Feriado Nacional - Ano Novo', destaque: 'feriado' },
+            { texto: '19/12/2026 a 17/01/2027 - Recesso Escolar - Professores' },
+            { texto: '04/01/2027 a 18/01/2027 - Férias Instrutores' },
+            { texto: '18 - Início do período letivo - FIC' },
+            { texto: '20 - Reunião de Pais', destaque: 'info' },
+            { texto: '23 - Compensação do dia 08/02 - Reunião com todos os colaboradores' },
+            { texto: '25 - Início do período letivo CAI/CT/SESI', destaque: 'feriado' },
+            { texto: '25 a 29 - Período de acolhimento de alunos' },
+            { texto: '27 - Eleição representante de sala' }
+          ],
+          '1': [
+            { texto: '08 - Compensado em 23/01' },
+            { texto: '09 - Feriado de Carnaval', destaque: 'feriado' },
+            { texto: '10 - Compensado em 20/02' },
+            { texto: '20 - Compensação do dia 10/02 (Dia não letivo)' }
+          ],
+          '2': [
+            { texto: '08 - Dia Internacional da Mulher' },
+            { texto: '12 - Dia do Bibliotecário' },
+            { texto: '19 - Dia do Carpinteiro' },
+            { texto: '22 - Dia Mundial da Água' },
+            { texto: '26 - Sexta-Feira da Paixão', destaque: 'feriado' },
+            { texto: '27 - Sem expediente - Não haverá aula de FIC' },
+            { texto: '28 - Páscoa', destaque: 'feriado' },
+            { texto: '31 - Conselho de Classe / Encerramento do 1º período de avaliação', destaque: 'conselho' }
+          ],
+          '3': [
+            { texto: '07 - Dia Mundial do Combate ao Câncer' },
+            { texto: '19 - Dia do Índio' },
+            { texto: '21 - Feriado Inconfidência Mineira (Tiradentes)', destaque: 'feriado' },
+            { texto: '22 - Descobrimento do Brasil' }
+          ],
+          '4': [
+            { texto: '01 - Feriado Nacional - Dia do Trabalhador', destaque: 'feriado' },
+            { texto: '09 - Dia das Mães' },
+            { texto: '17 a 21 - Semana Tecnológica (Palestras)', destaque: 'info' },
+            { texto: '22 - Compensação do dia 28/05 (Dia não letivo)' },
+            { texto: '25 - Dia da Indústria' },
+            { texto: '27 - Feriado Corpus Christi', destaque: 'feriado' },
+            { texto: '28 - Compensado em 22/05' }
+          ],
+          '5': [
+            { texto: '01 a 04 - Semana do Meio Ambiente (temas transversais)' },
+            { texto: '05 - Dia Mundial do Meio Ambiente' },
+            { texto: '07 a 23 - Período de Recuperação', destaque: 'conselho' },
+            { texto: '18 - Conselho de Classe', destaque: 'conselho' },
+            { texto: '21 - Aula de segunda-feira' },
+            { texto: '21/06 a 20/07 - Recesso dos Professores' },
+            { texto: '21 a 25 - Elaboração e entrega de planejamentos 2º semestre' }
+          ]
+        }
+      };
+    }
+
+    function garantirCalendariosEscolares() {
+      if (!appData.calendariosEscolares || typeof appData.calendariosEscolares !== 'object') {
+        appData.calendariosEscolares = {};
+      }
+      if (!appData.calendariosEscolares['2027_1']) {
+        appData.calendariosEscolares['2027_1'] = criarCalendarioPadrao2027Sem1();
+      }
+      if (!appData.calendariosEscolares[calEscolarAtivoId]) {
+        calEscolarAtivoId = Object.keys(appData.calendariosEscolares)[0];
+      }
+      return appData.calendariosEscolares[calEscolarAtivoId];
+    }
+
+    function setPincelCalendarioEscolar(tipo) {
+      calPincelAtual = tipo;
+      ['letivo', 'feriado', 'a_compensar', 'compensacao', 'formatura', 'nao_letivo'].forEach(t => {
+        const btn = document.getElementById(`cal-pincel-${t}`);
+        if (!btn) return;
+        if (t === tipo) btn.classList.add('ring-2', 'ring-slate-900', 'shadow-sm');
+        else btn.classList.remove('ring-2', 'ring-slate-900', 'shadow-sm');
+      });
+    }
+
+    function selecionarCalendarioEscolar(id) {
+      calEscolarAtivoId = id;
+      renderCalendarioEscolar();
+    }
+
+    function clicarDiaCalendarioEscolar(iso) {
+      const cal = garantirCalendariosEscolares();
+      if (!cal.dias) cal.dias = {};
+      cal.dias[iso] = calPincelAtual;
+      saveStateToStorage();
+      renderCalendarioEscolar();
+    }
+
+    function adicionarEventoMesCalendario(mesIdx) {
+      const cal = garantirCalendariosEscolares();
+      const texto = prompt(`Digite o evento para ${NOMES_MESES_PT[mesIdx]}/${cal.ano} (ex: 15 - Mostra Tecnológica):`);
+      if (!texto || !texto.trim()) return;
+      if (!cal.eventosPorMes) cal.eventosPorMes = {};
+      if (!cal.eventosPorMes[String(mesIdx)]) cal.eventosPorMes[String(mesIdx)] = [];
+      cal.eventosPorMes[String(mesIdx)].push({ texto: texto.trim() });
+      saveStateToStorage();
+      renderCalendarioEscolar();
+    }
+
+    function removerEventoMesCalendario(mesIdx, evIdx) {
+      const cal = garantirCalendariosEscolares();
+      if (!cal.eventosPorMes || !cal.eventosPorMes[String(mesIdx)]) return;
+      cal.eventosPorMes[String(mesIdx)].splice(evIdx, 1);
+      saveStateToStorage();
+      renderCalendarioEscolar();
+    }
+
+    function adicionarCompensacaoCalendario() {
+      const cal = garantirCalendariosEscolares();
+      const diaComp = prompt('Data do DIA A COMPENSAR (formato AAAA-MM-DD, ex: 2027-02-08):');
+      if (!diaComp || !/^\d{4}-\d{2}-\d{2}$/.test(diaComp.trim())) return;
+      const diaSab = prompt('Data do DIA DE COMPENSAÇÃO (formato AAAA-MM-DD, ex: 2027-01-23):');
+      if (!diaSab || !/^\d{4}-\d{2}-\d{2}$/.test(diaSab.trim())) return;
+      if (!Array.isArray(cal.compensacoes)) cal.compensacoes = [];
+      cal.compensacoes.push({ diaACompensar: diaComp.trim(), diurno: diaSab.trim(), noturno: diaSab.trim() });
+      cal.dias[diaComp.trim()] = 'a_compensar';
+      cal.dias[diaSab.trim()] = 'compensacao';
+      saveStateToStorage();
+      renderCalendarioEscolar();
+    }
+
+    function criarNovoCalendarioEscolar() {
+      const anoStr = prompt('Ano do novo Calendário Escolar (ex: 2027):', '2027');
+      const ano = parseInt(anoStr, 10);
+      if (!ano || ano < 2024 || ano > 2035) return;
+      const semStr = prompt('Qual semestre? Digite 1 (Jan–Jun) ou 2 (Jul–Dez):', '2');
+      const sem = semStr === '1' ? 1 : 2;
+      const id = `${ano}_${sem}`;
+      if (appData.calendariosEscolares && appData.calendariosEscolares[id]) {
+        calEscolarAtivoId = id;
+        renderCalendarioEscolar();
+        return;
+      }
+      const meses = sem === 1 ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9, 10, 11];
+      const inicioAulas = sem === 1 ? `${ano}-01-25` : `${ano}-07-26`;
+      const terminoAulas = sem === 1 ? `${ano}-06-23` : `${ano}-12-17`;
+      const dias = {};
+      const pad2 = n => String(n).padStart(2, '0');
+      const dtIni = new Date(inicioAulas + 'T00:00:00');
+      const dtFim = new Date(terminoAulas + 'T00:00:00');
+      meses.forEach(m => {
+        const lastDay = new Date(ano, m + 1, 0).getDate();
+        for (let d = 1; d <= lastDay; d++) {
+          const dt = new Date(ano, m, d);
+          const iso = `${ano}-${pad2(m + 1)}-${pad2(d)}`;
+          const dow = dt.getDay();
+          if (dow === 0 || dow === 6) dias[iso] = 'fim_semana';
+          else if (dt >= dtIni && dt <= dtFim) dias[iso] = 'letivo';
+          else dias[iso] = 'nao_letivo';
+        }
+      });
+      if (!appData.calendariosEscolares) appData.calendariosEscolares = {};
+      appData.calendariosEscolares[id] = {
+        id,
+        titulo: `${sem}º SEM/${ano}`,
+        versao: 'Versão 01',
+        escola: 'CFP 8.50',
+        diretor: 'Cesar Ferraiolo Batista',
+        ano,
+        meses,
+        inicioAulas,
+        inicioFic: inicioAulas,
+        terminoAulas,
+        compensacoes: [],
+        datasConselho: [],
+        dias,
+        eventosPorMes: {}
+      };
+      calEscolarAtivoId = id;
+      saveStateToStorage();
+      renderCalendarioEscolar();
+      alert(`✅ Calendário Escolar ${sem}º SEM/${ano} criado! Clique nos dias para marcar feriados e compensações.`);
+    }
+
+    function salvarCalendarioEscolarAtual() {
+      saveStateToStorage();
+      alert('✅ Calendário Escolar Oficial (Mod. 370) salvo com sucesso no banco de dados!');
+    }
+
+    function corCelulaCalendarioMod370(tipo) {
+      if (tipo === 'letivo') return 'bg-[#FACC15] text-black font-extrabold';
+      if (tipo === 'feriado') return 'bg-[#EF4444] text-white font-black';
+      if (tipo === 'a_compensar') return 'bg-[#2563EB] text-white font-black';
+      if (tipo === 'compensacao') return 'bg-[#16A34A] text-white font-black';
+      if (tipo === 'formatura') return 'bg-[#06B6D4] text-slate-950 font-black';
+      if (tipo === 'fim_semana') return 'bg-[#CBD5E1] text-slate-700 font-semibold';
+      return 'bg-white text-slate-500';
+    }
+
+    function renderCalendarioEscolar() {
+      const grid = document.getElementById('calGridMesesContainer');
+      if (!grid) return;
+
+      const cal = garantirCalendariosEscolares();
+      const sel = document.getElementById('selectCalendarioEscolarId');
+      if (sel) {
+        sel.innerHTML = Object.values(appData.calendariosEscolares).map(c =>
+          `<option value="${c.id}" ${c.id === cal.id ? 'selected' : ''}>${c.titulo} — ${c.escola}</option>`
+        ).join('');
+      }
+
+      const elVer = document.getElementById('calHeaderVersao');
+      const elEsc = document.getElementById('calHeaderEscola');
+      const elSem = document.getElementById('calHeaderSemestre');
+      const elDir = document.getElementById('calDiretorNome');
+      const elIni = document.getElementById('calDataInicioOficial');
+      const elFim = document.getElementById('calDataTerminoOficial');
+      const elFic = document.getElementById('calDataInicioFic');
+
+      if (elVer) elVer.textContent = cal.versao || 'Versão 01';
+      if (elEsc) elEsc.textContent = cal.escola || 'CFP 8.50';
+      if (elSem) elSem.textContent = cal.titulo || '1º SEM/2027';
+      if (elDir) elDir.textContent = cal.diretor || 'Cesar Ferraiolo Batista';
+      if (elIni) elIni.textContent = formatarDataBr(cal.inicioAulas);
+      if (elFim) elFim.textContent = formatarDataBr(cal.terminoAulas);
+      if (elFic) elFic.textContent = formatarDataBr(cal.inicioFic || cal.inicioAulas);
+
+      // Tabela de Compensações
+      const tbodyComp = document.getElementById('calTabelaCompensacoesBody');
+      if (tbodyComp) {
+        const comps = cal.compensacoes || [];
+        tbodyComp.innerHTML = comps.length === 0
+          ? `<tr><td colspan="3" class="p-2 text-slate-400">Nenhuma compensação cadastrada</td></tr>`
+          : comps.map(c => `
+              <tr>
+                <td class="border-r border-black p-1.5 bg-blue-50 text-blue-900 font-bold">${formatarDataBr(c.diaACompensar)}</td>
+                <td class="border-r border-black p-1.5 bg-emerald-50 text-emerald-900 font-bold">${formatarDataBr(c.diurno)}</td>
+                <td class="p-1.5 bg-emerald-50 text-emerald-900 font-bold">${formatarDataBr(c.noturno)}</td>
+              </tr>
+            `).join('');
+      }
+
+      // Contagem de dias letivos por mês (letivo + formatura contam como dias letivos; compensacao sábado apenas se for letivo)
+      const meses = cal.meses || [0, 1, 2, 3, 4, 5];
+      const pad2 = n => String(n).padStart(2, '0');
+      const siglasMeses = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+      const contagens = {};
+      let totalLetivos = 0;
+
+      meses.forEach(m => {
+        const lastDay = new Date(cal.ano, m + 1, 0).getDate();
+        let countM = 0;
+        for (let d = 1; d <= lastDay; d++) {
+          const iso = `${cal.ano}-${pad2(m + 1)}-${pad2(d)}`;
+          const t = (cal.dias && cal.dias[iso]) || 'nao_letivo';
+          if (t === 'letivo' || t === 'formatura') countM++;
+        }
+        contagens[m] = countM;
+        totalLetivos += countM;
+      });
+
+      const elTotBadge = document.getElementById('calTotalDiasLetivosBadge');
+      if (elTotBadge) elTotBadge.textContent = String(totalLetivos);
+
+      const tabResumo = document.getElementById('calTabelaResumoMeses');
+      if (tabResumo) {
+        tabResumo.innerHTML = `
+          <thead>
+            <tr class="bg-slate-100 font-extrabold border-b border-black">
+              <th class="border-r border-black p-1">MÊS</th>
+              ${meses.map(m => `<th class="border-r border-black p-1">${siglasMeses[m]}</th>`).join('')}
+              <th class="p-1 bg-slate-200">TOTAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="font-mono font-black">
+              <td class="border-r border-black p-1.5 bg-slate-50 font-sans font-extrabold">DIAS LETIVOS</td>
+              ${meses.map(m => `<td class="border-r border-black p-1.5">${contagens[m]}</td>`).join('')}
+              <td class="p-1.5 bg-emerald-100 text-emerald-950">${totalLetivos}</td>
+            </tr>
+          </tbody>
+        `;
+      }
+
+      // Ordem visual fiel ao Mod. 370: col esquerda (Jan, Fev, Mar) x col direita (Abr, Mai, Jun)
+      const ordemVisual = meses.length === 6 ? [meses[0], meses[3], meses[1], meses[4], meses[2], meses[5]] : meses;
+
+      grid.innerHTML = ordemVisual.map(m => {
+        const firstDow = new Date(cal.ano, m, 1).getDay();
+        const lastDay = new Date(cal.ano, m + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < firstDow; i++) cells.push(null);
+        for (let d = 1; d <= lastDay; d++) cells.push(d);
+        while (cells.length % 7 !== 0) cells.push(null);
+
+        const rows = [];
+        for (let r = 0; r < cells.length; r += 7) {
+          rows.push(cells.slice(r, r + 7));
+        }
+
+        const eventos = (cal.eventosPorMes && cal.eventosPorMes[String(m)]) ? cal.eventosPorMes[String(m)] : [];
+
+        return `
+          <div class="grid grid-cols-12 gap-3 border border-slate-300 rounded-xl p-3 bg-slate-50/40">
+            <!-- Mini-Calendário do Mês -->
+            <div class="col-span-12 sm:col-span-5">
+              <table class="w-full border-collapse border-2 border-black text-center text-[11px] bg-white">
+                <thead>
+                  <tr class="bg-slate-200 border-b border-black font-black uppercase">
+                    <th colspan="7" class="p-1">${NOMES_MESES_PT[m]} / ${cal.ano}</th>
+                  </tr>
+                  <tr class="bg-slate-100 border-b border-black font-extrabold text-[10px]">
+                    <th class="border-r border-black p-0.5">D</th>
+                    <th class="border-r border-black p-0.5">S</th>
+                    <th class="border-r border-black p-0.5">T</th>
+                    <th class="border-r border-black p-0.5">Q</th>
+                    <th class="border-r border-black p-0.5">Q</th>
+                    <th class="border-r border-black p-0.5">S</th>
+                    <th class="p-0.5">S</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(week => `
+                    <tr class="border-b border-black last:border-b-0">
+                      ${week.map(d => {
+                        if (!d) return `<td class="border-r border-black last:border-r-0 p-1 bg-slate-50">&nbsp;</td>`;
+                        const iso = `${cal.ano}-${pad2(m + 1)}-${pad2(d)}`;
+                        const tipo = (cal.dias && cal.dias[iso]) || 'nao_letivo';
+                        const clsCor = corCelulaCalendarioMod370(tipo);
+                        return `
+                          <td onclick="clicarDiaCalendarioEscolar('${iso}')" class="border-r border-black last:border-r-0 p-1 cursor-pointer hover:opacity-80 select-none ${clsCor}" title="${formatarDataBr(iso)} — ${tipo.toUpperCase()} (Clique para alterar com o pincel ativo)">
+                            ${d}
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+              <div class="text-[11px] font-extrabold text-slate-800 mt-1 flex items-center justify-between">
+                <span>Dias Letivos = <strong class="text-senai-red">${contagens[m]}</strong></span>
+                <button type="button" onclick="adicionarEventoMesCalendario(${m})" class="no-print text-[10px] text-indigo-700 hover:underline font-bold cursor-pointer">+ Evento</button>
+              </div>
+            </div>
+
+            <!-- Eventos Oficiais do Mês -->
+            <div class="col-span-12 sm:col-span-7 bg-white border border-black rounded-lg p-2.5 text-[11px] space-y-1 max-h-56 overflow-y-auto">
+              ${eventos.length === 0
+                ? `<div class="text-slate-400 italic">Nenhum evento registrado neste mês.</div>`
+                : eventos.map((ev, eIdx) => {
+                    const corTxt = ev.destaque === 'feriado' ? 'text-red-700 font-extrabold' : (ev.destaque === 'conselho' ? 'text-indigo-800 font-extrabold' : (ev.destaque === 'info' ? 'text-teal-700 font-bold' : 'text-slate-800'));
+                    return `
+                      <div class="flex items-start justify-between gap-1 group leading-snug ${corTxt}">
+                        <span>• ${ev.texto}</span>
+                        <button type="button" onclick="removerEventoMesCalendario(${m}, ${eIdx})" class="no-print opacity-0 group-hover:opacity-100 text-rose-500 hover:text-rose-700 text-[10px] cursor-pointer" title="Remover evento">×</button>
+                      </div>
+                    `;
+                  }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // INTEGRAÇÃO DIRETA: CALENDÁRIO ESCOLAR (MOD. 370) -> CRONOGRAMA MSEP (FR 93) + DIÁRIO SEQUENCIAL
+    function aplicarCalendarioEscolarNoCronograma() {
+      const cal = garantirCalendariosEscolares();
+      if (!cal) return;
+
+      const inpSem = document.getElementById('cronoSemestre');
+      const inpIni = document.getElementById('cronoDataInicio');
+      const inpFim = document.getElementById('cronoDataFim');
+      const inpFer = document.getElementById('cronoFeriados');
+      const selReg = document.getElementById('cronoRegimeCurso');
+
+      if (selReg) selReg.value = 'semestral';
+      if (inpSem) inpSem.value = cal.titulo || '1º SEM/2027';
+      if (inpIni) inpIni.value = cal.inicioAulas;
+      if (inpFim) inpFim.value = cal.terminoAulas;
+
+      // Coleta TODOS os Feriados + Dias a Compensar + Recessos do Calendário Escolar para pular no Cronograma!
+      const datasPular = [];
+      Object.entries(cal.dias || {}).forEach(([iso, tipo]) => {
+        if (tipo === 'feriado' || tipo === 'a_compensar' || tipo === 'nao_letivo') {
+          if (iso >= cal.inicioAulas && iso <= cal.terminoAulas) {
+            datasPular.push(formatarDataBr(iso));
+          }
+        }
+      });
+
+      if (inpFer) inpFer.value = datasPular.join(', ');
+
+      // Gera as datas do cronograma já pulando todos os feriados e dias a compensar!
+      gerarDatasCronograma(false);
+
+      // Marca automaticamente os dias de Conselho de Classe / Entrega de Relatórios na 1ª linha como RELATORIO (vermelho)
+      const crono = getCronogramaDaTurmaAtiva();
+      if (crono && crono.matriz_aulas && Array.isArray(crono.matriz_aulas.assuntos) && crono.matriz_aulas.assuntos.length > 0) {
+        distribuirAssuntosAutomaticamenteNoCronograma(false);
+        const datasConselho = cal.datasConselho || [];
+        const diasGeradosSet = new Set((crono.matriz_aulas.dias || []).map(d => d.dataISO));
+        const ultimoAssunto = crono.matriz_aulas.assuntos[crono.matriz_aulas.assuntos.length - 1];
+        datasConselho.forEach(dtCons => {
+          if (diasGeradosSet.has(dtCons)) {
+            if (!ultimoAssunto.celulas) ultimoAssunto.celulas = {};
+            ultimoAssunto.celulas[dtCons] = 'RELATORIO';
+          }
+        });
+      }
+
+      renderCronogramaMsep();
+      salvarCronogramaAtual(false);
+      if (typeof renderDiario === 'function') renderDiario();
+      switchTab('cronograma');
+
+      alert(`✅ Calendário Escolar "${cal.titulo}" (${cal.escola}) aplicado ao Cronograma FR 93 e Diário Sequencial!\n\n• Período: ${formatarDataBr(cal.inicioAulas)} a ${formatarDataBr(cal.terminoAulas)}\n• ${datasPular.length} feriado(s)/dia(s) a compensar pulados automaticamente.\n• Conselho de Classe e Gantt atualizados.`);
     }
 
     // =========================================================================
