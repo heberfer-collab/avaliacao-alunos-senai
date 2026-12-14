@@ -926,9 +926,21 @@
 
         <!-- MODULE: PROJETOS -->
         <div id="nav-group-projetos" class="nav-group hidden items-center space-x-1.5">
-          <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
-            <i class="fa-solid fa-chart-pie text-slate-500"></i>
-            <span>Dashboard</span>
+          <button type="button" onclick="abrirModalAvaliacaoDiagnostica()" id="tab-btn-diagnostica-proj" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer" title="Avaliação Diagnóstica: sondagem inicial de competências e plano de nivelamento">
+            <i class="fa-solid fa-stethoscope text-teal-600"></i>
+            <span>Avaliação Diagnóstica</span>
+          </button>
+          <button onclick="switchTab('matriz')" id="tab-btn-matriz-proj" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
+            <i class="fa-solid fa-table-cells text-red-600"></i>
+            <span>Avaliação Formativa (Item C)</span>
+          </button>
+          <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70" title="Avaliação Somativa: notas regimentais 15 a 100 e Níveis 1 a 6 MSEP">
+            <i class="fa-solid fa-award text-amber-600"></i>
+            <span>Avaliação Somativa (Níveis 1–6)</span>
+          </button>
+          <button type="button" onclick="abrirModalRecuperacaoGeral()" id="tab-btn-recuperacao-proj" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer" title="Recuperação Paralela MSEP">
+            <i class="fa-solid fa-arrows-rotate text-rose-600"></i>
+            <span>Recuperação Paralela</span>
           </button>
           <button onclick="switchTab('atividades')" id="tab-btn-atividades" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
             <i class="fa-solid fa-list-check text-indigo-600"></i>
@@ -936,23 +948,15 @@
           </button>
           <button onclick="switchTab('minhasAtividades')" id="tab-btn-minhasAtividades" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
             <i class="fa-solid fa-user-pen text-emerald-600"></i>
-            <span>Minhas Atividades & Autoavaliação</span>
-          </button>
-          <button onclick="switchTab('matriz')" id="tab-btn-matriz-proj" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
-            <i class="fa-solid fa-table-cells text-red-600"></i>
-            <span>Relatório Formativo (Item C)</span>
+            <span>Autoavaliação</span>
           </button>
           <button onclick="switchTab('timesheet')" id="tab-btn-timesheet" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
             <i class="fa-solid fa-clock-rotate-left text-orange-600"></i>
-            <span>Projetos & Timesheet</span>
+            <span>Timesheet</span>
           </button>
           <button onclick="switchTab('relatorioAluno')" id="tab-btn-relatorioAluno" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-700 hover:text-slate-900 hover:bg-slate-200/70">
             <i class="fa-solid fa-user-graduate text-slate-500"></i>
             <span>Relatório Aluno</span>
-          </button>
-          <button onclick="switchTab('migae')" id="tab-btn-migae-proj" class="tab-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200">
-            <i class="fa-solid fa-shield-halved text-purple-700"></i>
-            <span>Governança MIGAE</span>
           </button>
         </div>
 
@@ -3040,12 +3044,21 @@
           </div>
         </div>
 
-        <!-- Seletor Rápido de Unidades Curriculares (UCs) direto no Cronograma -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-layer-group text-senai-red"></i> Unidades Curriculares (UCs) — Selecione para consultar ou cadastre novas:
-            </span>
+        <!-- Seletor de Curso → Filtra automaticamente as Unidades Curriculares (UCs) e Regime (Mensal / Semestral / Anual) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-graduation-cap text-senai-red"></i> 1. Selecione o Curso:
+              </span>
+              <select id="cronoFiltroCursoSelect" onchange="selecionarCursoNoCronograma(this.value)" class="bg-white border-2 border-slate-300 hover:border-senai-red rounded-xl px-3 py-1.5 text-xs font-extrabold text-slate-900 focus:ring-2 focus:ring-senai-red focus:outline-none cursor-pointer min-w-[240px]">
+                <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
+              </select>
+              <span id="cronoCursoRegimeBadge" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 text-[10px] font-extrabold uppercase">Técnico • Anual / Semestral</span>
+              <button type="button" onclick="abrirModalNovoCursoCronograma()" class="bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer" title="Cadastrar novo curso (FIC Mensal, CAI Semestral ou Técnico Anual)">
+                <i class="fa-solid fa-plus"></i> Novo Curso
+              </button>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="abrirModalCadastrarUcRapida()" class="bg-white hover:bg-red-50 text-senai-red border border-red-200 px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer">
                 <i class="fa-solid fa-plus"></i> Nova UC
@@ -3058,13 +3071,20 @@
               </button>
             </div>
           </div>
-          <div id="cronoSeletorUcsBar" class="flex flex-wrap items-center gap-2">
-            <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
+
+          <div class="space-y-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <i class="fa-solid fa-layer-group text-senai-red"></i> 2. Unidades Curriculares (UCs) filtradas deste Curso:
+            </span>
+            <div id="cronoSeletorUcsBar" class="flex flex-wrap items-center gap-2">
+              <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
+            </div>
           </div>
+
           <!-- Seletor Rápido de Professores da UC Ativa -->
           <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1">
-              <i class="fa-solid fa-chalkboard-user text-indigo-600"></i> Professores desta UC:
+              <i class="fa-solid fa-chalkboard-user text-indigo-600"></i> 3. Professores desta UC:
             </span>
             <div id="cronoSeletorProfessoresBar" class="flex flex-wrap items-center gap-1.5">
               <!-- Populado dinamicamente via renderSeletorProfessoresCronograma() -->
@@ -3391,6 +3411,58 @@
               <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> Gerar & Sincronizar Selecionadas
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CADASTRAR NOVO CURSO RÁPIDO (MENSAL FIC / SEMESTRAL CAI / ANUAL TÉCNICO) -->
+    <div id="modalNovoCursoCronograma" class="no-print hidden fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+        <div class="bg-amber-600 text-white px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">Estrutura Pedagógica SENAI • FIC / CAI / Técnico</div>
+            <h3 class="font-display font-bold text-base">Cadastrar Novo Curso (Mensal, Semestral ou Anual)</h3>
+          </div>
+          <button type="button" onclick="fecharModalNovoCursoCronograma()" class="text-white/80 hover:text-white text-lg px-2 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nome do Curso *</label>
+            <input type="text" id="novoCursoCronoNome" placeholder="Ex: Excel Avançado com Dashboards / Técnico em ADS" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Modalidade *</label>
+              <select id="novoCursoCronoTipo" onchange="ajustarRegimeSugeridoNovoCurso()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-2 font-bold">
+                <option value="FIC">FIC (Curta Duração)</option>
+                <option value="CAI">CAI (Aprendizagem)</option>
+                <option value="TECNICO" selected>Técnico</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Regime Padrão *</label>
+              <select id="novoCursoCronoRegime" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-2 font-bold">
+                <option value="mensal">Mensal</option>
+                <option value="semestral" selected>Semestral</option>
+                <option value="anual">Anual</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Carga Horária (h)</label>
+              <input type="number" id="novoCursoCronoCh" value="160" min="16" max="2400" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-extrabold">
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <span class="block font-extrabold text-slate-700 text-[11px]">Primeira Unidade Curricular (UC) deste Curso:</span>
+            <div class="grid grid-cols-3 gap-2">
+              <input type="text" id="novoCursoCronoUcSigla" placeholder="Sigla (ex: EXC1)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-extrabold uppercase">
+              <input type="text" id="novoCursoCronoUcNome" placeholder="Nome da 1ª UC (opcional)" class="col-span-2 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+            </div>
+          </div>
+        </div>
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
+          <button type="button" onclick="fecharModalNovoCursoCronograma()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button type="button" onclick="salvarNovoCursoCronograma()" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-check mr-1"></i>Criar Curso & Filtrar UCs</button>
         </div>
       </div>
     </div>
@@ -15606,10 +15678,224 @@ Instruções do Sistema:
       cronoUltimaTurmaInputsSinc = crono.id_turma;
     }
 
+    let cronoCursoFiltroAtivo = 'Técnico em Multimídia';
+
+    function obterListaCursosUnificada() {
+      const map = new Map();
+      // 1. Cursos já presentes em appData.classes (UCs cadastradas)
+      Object.values(appData.classes || {}).forEach(cls => {
+        const nome = (cls.curso || 'Técnico em Multimídia').trim();
+        if (!map.has(nome.toLowerCase())) {
+          const isFic = nome.toLowerCase().includes('fic');
+          map.set(nome.toLowerCase(), {
+            nome,
+            tipo: cls.tipoCurso || (isFic ? 'FIC' : 'TECNICO'),
+            regime: cls.regimePadrao || (isFic ? 'mensal' : 'semestral'),
+            ucsPadrao: []
+          });
+        }
+      });
+      // 2. Cursos do catálogo oficial SENAI (appData.cursos / CURSOS_SENAI_FALLBACK)
+      const catalogo = (Array.isArray(appData.cursos) && appData.cursos.length > 0) ? appData.cursos : (typeof CURSOS_SENAI_FALLBACK !== 'undefined' ? CURSOS_SENAI_FALLBACK : []);
+      catalogo.forEach(c => {
+        const nome = (c.nome || '').trim();
+        if (!nome) return;
+        const tipo = String(c.tipo || 'TECNICO').toUpperCase();
+        const regime = c.regime || (tipo === 'FIC' ? 'mensal' : (tipo === 'CAI' ? 'semestral' : 'anual'));
+        const ucs = Array.isArray(c.ucs_padrao) ? c.ucs_padrao : (typeof c.ucs_padrao === 'string' ? JSON.parse(c.ucs_padrao || '[]') : []);
+        if (!map.has(nome.toLowerCase())) {
+          map.set(nome.toLowerCase(), { id: c.id, nome, tipo, regime, carga_horaria: c.carga_horaria, ucsPadrao: ucs });
+        } else {
+          const ex = map.get(nome.toLowerCase());
+          ex.tipo = ex.tipo || tipo;
+          if (!ex.ucsPadrao.length && ucs.length) ex.ucsPadrao = ucs;
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function garantirUcsDoCursoNoEstado(cursoObj) {
+      if (!cursoObj || !cursoObj.nome) return [];
+      const nomeLower = cursoObj.nome.toLowerCase();
+      let ids = Object.entries(appData.classes || {})
+        .filter(([, cls]) => (cls.curso || '').trim().toLowerCase() === nomeLower)
+        .map(([id]) => id);
+
+      // Se o curso veio do catálogo e ainda não tem UCs instanciadas em appData.classes, cria automaticamente!
+      if (ids.length === 0 && Array.isArray(cursoObj.ucsPadrao) && cursoObj.ucsPadrao.length > 0) {
+        const elaborador = (currentUser && currentUser.name) || 'Heber Roberto Ferreira';
+        cursoObj.ucsPadrao.forEach((u, idx) => {
+          const rawId = u.id || `${cursoObj.id || 'curso'}-uc-${idx + 1}`;
+          const ucId = String(rawId).replace(/[^a-zA-Z0-9_-]/g, '_');
+          const mCh = String(u.nome || '').match(/(\d+)\s*h/i);
+          const chNum = mCh ? parseInt(mCh[1], 10) : (cursoObj.carga_horaria || 60);
+          const sigla = String(u.sigla || ucId.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || `UC${idx + 1}`);
+          appData.classes[ucId] = {
+            id: ucId,
+            sigla,
+            escola: 'SENAI EUCLIDES FACCHINI CFP-8.50',
+            docentes: elaborador,
+            curso: cursoObj.nome,
+            tipoCurso: cursoObj.tipo,
+            regimePadrao: cursoObj.regime,
+            modulo: cursoObj.tipo === 'FIC' ? 'Qualificação FIC' : 'Específico',
+            semestre: '2027',
+            uc: u.nome || `Unidade Curricular ${idx + 1}`,
+            chUC: `${chNum} horas`,
+            chPlano: `${chNum} horas`,
+            capacidadesTecnicas: [
+              `Aplicar procedimentos técnicos de ${u.nome || cursoObj.nome}`,
+              `Executar atividades práticas conforme normas técnicas e segurança`,
+              `Entregar e validar resultados técnicos da UC`
+            ],
+            capacidadesSociais: ['Demonstrar atenção a detalhes', 'Demonstrar capacidade de organização', 'Trabalhar em equipe'],
+            conhecimentos: [
+              { titulo: `1. Fundamentos — ${u.nome || cursoObj.nome}`, subs: ['Conceitos, normas técnicas e ferramentas'] },
+              { titulo: `2. Prática Orientada (Situação Formativa)`, subs: ['Execução prática em oficina/laboratório'] },
+              { titulo: `3. Avaliação Somativa & Fechamento`, subs: ['Entrega final e devolutiva MSEP'] }
+            ],
+            projetos: [
+              {
+                id: `P_${sigla}`,
+                nome: `Situação de Aprendizagem: ${u.nome || cursoObj.nome}`,
+                descricao: `Projeto prático avaliativo de ${u.nome || cursoObj.nome}.`,
+                criterios: [
+                  { id: `${sigla}_C1`, texto: 'Executa procedimentos técnicos conforme normas e padrões SENAI', critico: true },
+                  { id: `${sigla}_C2`, texto: 'Entrega atividade final completa dentro dos critérios de qualidade', critico: true }
+                ]
+              }
+            ]
+          };
+          ids.push(ucId);
+        });
+        saveStateToStorage();
+        populateClassSelector();
+      }
+      return ids;
+    }
+
+    async function selecionarCursoNoCronograma(nomeCurso) {
+      cronoCursoFiltroAtivo = nomeCurso || 'TODOS';
+      if (cronoCursoFiltroAtivo !== 'TODOS') {
+        const cursos = obterListaCursosUnificada();
+        const cursoObj = cursos.find(c => c.nome.toLowerCase() === cronoCursoFiltroAtivo.toLowerCase());
+        if (cursoObj) {
+          const idsCurso = garantirUcsDoCursoNoEstado(cursoObj);
+          const selReg = document.getElementById('cronoRegimeCurso');
+          if (selReg && cursoObj.regime) selReg.value = cursoObj.regime;
+          if (idsCurso.length > 0 && !idsCurso.includes(appData.activeClassId)) {
+            await selecionarUcNoCronograma(idsCurso[0]);
+            return;
+          }
+        }
+      }
+      renderSeletorUcsCronograma();
+    }
+
+    function abrirModalNovoCursoCronograma() {
+      document.getElementById('modalNovoCursoCronograma')?.classList.remove('hidden');
+      ajustarRegimeSugeridoNovoCurso();
+    }
+
+    function fecharModalNovoCursoCronograma() {
+      document.getElementById('modalNovoCursoCronograma')?.classList.add('hidden');
+    }
+
+    function ajustarRegimeSugeridoNovoCurso() {
+      const tipo = document.getElementById('novoCursoCronoTipo')?.value || 'TECNICO';
+      const selReg = document.getElementById('novoCursoCronoRegime');
+      if (!selReg) return;
+      if (tipo === 'FIC') selReg.value = 'mensal';
+      else if (tipo === 'CAI') selReg.value = 'semestral';
+      else selReg.value = 'anual';
+    }
+
+    async function salvarNovoCursoCronograma() {
+      const nome = (document.getElementById('novoCursoCronoNome')?.value || '').trim();
+      const tipo = document.getElementById('novoCursoCronoTipo')?.value || 'TECNICO';
+      const regime = document.getElementById('novoCursoCronoRegime')?.value || 'semestral';
+      const ch = parseInt(document.getElementById('novoCursoCronoCh')?.value, 10) || 160;
+      const ucSigla = (document.getElementById('novoCursoCronoUcSigla')?.value || '').trim().toUpperCase() || nome.slice(0, 5).toUpperCase().replace(/[^A-Z0-9]/g, 'UC');
+      const ucNome = (document.getElementById('novoCursoCronoUcNome')?.value || '').trim() || nome;
+
+      if (!nome) {
+        alert('Informe o nome do Curso.');
+        return;
+      }
+
+      const cursoId = `curso-${Date.now()}`;
+      const ucId = `${ucSigla.toLowerCase().replace(/[^a-z0-9]/g, '')}_${ch}_${Date.now().toString().slice(-3)}`;
+      const novoCursoObj = {
+        id: cursoId,
+        nome,
+        tipo,
+        regime,
+        carga_horaria: ch,
+        descricao: `Curso ${tipo} (${regime.toUpperCase()}) cadastrado no planejamento SENAI.`,
+        ucs_padrao: [{ id: ucId, sigla: ucSigla, nome: `${ucNome} (${ch}h)` }]
+      };
+
+      if (!Array.isArray(appData.cursos)) appData.cursos = [];
+      appData.cursos.unshift(novoCursoObj);
+      try {
+        await fetch('/api/cursos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(novoCursoObj)
+        });
+      } catch (e) {}
+
+      garantirUcsDoCursoNoEstado({ ...novoCursoObj, ucsPadrao: novoCursoObj.ucs_padrao });
+      cronoCursoFiltroAtivo = nome;
+      saveStateToStorage();
+      fecharModalNovoCursoCronograma();
+      renderCursosSenai();
+      await selecionarUcNoCronograma(ucId);
+
+      // Ajusta regime do cronograma recém-criado conforme o regime do curso (Mensal / Semestral / Anual)
+      const selReg = document.getElementById('cronoRegimeCurso');
+      if (selReg) {
+        selReg.value = regime;
+        aplicarPresetRegimeCronograma();
+      }
+      document.getElementById('novoCursoCronoNome').value = '';
+      document.getElementById('novoCursoCronoUcSigla').value = '';
+      document.getElementById('novoCursoCronoUcNome').value = '';
+      alert(`✅ Curso "${nome}" (${tipo} — Regime ${regime.toUpperCase()}) criado e filtrado no Cronograma FR 93!`);
+    }
+
     function renderSeletorUcsCronograma() {
       const container = document.getElementById('cronoSeletorUcsBar');
       if (!container || !appData || !appData.classes) return;
       const activeId = appData.activeClassId;
+      const activeClass = appData.classes[activeId];
+
+      // Popula seletor de Curso (1. Selecione o Curso)
+      const cursos = obterListaCursosUnificada();
+      const selCurso = document.getElementById('cronoFiltroCursoSelect');
+      if (selCurso) {
+        if (cronoCursoFiltroAtivo !== 'TODOS' && !cursos.some(c => c.nome.toLowerCase() === cronoCursoFiltroAtivo.toLowerCase())) {
+          cronoCursoFiltroAtivo = (activeClass && activeClass.curso) || 'TODOS';
+        }
+        selCurso.innerHTML = `<option value="TODOS" ${cronoCursoFiltroAtivo === 'TODOS' ? 'selected' : ''}>Todos os Cursos (${Object.keys(appData.classes).length} UCs)</option>` +
+          cursos.map(c => {
+            const sel = cronoCursoFiltroAtivo.toLowerCase() === c.nome.toLowerCase() ? 'selected' : '';
+            const regTxt = c.regime === 'mensal' ? 'Mensal' : (c.regime === 'anual' ? 'Anual' : 'Semestral');
+            return `<option value="${c.nome.replace(/"/g, '&quot;')}" ${sel}>${c.nome} [${c.tipo} • ${regTxt}]</option>`;
+          }).join('');
+      }
+
+      const badgeReg = document.getElementById('cronoCursoRegimeBadge');
+      if (badgeReg) {
+        const cursoSel = cursos.find(c => c.nome.toLowerCase() === cronoCursoFiltroAtivo.toLowerCase());
+        if (cronoCursoFiltroAtivo === 'TODOS' || !cursoSel) {
+          badgeReg.textContent = 'Todos os Regimes (Mensal / Semestral / Anual)';
+        } else {
+          const rTxt = cursoSel.regime === 'mensal' ? 'Regime Mensal' : (cursoSel.regime === 'anual' ? 'Regime Anual / Semestral' : 'Regime Semestral');
+          badgeReg.textContent = `${cursoSel.tipo} • ${rTxt}`;
+        }
+      }
+
       const siglasPadrao = {
         fdd375: 'FDD',
         foto75: 'FTDI',
@@ -15618,26 +15904,34 @@ Instruções do Sistema:
         gamificacao195: 'GAMIF',
         gestao255: 'GESTÃO'
       };
-      container.innerHTML = Object.entries(appData.classes).map(([id, cls]) => {
-        const isAtiva = id === activeId;
-        const cronoUc = (appData.cronogramas && appData.cronogramas[id]) || null;
-        const diasUc = cronoUc?.matriz_aulas?.dias || [];
-        const qaUc = diasUc.reduce((s, d) => s + (d?.qa || 0), 0);
-        const sigla = cls.sigla || siglasPadrao[id] || id.toUpperCase().slice(0, 8);
-        const badgeStatus = qaUc > 0
-          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isAtiva ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}">${qaUc}a • ${(qaUc * 0.75).toFixed(0)}h</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isAtiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${cls.chUC || 'Configurar'}</span>`;
-        const btnCls = isAtiva
-          ? 'bg-senai-red text-white border-senai-red shadow-sm ring-2 ring-red-200'
-          : 'bg-white hover:bg-red-50 text-slate-800 border-slate-300 hover:border-senai-red';
-        return `
-          <button type="button" onclick="selecionarUcNoCronograma('${id}')" class="px-3 py-1.5 rounded-xl border text-left transition flex items-center gap-2 cursor-pointer ${btnCls}">
-            <span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${isAtiva ? 'bg-black/20 text-white' : 'bg-slate-100 text-slate-700'}">${sigla}</span>
-            <span class="text-xs font-bold truncate max-w-[180px]" title="${cls.uc}">${cls.uc}</span>
-            ${badgeStatus}
-          </button>
-        `;
-      }).join('');
+
+      const entriesFiltradas = Object.entries(appData.classes).filter(([, cls]) => {
+        if (cronoCursoFiltroAtivo === 'TODOS') return true;
+        return (cls.curso || '').trim().toLowerCase() === cronoCursoFiltroAtivo.toLowerCase();
+      });
+
+      container.innerHTML = entriesFiltradas.length === 0
+        ? `<div class="text-xs text-slate-500 italic py-1">Nenhuma UC vinculada a "${cronoCursoFiltroAtivo}". Clique em <strong>+ Nova UC</strong> para cadastrar.</div>`
+        : entriesFiltradas.map(([id, cls]) => {
+            const isAtiva = id === activeId;
+            const cronoUc = (appData.cronogramas && appData.cronogramas[id]) || null;
+            const diasUc = cronoUc?.matriz_aulas?.dias || [];
+            const qaUc = diasUc.reduce((s, d) => s + (d?.qa || 0), 0);
+            const sigla = cls.sigla || siglasPadrao[id] || id.toUpperCase().slice(0, 8);
+            const badgeStatus = qaUc > 0
+              ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isAtiva ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}">${qaUc}a • ${(qaUc * 0.75).toFixed(0)}h</span>`
+              : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isAtiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${cls.chUC || 'Configurar'}</span>`;
+            const btnCls = isAtiva
+              ? 'bg-senai-red text-white border-senai-red shadow-sm ring-2 ring-red-200'
+              : 'bg-white hover:bg-red-50 text-slate-800 border-slate-300 hover:border-senai-red';
+            return `
+              <button type="button" onclick="selecionarUcNoCronograma('${id}')" class="px-3 py-1.5 rounded-xl border text-left transition flex items-center gap-2 cursor-pointer ${btnCls}">
+                <span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${isAtiva ? 'bg-black/20 text-white' : 'bg-slate-100 text-slate-700'}">${sigla}</span>
+                <span class="text-xs font-bold truncate max-w-[190px]" title="${cls.uc}">${cls.uc}</span>
+                ${badgeStatus}
+              </button>
+            `;
+          }).join('');
       renderSeletorProfessoresCronograma();
     }
 
@@ -22101,7 +22395,10 @@ Instruções do Sistema:
         praa2_150: { marcado: false, sigla: 'PRAA2', resumo: '150h (200a) • Personalizável (2ª Etapa Áudio e Vídeo — pula feriados Mod. 370)', ini: '2027-07-26', fim: '2027-12-14', dias: '1,4', qa: 5, oficial: false }
       };
 
-      const classesEntries = Object.entries(appData.classes || {});
+      const classesEntries = Object.entries(appData.classes || {}).filter(([, cls]) => {
+        if (!cronoCursoFiltroAtivo || cronoCursoFiltroAtivo === 'TODOS') return true;
+        return (cls.curso || '').trim().toLowerCase() === cronoCursoFiltroAtivo.toLowerCase();
+      });
       lista.innerHTML = classesEntries.map(([id, cls]) => {
         const p = presetsOficiais[id] || {
           marcado: false,
@@ -22310,6 +22607,10 @@ Instruções do Sistema:
       const modal = document.getElementById('modalCadastrarUcRapida');
       const boxProfs = document.getElementById('novaUcDocentesChecks');
       if (!modal || !boxProfs) return;
+      const inpCurso = document.getElementById('novaUcCurso');
+      if (inpCurso && cronoCursoFiltroAtivo && cronoCursoFiltroAtivo !== 'TODOS') {
+        inpCurso.value = cronoCursoFiltroAtivo;
+      }
       const docentes = obterListaDocentesSistema();
       boxProfs.innerHTML = docentes.map((d, idx) => `
         <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold cursor-pointer hover:border-indigo-500">
