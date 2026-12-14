@@ -1957,7 +1957,7 @@ const server = http.createServer(async (req, res) => {
             res.writeHead(500, { 'Content-Type': 'text/plain; charset=UTF-8' });
             res.end('Erro interno: index.html não localizado.');
           } else {
-            res.writeHead(200, { 'Content-Type': 'text/html; charset=UTF-8' });
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=UTF-8', 'Cache-Control': 'no-store, no-cache, must-revalidate' });
             res.end(fallbackContent);
           }
         });
@@ -1966,7 +1966,9 @@ const server = http.createServer(async (req, res) => {
         res.end(`Erro no servidor: ${err.code}`);
       }
     } else {
-      res.writeHead(200, { 'Content-Type': contentType });
+      const headers = { 'Content-Type': contentType };
+      if (ext === '.html') headers['Cache-Control'] = 'no-store, no-cache, must-revalidate';
+      res.writeHead(200, headers);
       res.end(content);
     }
   });

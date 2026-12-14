@@ -3044,14 +3044,31 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-layer-group text-senai-red"></i> Selecione a Unidade Curricular (UC) para consultar ou editar:
+              <i class="fa-solid fa-layer-group text-senai-red"></i> Unidades Curriculares (UCs) — Selecione para consultar ou cadastre novas:
             </span>
-            <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="text-[11px] font-extrabold text-teal-700 hover:text-teal-900 hover:underline flex items-center gap-1 cursor-pointer">
-              <i class="fa-solid fa-sliders"></i> Selecionar várias UCs para gerar em lote →
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="abrirModalCadastrarUcRapida()" class="bg-white hover:bg-red-50 text-senai-red border border-red-200 px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-plus"></i> Nova UC
+              </button>
+              <button type="button" onclick="abrirModalCadastrarProfessorRapido()" class="bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-user-plus"></i> Novo Professor
+              </button>
+              <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="text-[11px] font-extrabold text-teal-700 hover:text-teal-900 hover:underline flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-sliders"></i> Gerar em lote →
+              </button>
+            </div>
           </div>
           <div id="cronoSeletorUcsBar" class="flex flex-wrap items-center gap-2">
             <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
+          </div>
+          <!-- Seletor Rápido de Professores da UC Ativa -->
+          <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1">
+              <i class="fa-solid fa-chalkboard-user text-indigo-600"></i> Professores desta UC:
+            </span>
+            <div id="cronoSeletorProfessoresBar" class="flex flex-wrap items-center gap-1.5">
+              <!-- Populado dinamicamente via renderSeletorProfessoresCronograma() -->
+            </div>
           </div>
         </div>
 
@@ -3349,8 +3366,10 @@
 
         <div class="p-5 overflow-y-auto space-y-4 text-xs">
           <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-blue-900 flex flex-wrap items-center justify-between gap-2">
-            <span><i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>Marque apenas as UCs que deseja gerar/atualizar agora. Os feriados e dias a compensar do <strong>Mod. 370 (2027)</strong> serão pulados automaticamente.</span>
-            <div class="flex items-center gap-2">
+            <span><i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>Marque as UCs e selecione os <strong>professores</strong> de cada uma. Feriados do <strong>Mod. 370 (2027)</strong> são pulados automaticamente.</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="abrirModalCadastrarUcRapida()" class="bg-white border border-red-200 text-senai-red hover:bg-red-50 px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer">+ Nova UC</button>
+              <button type="button" onclick="abrirModalCadastrarProfessorRapido()" class="bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer">+ Novo Professor</button>
               <button type="button" onclick="marcarTodasUcsModalCrono(true)" class="text-[11px] font-extrabold text-blue-700 hover:underline cursor-pointer">Marcar todas</button>
               <span class="text-blue-300">|</span>
               <button type="button" onclick="marcarTodasUcsModalCrono(false)" class="text-[11px] font-bold text-slate-600 hover:underline cursor-pointer">Desmarcar</button>
@@ -3372,6 +3391,94 @@
               <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> Gerar & Sincronizar Selecionadas
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CADASTRAR NOVA UNIDADE CURRICULAR (UC) RÁPIDA -->
+    <div id="modalCadastrarUcRapida" class="no-print hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+        <div class="bg-senai-red text-white px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-100">Cadastro Rápido de UC • SENAI CFP 8.50</div>
+            <h3 class="font-display font-bold text-base">Cadastrar Nova Unidade Curricular (UC)</h3>
+          </div>
+          <button type="button" onclick="fecharModalCadastrarUcRapida()" class="text-white/80 hover:text-white text-lg px-2 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-5 space-y-3 text-xs">
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Sigla da UC *</label>
+              <input type="text" id="novaUcSigla" placeholder="Ex: PRAA2" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-extrabold uppercase">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Nome da Unidade Curricular *</label>
+              <input type="text" id="novaUcNome" placeholder="Ex: Projetos de Áudio e Vídeo 2" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-semibold">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Carga Horária (h) *</label>
+              <input type="number" id="novaUcCh" value="150" min="15" max="600" oninput="atualizarPreviewAulasNovaUc()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-extrabold">
+              <span id="novaUcPreviewAulas" class="text-[10px] font-bold text-emerald-700 block mt-0.5">= 200 aulas (45 min)</span>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Módulo</label>
+              <input type="text" id="novaUcModulo" value="Específico" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Curso</label>
+              <input type="text" id="novaUcCurso" value="Técnico em Multimídia" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-semibold">
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-slate-700">Professores Responsáveis:</label>
+              <button type="button" onclick="abrirModalCadastrarProfessorRapido()" class="text-[11px] font-extrabold text-indigo-700 hover:underline cursor-pointer">+ Cadastrar Professor</button>
+            </div>
+            <div id="novaUcDocentesChecks" class="flex flex-wrap gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5"></div>
+          </div>
+        </div>
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
+          <button type="button" onclick="fecharModalCadastrarUcRapida()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button type="button" onclick="salvarNovaUcRapida()" class="px-5 py-2 rounded-xl bg-senai-red hover:bg-senai-darkRed text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-check mr-1"></i>Salvar UC</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CADASTRAR NOVO PROFESSOR RÁPIDO -->
+    <div id="modalCadastrarProfessorRapido" class="no-print hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+        <div class="bg-indigo-700 text-white px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-200">Corpo Docente • SENAI CFP 8.50</div>
+            <h3 class="font-display font-bold text-base">Cadastrar Professor / Instrutor</h3>
+          </div>
+          <button type="button" onclick="fecharModalCadastrarProfessorRapido()" class="text-white/80 hover:text-white text-lg px-2 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nome Completo do Professor *</label>
+            <input type="text" id="novoProfNome" placeholder="Ex: Carlos Eduardo Mendes" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">E-mail Institucional</label>
+              <input type="email" id="novoProfEmail" placeholder="nome@docentes.senai.br" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">NIF / CPF (para login)</label>
+              <input type="text" id="novoProfNif" placeholder="Ex: 1094520" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-mono">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Área / Especialidade</label>
+            <input type="text" id="novoProfArea" placeholder="Ex: Áudio e Vídeo / Design / Programação" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
+          <button type="button" onclick="fecharModalCadastrarProfessorRapido()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button type="button" onclick="salvarNovoProfessorRapido()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-user-check mr-1"></i>Cadastrar Professor</button>
         </div>
       </div>
     </div>
@@ -7150,6 +7257,49 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       ]
     };
 
+    // 3B. Projetos de Áudio e Vídeo 2 — PRAA2 (150h)
+    const PRESET_PRAA2 = {
+      id: "praa2_150",
+      sigla: "PRAA2",
+      escola: "SENAI EUCLIDES FACCHINI CFP-8.50",
+      docentes: "Rafael Forti Scalfi / Heber Roberto Ferreira",
+      curso: "Técnico em Multimídia",
+      modulo: "Específico",
+      semestre: "3º",
+      uc: "Projetos de Áudio e Vídeo 2 (PRAA2)",
+      chUC: "150 horas",
+      chPlano: "150 horas",
+      capacidadesTecnicas: [
+        "Produzir vídeo e fotografia",
+        "Produzir áudio",
+        "Editar áudio e vídeo",
+        "Finalizar áudio e vídeo",
+        "Publicar áudio e vídeo",
+        "Analisar resultados"
+      ],
+      capacidadesSociais: [
+        "Demonstrar atenção a detalhes", "Demonstrar capacidade de organização", "Trabalhar de forma colaborativa", "Trabalhar em equipe", "Zelar pelo uso dos equipamentos"
+      ],
+      conhecimentos: [
+        { titulo: "1. Produção Multicâmera & Direção Audiovisual", subs: ["Iluminação avançada, Captação sincronizada, Direção de arte"] },
+        { titulo: "2. Pós-Produção Avançada & Color Grading", subs: ["Correção e gradação de cor, VFX, Animação 2D/Motion"] },
+        { titulo: "3. Masterização Sonora & Publicação Multiplataforma", subs: ["Mixagem profissional, Exportação codecs, Análise de métricas e engajamento"] }
+      ],
+      projetos: [
+        {
+          id: "P2_AV",
+          nome: "Projeto Integrador PRAA2: Produção Audiovisual Multiplataforma & Pós-Produção",
+          descricao: "Produção avançada de vídeo institucional/documental com color grading, motion graphics, mixagem final e publicação com análise de resultados.",
+          criterios: [
+            { id: "AV2_C1", texto: "Executa produção multicâmera e iluminação com continuidade visual", critico: true },
+            { id: "AV2_C2", texto: "Realiza pós-produção, color grading e animação 2D/Motion com qualidade técnica", critico: true },
+            { id: "AV2_C3", texto: "Entrega masterização de áudio limpa e sincronizada sem distorções", critico: true },
+            { id: "AV2_C4", texto: "Publica o projeto nos formatos adequados e analisa métricas de desempenho", critico: true }
+          ]
+        }
+      ]
+    };
+
     // 4. Elementos de Gamificação em Design Digital (195h)
     const PRESET_GAMIFICACAO = {
       id: "gamificacao195",
@@ -7240,6 +7390,7 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         "fdd375": PRESET_FDD,
         "foto75": PRESET_FOTO,
         "audiovideo300": PRESET_AUDIOVIDEO,
+        "praa2_150": PRESET_PRAA2,
         "gamificacao195": PRESET_GAMIFICACAO,
         "gestao255": PRESET_GESTAO
       },
@@ -7429,8 +7580,50 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
           saveStateToStorage();
         }
       }
+      garantirUcsEDocentesPadrao();
       populateClassSelector();
       renderActiveTab();
+    }
+
+    function garantirUcsEDocentesPadrao() {
+      if (!appData.classes) appData.classes = {};
+      if (!appData.classes['praa2_150']) {
+        appData.classes['praa2_150'] = JSON.parse(JSON.stringify(PRESET_PRAA2));
+      }
+      if (!Array.isArray(appData.docentes)) {
+        appData.docentes = [];
+      }
+      const nomesExistentes = new Set(appData.docentes.map(d => (d.nome || '').trim().toLowerCase()));
+      const baseDocentes = [
+        { nome: 'Heber Roberto Ferreira', email: 'heber.ferreira@docente.senai.br', nif: '1080133', area: 'Design Digital / Front-End / Multimídia' },
+        { nome: 'Rafael Forti Scalfi', email: 'rafael.scalfi@docentes.senai.br', nif: '', area: 'Áudio e Vídeo / Fotografia / Gamificação' },
+        { nome: 'Prof. Bruno', email: '', nif: '1021529', area: 'Tecnologia / Multimídia' }
+      ];
+      baseDocentes.forEach(d => {
+        if (!nomesExistentes.has(d.nome.toLowerCase())) {
+          appData.docentes.push(d);
+          nomesExistentes.add(d.nome.toLowerCase());
+        }
+      });
+    }
+
+    function obterListaDocentesSistema() {
+      garantirUcsEDocentesPadrao();
+      const map = new Map();
+      (appData.docentes || []).forEach(d => {
+        const nome = (d.nome || d.name || '').trim();
+        if (nome) map.set(nome.toLowerCase(), { nome, email: d.email || '', nif: d.nif || d.cpf || '', area: d.area || '' });
+      });
+      (globalUsers || []).forEach(u => {
+        const r = String(u.role || '').toUpperCase();
+        if (r === 'TEACHER' || r === 'DOCENTE' || r === 'ADMIN' || r === 'COORDENADOR') {
+          const nome = (u.name || '').trim();
+          if (nome && nome !== 'Coordenador Pedagógico' && !map.has(nome.toLowerCase())) {
+            map.set(nome.toLowerCase(), { nome, email: u.email || '', nif: u.cpf || u.nif || '', area: 'Docente SENAI' });
+          }
+        }
+      });
+      return Array.from(map.values());
     }
 
     function initSampleEvaluations() {
@@ -15421,6 +15614,7 @@ Instruções do Sistema:
         fdd375: 'FDD',
         foto75: 'FTDI',
         audiovideo300: 'PRAA1',
+        praa2_150: 'PRAA2',
         gamificacao195: 'GAMIF',
         gestao255: 'GESTÃO'
       };
@@ -15429,7 +15623,7 @@ Instruções do Sistema:
         const cronoUc = (appData.cronogramas && appData.cronogramas[id]) || null;
         const diasUc = cronoUc?.matriz_aulas?.dias || [];
         const qaUc = diasUc.reduce((s, d) => s + (d?.qa || 0), 0);
-        const sigla = siglasPadrao[id] || id.toUpperCase().slice(0, 8);
+        const sigla = cls.sigla || siglasPadrao[id] || id.toUpperCase().slice(0, 8);
         const badgeStatus = qaUc > 0
           ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isAtiva ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}">${qaUc}a • ${(qaUc * 0.75).toFixed(0)}h</span>`
           : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isAtiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${cls.chUC || 'Configurar'}</span>`;
@@ -15444,6 +15638,51 @@ Instruções do Sistema:
           </button>
         `;
       }).join('');
+      renderSeletorProfessoresCronograma();
+    }
+
+    function renderSeletorProfessoresCronograma() {
+      const bar = document.getElementById('cronoSeletorProfessoresBar');
+      if (!bar) return;
+      const docentes = obterListaDocentesSistema();
+      const crono = getCronogramaDaTurmaAtiva();
+      const textoAtual = (crono && crono.docente_titular) || document.getElementById('cronoDocente')?.value || '';
+      const selecionadosLower = textoAtual.split('/').map(s => s.trim().toLowerCase()).filter(Boolean);
+
+      bar.innerHTML = docentes.map(d => {
+        const ativo = selecionadosLower.some(sel => sel === d.nome.toLowerCase() || sel.includes(d.nome.toLowerCase()));
+        const cls = ativo
+          ? 'bg-indigo-600 text-white border-indigo-700 shadow-2xs'
+          : 'bg-white hover:bg-indigo-50 text-slate-700 border-slate-300 hover:border-indigo-400';
+        const nomeEsc = d.nome.replace(/'/g, "\\'");
+        return `
+          <button type="button" onclick="alternarProfessorNoCronograma('${nomeEsc}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer ${cls}" title="${d.area || 'Docente SENAI'} — Clique para incluir/remover desta UC">
+            <i class="fa-solid ${ativo ? 'fa-square-check text-amber-200' : 'fa-square text-slate-300'}"></i>
+            <span>${d.nome}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function alternarProfessorNoCronograma(nomeProfessor) {
+      const crono = getCronogramaDaTurmaAtiva();
+      const inpDoc = document.getElementById('cronoDocente');
+      const atualStr = (crono && crono.docente_titular) || (inpDoc && inpDoc.value) || '';
+      let lista = atualStr.split('/').map(s => s.trim()).filter(Boolean);
+      const idx = lista.findIndex(n => n.toLowerCase() === nomeProfessor.toLowerCase());
+      if (idx >= 0) {
+        if (lista.length > 1) lista.splice(idx, 1);
+      } else {
+        lista.push(nomeProfessor);
+      }
+      const novoTexto = lista.join(' / ');
+      if (inpDoc) inpDoc.value = novoTexto;
+      if (crono) crono.docente_titular = novoTexto;
+      const activeClass = getActiveClass();
+      if (activeClass) activeClass.docentes = novoTexto;
+      renderSeletorProfessoresCronograma();
+      renderCronogramaMsep();
+      salvarCronogramaAtual(false);
     }
 
     async function selecionarUcNoCronograma(classId) {
@@ -21849,21 +22088,24 @@ Instruções do Sistema:
     // MODAL DE SELEÇÃO DE UCs PARA GERAÇÃO EM LOTE (2027 — CFP 8.50)
     // =========================================================================
     function abrirModalGerarCronogramaUcs() {
+      garantirUcsEDocentesPadrao();
       const modal = document.getElementById('modalGerarCronogramaUcs2027');
       const lista = document.getElementById('listaUcsModalGerarCrono');
       if (!modal || !lista) return;
 
+      const docentesSistema = obterListaDocentesSistema();
       const presetsOficiais = {
         fdd375: { marcado: true, sigla: 'FDD', resumo: '375h (500a) • Seg & Qui (10a/dia) • 25/01 a 21/06 + 26/07 a 23/08/2027', ini: '2027-01-25', fim: '2027-08-23', dias: '1,4', qa: 10, oficial: true },
         foto75: { marcado: true, sigla: 'FTDI', resumo: '75h (100a) • Ter & Qui (5a/dia) • 24/08 a 09/11/2027', ini: '2027-08-24', fim: '2027-11-09', dias: '2,4', qa: 5, oficial: true },
-        audiovideo300: { marcado: true, sigla: 'PRAA1', resumo: '150h (200a) • Ter & Qui (5a até 09/11 → 10a de 11/11 a 14/12/2027)', ini: '2027-08-24', fim: '2027-12-14', dias: '2,4', qa: 5, oficial: true }
+        audiovideo300: { marcado: true, sigla: 'PRAA1', resumo: '150h (200a) • Ter & Qui (5a até 09/11 → 10a de 11/11 a 14/12/2027)', ini: '2027-08-24', fim: '2027-12-14', dias: '2,4', qa: 5, oficial: true },
+        praa2_150: { marcado: false, sigla: 'PRAA2', resumo: '150h (200a) • Personalizável (2ª Etapa Áudio e Vídeo — pula feriados Mod. 370)', ini: '2027-07-26', fim: '2027-12-14', dias: '1,4', qa: 5, oficial: false }
       };
 
       const classesEntries = Object.entries(appData.classes || {});
       lista.innerHTML = classesEntries.map(([id, cls]) => {
         const p = presetsOficiais[id] || {
           marcado: false,
-          sigla: id.toUpperCase().slice(0, 8),
+          sigla: cls.sigla || id.toUpperCase().slice(0, 8),
           resumo: `${cls.chUC || 'CH padrão'} • Personalizável (pula feriados Mod. 370)`,
           ini: '2027-01-25',
           fim: '2027-06-23',
@@ -21871,6 +22113,20 @@ Instruções do Sistema:
           qa: 10,
           oficial: false
         };
+        const cronoExistente = appData.cronogramas && appData.cronogramas[id];
+        const docentesAtuaisStr = (cronoExistente && cronoExistente.docente_titular) || cls.docentes || 'Heber Roberto Ferreira';
+        const docsAtuaisLower = docentesAtuaisStr.split('/').map(s => s.trim().toLowerCase());
+
+        const checksDocentesHtml = docentesSistema.map(d => {
+          const checked = docsAtuaisLower.some(s => s === d.nome.toLowerCase() || s.includes(d.nome.toLowerCase()));
+          return `
+            <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ${checked ? 'border-indigo-300 bg-indigo-50 text-indigo-900' : 'border-slate-200 bg-white text-slate-600'} text-[10px] font-bold cursor-pointer">
+              <input type="checkbox" class="cb-modal-prof-${id} accent-indigo-600" value="${d.nome.replace(/"/g, '&quot;')}" ${checked ? 'checked' : ''}>
+              <span>${d.nome}</span>
+            </label>
+          `;
+        }).join('');
+
         return `
           <div class="border ${p.marcado ? 'border-teal-300 bg-teal-50/40' : 'border-slate-200 bg-white'} rounded-xl p-3 space-y-2 transition">
             <label class="flex items-start justify-between gap-3 cursor-pointer">
@@ -21887,6 +22143,10 @@ Instruções do Sistema:
                 </div>
               </div>
             </label>
+            <div class="pl-6 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-extrabold text-slate-500 uppercase">Professor(es):</span>
+              ${checksDocentesHtml}
+            </div>
             ${!p.oficial ? `
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-6 pt-1 text-[11px]">
                 <div>
@@ -21951,8 +22211,14 @@ Instruções do Sistema:
 
       const resumoLinhas = [];
       for (const id of selecionadas) {
+        const profsMarcados = Array.from(document.querySelectorAll(`.cb-modal-prof-${id}:checked`)).map(c => c.value);
+        const docenteEscolhido = profsMarcados.length > 0 ? profsMarcados.join(' / ') : ((appData.classes[id] && appData.classes[id].docentes) || elaborador);
+        if (appData.classes[id]) appData.classes[id].docentes = docenteEscolhido;
+
         let crono = pacoteOficial[id];
-        if (!crono) {
+        if (crono) {
+          crono.docente_titular = docenteEscolhido;
+        } else {
           const cls = appData.classes[id] || { uc: id, chUC: '60 horas', projetos: [], conhecimentos: [] };
           const ini = document.getElementById(`modalUcIni-${id}`)?.value || '2027-01-25';
           const fim = document.getElementById(`modalUcFim-${id}`)?.value || '2027-06-23';
@@ -21981,7 +22247,7 @@ Instruções do Sistema:
             id_uc: cls.uc,
             regime: regimeCalc,
             semestre: `2027 — ${cls.uc}`,
-            docente_titular: cls.docentes || elaborador,
+            docente_titular: docenteEscolhido,
             elaborado_por: elaborador,
             perfil_elaborador: perfil,
             homologado_coordenacao: false,
@@ -22028,6 +22294,167 @@ Instruções do Sistema:
       switchTab('cronograma');
 
       alert(`✅ ${selecionadas.length} Cronograma(s) FR 93 gerado(s) e sincronizado(s) com o Diário:\n\n${resumoLinhas.join('\n')}`);
+    }
+
+    // =========================================================================
+    // CADASTRO RÁPIDO DE NOVA UC & NOVO PROFESSOR (INTEGRADO AO CRONOGRAMA)
+    // =========================================================================
+    function atualizarPreviewAulasNovaUc() {
+      const ch = parseInt(document.getElementById('novaUcCh')?.value, 10) || 0;
+      const aulas = Math.round(ch / 0.75);
+      const el = document.getElementById('novaUcPreviewAulas');
+      if (el) el.textContent = `= ${aulas} aulas (45 min)`;
+    }
+
+    function abrirModalCadastrarUcRapida() {
+      const modal = document.getElementById('modalCadastrarUcRapida');
+      const boxProfs = document.getElementById('novaUcDocentesChecks');
+      if (!modal || !boxProfs) return;
+      const docentes = obterListaDocentesSistema();
+      boxProfs.innerHTML = docentes.map((d, idx) => `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold cursor-pointer hover:border-indigo-500">
+          <input type="checkbox" class="cb-nova-uc-prof accent-indigo-600" value="${d.nome.replace(/"/g, '&quot;')}" ${idx === 0 ? 'checked' : ''}>
+          <span>${d.nome}</span>
+        </label>
+      `).join('');
+      atualizarPreviewAulasNovaUc();
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalCadastrarUcRapida() {
+      document.getElementById('modalCadastrarUcRapida')?.classList.add('hidden');
+    }
+
+    async function salvarNovaUcRapida() {
+      const sigla = (document.getElementById('novaUcSigla')?.value || '').trim().toUpperCase();
+      const nome = (document.getElementById('novaUcNome')?.value || '').trim();
+      const ch = parseInt(document.getElementById('novaUcCh')?.value, 10) || 60;
+      const modulo = (document.getElementById('novaUcModulo')?.value || 'Específico').trim();
+      const curso = (document.getElementById('novaUcCurso')?.value || 'Técnico em Multimídia').trim();
+      const profs = Array.from(document.querySelectorAll('.cb-nova-uc-prof:checked')).map(c => c.value);
+
+      if (!sigla || !nome) {
+        alert('Preencha a Sigla e o Nome da Unidade Curricular.');
+        return;
+      }
+
+      const idBase = `${sigla.toLowerCase().replace(/[^a-z0-9]/g, '')}_${ch}`;
+      const idFinal = appData.classes[idBase] ? `${idBase}_${Date.now().toString().slice(-3)}` : idBase;
+      const docentesStr = profs.length > 0 ? profs.join(' / ') : ((currentUser && currentUser.name) || 'Docente SENAI');
+
+      appData.classes[idFinal] = {
+        id: idFinal,
+        sigla,
+        escola: 'SENAI EUCLIDES FACCHINI CFP-8.50',
+        docentes: docentesStr,
+        curso,
+        modulo,
+        semestre: '2027',
+        uc: `${nome} (${sigla})`,
+        chUC: `${ch} horas`,
+        chPlano: `${ch} horas`,
+        capacidadesTecnicas: [
+          `Planejar e executar atividades técnicas de ${nome}`,
+          `Aplicar normas técnicas, qualidade e segurança em ${nome}`,
+          `Entregar e validar projeto integrador de ${nome}`
+        ],
+        capacidadesSociais: ['Demonstrar atenção a detalhes', 'Demonstrar capacidade de organização', 'Trabalhar em equipe'],
+        conhecimentos: [
+          { titulo: `1. Fundamentos de ${nome}`, subs: ['Conceitos técnicos, ferramentas e boas práticas'] },
+          { titulo: `2. Prática Orientada & Situação Formativa (${sigla})`, subs: ['Desenvolvimento técnico assistido'] },
+          { titulo: `3. Projeto Final & Avaliação Somativa (${sigla})`, subs: ['Entrega final e devolutiva MSEP'] }
+        ],
+        projetos: [
+          {
+            id: `P_${sigla}`,
+            nome: `Projeto Integrador ${sigla}: ${nome}`,
+            descricao: `Situação de Aprendizagem prática da UC ${nome}.`,
+            criterios: [
+              { id: `${sigla}_C1`, texto: `Aplica fundamentos técnicos de ${nome} conforme especificações`, critico: true },
+              { id: `${sigla}_C2`, texto: 'Entrega projeto completo dentro do padrão de qualidade SENAI', critico: true }
+            ]
+          }
+        ]
+      };
+
+      saveStateToStorage();
+      populateClassSelector();
+      renderSeletorUcsCronograma();
+      fecharModalCadastrarUcRapida();
+
+      // Se o modal de lote estiver aberto, atualiza a lista na hora para já poder selecionar a nova UC!
+      const modalLote = document.getElementById('modalGerarCronogramaUcs2027');
+      if (modalLote && !modalLote.classList.contains('hidden')) {
+        abrirModalGerarCronogramaUcs();
+      } else {
+        await selecionarUcNoCronograma(idFinal);
+      }
+
+      document.getElementById('novaUcSigla').value = '';
+      document.getElementById('novaUcNome').value = '';
+      alert(`✅ UC "${sigla} — ${nome} (${ch}h)" cadastrada com sucesso!`);
+    }
+
+    function abrirModalCadastrarProfessorRapido() {
+      document.getElementById('modalCadastrarProfessorRapido')?.classList.remove('hidden');
+    }
+
+    function fecharModalCadastrarProfessorRapido() {
+      document.getElementById('modalCadastrarProfessorRapido')?.classList.add('hidden');
+    }
+
+    async function salvarNovoProfessorRapido() {
+      const nome = (document.getElementById('novoProfNome')?.value || '').trim();
+      const email = (document.getElementById('novoProfEmail')?.value || '').trim();
+      const nif = (document.getElementById('novoProfNif')?.value || '').trim();
+      const area = (document.getElementById('novoProfArea')?.value || 'Docente SENAI').trim();
+
+      if (!nome) {
+        alert('Informe o nome completo do professor.');
+        return;
+      }
+
+      garantirUcsEDocentesPadrao();
+      const jaExiste = appData.docentes.some(d => (d.nome || '').trim().toLowerCase() === nome.toLowerCase());
+      if (!jaExiste) {
+        appData.docentes.push({ nome, email, nif, area });
+      }
+
+      // Também registra na lista de usuários do sistema para poder fazer login
+      const novoUser = {
+        id: `prof-${Date.now()}`,
+        name: nome,
+        email,
+        cpf: nif || String(Date.now()).slice(-7),
+        role: 'TEACHER'
+      };
+      if (!globalUsers.some(u => (u.name || '').trim().toLowerCase() === nome.toLowerCase())) {
+        globalUsers.push(novoUser);
+        try { localStorage.setItem('senai_users_list', JSON.stringify(globalUsers)); } catch (e) {}
+        try {
+          await fetch('/api/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(novoUser)
+          });
+        } catch (e) {}
+      }
+
+      saveStateToStorage();
+      renderSeletorProfessoresCronograma();
+      fecharModalCadastrarProfessorRapido();
+
+      // Atualiza modais que possam estar abertos por trás
+      const modalLote = document.getElementById('modalGerarCronogramaUcs2027');
+      if (modalLote && !modalLote.classList.contains('hidden')) abrirModalGerarCronogramaUcs();
+      const modalUc = document.getElementById('modalCadastrarUcRapida');
+      if (modalUc && !modalUc.classList.contains('hidden')) abrirModalCadastrarUcRapida();
+
+      document.getElementById('novoProfNome').value = '';
+      document.getElementById('novoProfEmail').value = '';
+      document.getElementById('novoProfNif').value = '';
+      document.getElementById('novoProfArea').value = '';
+      alert(`✅ Professor(a) "${nome}" cadastrado(a) e já disponível para seleção nas UCs e Cronogramas!`);
     }
 
     // =========================================================================
