@@ -3222,18 +3222,21 @@
         </div>
 
         <!-- Barra de Navegação e Filtro Visual da Matriz FR 93 (Não imprime) -->
-        <div class="no-print bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="font-extrabold text-slate-600 text-[11px] uppercase mr-1"><i class="fa-solid fa-eye text-senai-red mr-1"></i>Exibir:</span>
-            <button type="button" onclick="setFiltroSemestreCrono('todos')" id="btnCronoFiltro-todos" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white cursor-pointer">Todos os Meses</button>
-            <button type="button" onclick="setFiltroSemestreCrono('sem1')" id="btnCronoFiltro-sem1" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">1º Sem (Jan–Jun)</button>
-            <button type="button" onclick="setFiltroSemestreCrono('sem2')" id="btnCronoFiltro-sem2" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">2º Sem (Jul–Dez)</button>
+        <div class="no-print bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-extrabold text-slate-600 text-[11px] uppercase mr-1"><i class="fa-solid fa-filter text-senai-red mr-1"></i>Filtrar Período:</span>
+              <button type="button" onclick="setFiltroSemestreCrono('todos')" id="btnCronoFiltro-todos" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white cursor-pointer">Todos os Meses</button>
+              <button type="button" onclick="setFiltroSemestreCrono('sem1')" id="btnCronoFiltro-sem1" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">1º Sem (Jan–Jun)</button>
+              <button type="button" onclick="setFiltroSemestreCrono('sem2')" id="btnCronoFiltro-sem2" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">2º Sem (Jul–Dez)</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="cronoIndicadorScroll" class="text-[11px] font-semibold text-slate-500">↔ Role horizontalmente para ver todas as datas</span>
+              <button type="button" onclick="rolarTabelaCronograma(-360)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar tabela para a esquerda">◀</button>
+              <button type="button" onclick="rolarTabelaCronograma(360)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar tabela para a direita">▶</button>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="cronoIndicadorScroll" class="text-[11px] font-semibold text-slate-500">↔ Role horizontalmente para ver todas as datas</span>
-            <button type="button" onclick="rolarTabelaCronograma(-360)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar tabela para a esquerda">◀</button>
-            <button type="button" onclick="rolarTabelaCronograma(360)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar tabela para a direita">▶</button>
-          </div>
+          <div id="cronoFiltroMesesChips" class="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-200/80"></div>
         </div>
 
         <!-- Tabela Matriz do Cronograma (Estilo Folha SENAI com rolagem limpa e coluna Assuntos fixa) -->
@@ -15395,6 +15398,7 @@ Instruções do Sistema:
       }
 
       atualizarBadgeGovernancaCronograma();
+      cronoFiltroSemestreAtual = 'todos';
       renderCronogramaMsep();
       renderTabelaNiveisDesempenho();
       if (typeof renderDiario === 'function') renderDiario();
@@ -15703,15 +15707,8 @@ Instruções do Sistema:
 
     function setFiltroSemestreCrono(filtro) {
       cronoFiltroSemestreAtual = filtro || 'todos';
-      ['todos', 'sem1', 'sem2'].forEach(f => {
-        const btn = document.getElementById(`btnCronoFiltro-${f}`);
-        if (!btn) return;
-        if (f === cronoFiltroSemestreAtual) {
-          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white cursor-pointer';
-        } else {
-          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer';
-        }
-      });
+      const wrap = document.getElementById('cronoTabelaScrollWrapper');
+      if (wrap) wrap.scrollLeft = 0;
       renderCronogramaMsep();
     }
 
@@ -15728,18 +15725,73 @@ Instruções do Sistema:
         const activeClass = getActiveClass();
         const crono = getCronogramaDaTurmaAtiva();
         const todosDias = (crono && crono.matriz_aulas && crono.matriz_aulas.dias) ? crono.matriz_aulas.dias : [];
+        const qtdSem1 = todosDias.filter(d => d && d.mesIdx <= 5).length;
+        const qtdSem2 = todosDias.filter(d => d && d.mesIdx >= 6).length;
+
+        // Atualiza botões de filtro com contagens reais e estado ativo
+        const labelsFiltro = {
+          todos: `Todos os Meses (${todosDias.length})`,
+          sem1: `1º Sem Jan–Jun (${qtdSem1})`,
+          sem2: `2º Sem Jul–Dez (${qtdSem2})`
+        };
+        ['todos', 'sem1', 'sem2'].forEach(f => {
+          const btn = document.getElementById(`btnCronoFiltro-${f}`);
+          if (!btn) return;
+          btn.textContent = labelsFiltro[f];
+          if (f === cronoFiltroSemestreAtual) {
+            btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white cursor-pointer shadow-xs';
+          } else {
+            btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer';
+          }
+        });
+
+        // Chips de filtro rápido por mês existente no cronograma da UC
+        const mesesChipsEl = document.getElementById('cronoFiltroMesesChips');
+        if (mesesChipsEl) {
+          const mesesMap = new Map();
+          todosDias.forEach(d => {
+            if (!d) return;
+            const k = `mes:${d.ano}-${String(d.mesIdx + 1).padStart(2, '0')}`;
+            if (!mesesMap.has(k)) {
+              mesesMap.set(k, { key: k, label: `${(d.mesNome || '').slice(0, 3)}/${String(d.ano || '').slice(-2)}`, count: 0 });
+            }
+            mesesMap.get(k).count++;
+          });
+          if (mesesMap.size > 1) {
+            mesesChipsEl.innerHTML = `<span class="text-[10px] font-extrabold uppercase text-slate-500 mr-1">Por Mês:</span>` +
+              Array.from(mesesMap.values()).map(m => {
+                const ativo = cronoFiltroSemestreAtual === m.key;
+                const cls = ativo
+                  ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-senai-red text-white cursor-pointer'
+                  : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-white border border-slate-300 text-slate-700 hover:border-senai-red hover:text-senai-red cursor-pointer';
+                return `<button type="button" onclick="setFiltroSemestreCrono('${m.key}')" class="${cls}">${m.label} (${m.count})</button>`;
+              }).join('');
+          } else {
+            mesesChipsEl.innerHTML = '';
+          }
+        }
+
+        // Aplica o filtro de verdade (sem ignorar silenciosamente!)
         let dias = todosDias;
         if (cronoFiltroSemestreAtual === 'sem1') {
-          const f1 = todosDias.filter(d => d && d.mesIdx <= 5);
-          if (f1.length > 0) dias = f1;
+          dias = todosDias.filter(d => d && d.mesIdx <= 5);
         } else if (cronoFiltroSemestreAtual === 'sem2') {
-          const f2 = todosDias.filter(d => d && d.mesIdx >= 6);
-          if (f2.length > 0) dias = f2;
+          dias = todosDias.filter(d => d && d.mesIdx >= 6);
+        } else if (cronoFiltroSemestreAtual.startsWith('mes:')) {
+          const prefixo = cronoFiltroSemestreAtual.slice(4);
+          dias = todosDias.filter(d => d && d.dataISO && d.dataISO.startsWith(prefixo));
         }
+
         const assuntos = (crono && crono.matriz_aulas && crono.matriz_aulas.assuntos) ? crono.matriz_aulas.assuntos : [];
         const planos = (crono && crono.planos_aula) ? crono.planos_aula : {};
         const regime = (crono && crono.regime) || document.getElementById('cronoRegimeCurso')?.value || 'semestral';
         const labelRegimeTotal = regime === 'mensal' ? 'mês' : (regime === 'anual' ? 'ano' : 'semestre');
+
+        // Sempre prioriza metadados reais do objeto crono da turma ativa (evita exibir datas da turma anterior)
+        const semestreVal = (crono && crono.semestre) || document.getElementById('cronoSemestre')?.value || '1º Período / 2027';
+        const inicioVal = (crono && crono.data_inicio) || (todosDias[0] && todosDias[0].dataISO) || document.getElementById('cronoDataInicio')?.value || '';
+        const fimVal = (crono && crono.data_fim) || (todosDias[todosDias.length - 1] && todosDias[todosDias.length - 1].dataISO) || document.getElementById('cronoDataFim')?.value || '';
+        const docenteVal = (crono && crono.docente_titular) || document.getElementById('cronoDocente')?.value || activeClass.docenteTitular || '---';
 
         const elUC = document.getElementById('printCronoUC');
         if (elUC) elUC.textContent = activeClass.uc || '---';
@@ -15748,16 +15800,13 @@ Instruções do Sistema:
         if (elCurso) elCurso.textContent = `${activeClass.curso || 'SENAI'} | Turma: ${activeClass.id || appData.activeClassId} | Regime: ${regime.toUpperCase()}`;
 
         const elSem = document.getElementById('printCronoSemestre');
-        const inpSem = document.getElementById('cronoSemestre');
-        if (elSem) elSem.textContent = (inpSem && inpSem.value) ? inpSem.value : '1º Período / 2026';
+        if (elSem) elSem.textContent = semestreVal;
 
         const elIni = document.getElementById('printCronoInicio');
-        const inpIni = document.getElementById('cronoDataInicio');
-        if (elIni) elIni.textContent = formatarDataBr(inpIni ? inpIni.value : '');
+        if (elIni) elIni.textContent = formatarDataBr(inicioVal);
 
         const elFim = document.getElementById('printCronoFim');
-        const inpFim = document.getElementById('cronoDataFim');
-        if (elFim) elFim.textContent = formatarDataBr(inpFim ? inpFim.value : '');
+        if (elFim) elFim.textContent = formatarDataBr(fimVal);
 
         const elDiaSem = document.getElementById('printCronoDiaSemana');
         if (elDiaSem) {
@@ -15765,8 +15814,7 @@ Instruções do Sistema:
         }
 
         const elDoc = document.getElementById('printCronoDocente');
-        const inpDoc = document.getElementById('cronoDocente');
-        if (elDoc) elDoc.textContent = (inpDoc && inpDoc.value) ? inpDoc.value : (activeClass.docenteTitular || '---');
+        if (elDoc) elDoc.textContent = docenteVal;
 
         atualizarBadgeGovernancaCronograma();
 
@@ -15799,10 +15847,14 @@ Instruções do Sistema:
         }
 
         if (dias.length === 0) {
+          const msgVazio = todosDias.length > 0
+            ? `Nenhuma aula programada para o período filtrado nesta UC (${activeClass.uc}: ${formatarDataBr(inicioVal)} a ${formatarDataBr(fimVal)}).`
+            : 'Nenhuma data de aula gerada ainda. Selecione o regime (Mensal / Semestral / Anual), os dias da semana acima e clique em "Gerar Aulas".';
           tabela.innerHTML = `
             <tr>
-              <td class="p-8 text-slate-500 font-bold bg-slate-50">
-                Nenhuma data de aula gerada ainda. Selecione o regime (Mensal / Semestral / Anual), os dias da semana acima e clique em "Gerar Aulas".
+              <td class="p-8 text-slate-600 font-bold bg-slate-50 space-y-3">
+                <div>${msgVazio}</div>
+                ${todosDias.length > 0 ? `<button type="button" onclick="setFiltroSemestreCrono('todos')" class="bg-slate-900 hover:bg-senai-red text-white px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">Mostrar Todos os Meses (${todosDias.length} encontros)</button>` : ''}
               </td>
             </tr>
           `;
