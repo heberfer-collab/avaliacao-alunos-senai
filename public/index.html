@@ -664,41 +664,42 @@
     </div>
   </div>
 
-  <!-- TOP HEADER / NAVBAR -->
-  <header class="no-print bg-white/95 border-b border-slate-200 relative z-40 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Logo & Title -->
-        <div class="flex items-center gap-3">
-          <div class="bg-senai-red text-white font-display font-extrabold px-3 py-1.5 rounded-lg text-lg sm:text-xl tracking-wider shadow-md shadow-red-500/20 flex-shrink-0">
+  <!-- TOP HEADER / NAVBAR (CLEAN UI — 1 LINHA COMPACTA) -->
+  <header class="no-print bg-white border-b border-slate-200 relative z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+      <div class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+        <!-- Logo, Título & Seletor de UC -->
+        <div class="flex flex-wrap lg:flex-nowrap items-center gap-2 min-w-0">
+          <div class="bg-senai-red text-white font-display font-extrabold px-2.5 py-1 rounded-lg text-base tracking-wider flex-shrink-0">
             SENAI
           </div>
-          <div class="min-w-0">
-            <h1 class="font-display font-bold text-base sm:text-lg text-slate-900 leading-tight whitespace-nowrap">Gestão de Notas & Plano de Ensino</h1>
-            <div class="text-[11px] sm:text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
-              <span id="activeClassBadge" class="bg-red-50 text-red-700 border border-red-200/80 px-2 py-0.5 rounded-md font-semibold text-[11px] whitespace-nowrap">UC: Fundamentos de Design Digital (375h)</span>
-              <span class="text-slate-300 hidden sm:inline">•</span>
-              <span class="hidden sm:inline text-slate-600 font-medium">SENAI Euclides Facchini</span>
-            </div>
+          <div class="hidden 2xl:block min-w-0 pr-1 border-r border-slate-200">
+            <h1 class="font-display font-bold text-sm text-slate-900 leading-tight whitespace-nowrap">Gestão Pedagógica MSEP</h1>
+            <span id="activeClassBadge" class="text-[10px] text-slate-500 font-semibold block truncate max-w-[200px]">UC: Fundamentos de Design Digital (375h)</span>
           </div>
-        </div>
-
-        <!-- Class Selector & Quick Controls -->
-        <div id="quickControlsBar" class="flex flex-wrap items-center gap-2">
-          <!-- Seletor de Turma estilizado -->
+          <!-- Seletor de Turma filtrado pelos Setores do Docente -->
           <div class="relative flex items-center">
             <i class="fa-solid fa-graduation-cap absolute left-2.5 text-slate-400 text-xs pointer-events-none"></i>
-            <select id="classSelector" onchange="switchClass(this.value)" class="bg-slate-50 border border-slate-300 text-xs text-slate-800 rounded-lg pl-8 pr-3 py-1.5 focus:ring-2 focus:ring-senai-red focus:outline-none cursor-pointer hover:bg-slate-100 transition font-bold shadow-2xs">
+            <select id="classSelector" onchange="switchClass(this.value)" class="bg-slate-50 border border-slate-300 text-xs text-slate-800 rounded-lg pl-8 pr-2.5 py-1.5 focus:ring-2 focus:ring-senai-red focus:outline-none cursor-pointer hover:bg-slate-100 transition font-bold max-w-[210px]">
               <!-- Options populated by JS -->
             </select>
           </div>
+          <!-- Pill de Setores do Docente (Multi-setor SENAI) -->
+          <button type="button" onclick="abrirModalMeusSetoresDocente()" id="btnSetorAtivoHeader" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Definir em quais Setores Tecnológicos SENAI você leciona (TI, Movelaria, Metalmecânica, Eletroeletrônica...)">
+            <i class="fa-solid fa-industry text-senai-red text-[10px]"></i>
+            <span id="textoSetoresHeader">Setor: TI & Multimídia</span>
+            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+          </button>
+        </div>
 
+        <!-- Controles Agrupados (Avaliações + Ferramentas + Perfil) -->
+        <div id="quickControlsBar" class="flex items-center gap-2">
           <!-- HUB CENTRAL DE AVALIAÇÕES MSEP (DROPDOWN COMPLETO) -->
           <div class="relative" id="dropdownAvaliacoesMsepContainer">
-            <button type="button" onclick="toggleMenuAvaliacoesMsep(event)" id="btnHubAvaliacoesMsep" class="bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 text-white text-xs px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-2 transition shadow-sm cursor-pointer whitespace-nowrap" title="Central de Avaliações MSEP (Diagnóstica, Formativa, Somativa e Recuperação)">
+            <button type="button" onclick="toggleMenuAvaliacoesMsep(event)" id="btnHubAvaliacoesMsep" class="bg-senai-red hover:bg-senai-darkRed text-white text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer whitespace-nowrap" title="Central de Avaliações MSEP (Diagnóstica, Formativa, Somativa e Recuperação)">
               <i class="fa-solid fa-clipboard-check text-white"></i>
               <span>Avaliações MSEP</span>
-              <i class="fa-solid fa-chevron-down text-[10px] opacity-80"></i>
+              <i class="fa-solid fa-chevron-down text-[9px] opacity-80"></i>
             </button>
 
             <!-- Menu Flutuante de Avaliações -->
@@ -787,65 +788,64 @@
             </div>
           </div>
 
-          <!-- Ações Pedagógicas Rápidas -->
-          <div class="flex items-center gap-1.5 border-l border-r border-slate-200 px-1.5">
-            <button onclick="abrirAssistentePlanoCursoMSEP()" class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 hover:from-blue-800 hover:to-purple-800 text-xs text-white px-3 py-1.5 rounded-lg font-extrabold flex items-center gap-1.5 transition shadow-sm cursor-pointer whitespace-nowrap" title="Assistente Pedagógico MSEP: Subir Plano de Curso (PDF), diálogo guiado com o professor e geração de SAs">
-              <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
-              <span class="hidden lg:inline">Assistente</span> Plano de Curso
+          <!-- MENU FERRAMENTAS (AGRUPA 8 AÇÕES SEM POLUIR O TOPO) -->
+          <div class="relative" id="dropdownFerramentasHeaderContainer">
+            <button type="button" onclick="toggleMenuFerramentasHeader(event)" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+              <i class="fa-solid fa-grid-2 text-slate-500"></i>
+              <span>Ferramentas</span>
+              <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
             </button>
-
-            <button onclick="openFullPlanoEditorModal()" class="bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition border border-slate-300 shadow-2xs whitespace-nowrap cursor-pointer" title="Editar Plano de Ensino da UC">
-              <i class="fa-solid fa-file-pen text-blue-600"></i>
-              <span class="hidden md:inline">Editar Plano</span>
-            </button>
-
-            <button onclick="abrirCentralExportacaoOficialSenai()" class="bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition border border-slate-300 shadow-2xs whitespace-nowrap cursor-pointer" title="Central de Exportação PDF/Excel Oficial SENAI (Plano, FR 93, Boletim) e Importação">
-              <i class="fa-solid fa-file-pdf text-purple-600"></i>
-              <span>PDF / Relatórios</span>
-            </button>
-
-            <button onclick="abrirCentralGoogleClassroomCompleta()" class="bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition border border-slate-300 shadow-2xs whitespace-nowrap cursor-pointer" title="Integração Google Classroom (@docentes.senai.br)">
-              <i class="fa-brands fa-google text-emerald-600"></i>
-              <span class="hidden md:inline">Classroom</span>
-            </button>
-
-            <button onclick="abrirModoBancadaMobile()" class="bg-indigo-600 hover:bg-indigo-700 text-xs text-white px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition shadow-2xs whitespace-nowrap cursor-pointer" title="Modo Rápido de Oficina/Bancada (Mobile + QR Code da Aula)">
-              <i class="fa-solid fa-mobile-screen-button text-amber-300"></i>
-              <span class="hidden md:inline">Bancada / QR</span>
-            </button>
-
-            <button onclick="abrirModoTotemSala()" class="bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-xs text-white px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition shadow-2xs whitespace-nowrap cursor-pointer" title="Abrir Modo Totem Kiosk na Sala para Alunos registrarem Saída/Retorno">
-              <i class="fa-solid fa-desktop text-amber-300"></i>
-              <span class="hidden md:inline">Totem de Sala</span>
-            </button>
+            <div id="menuFerramentasHeaderDropdown" class="hidden absolute right-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl p-2 z-50 text-xs space-y-0.5">
+              <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Planejamento & Documentos</div>
+              <button type="button" onclick="fecharMenusHeader(); abrirAssistentePlanoCursoMSEP()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                <i class="fa-solid fa-wand-magic-sparkles text-indigo-600 w-4 text-center"></i> Assistente Plano de Curso (IA)
+              </button>
+              <button type="button" onclick="fecharMenusHeader(); openFullPlanoEditorModal()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-file-pen text-blue-600 w-4 text-center"></i> Editar Plano de Ensino
+              </button>
+              <button type="button" onclick="fecharMenusHeader(); abrirCentralExportacaoOficialSenai()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-file-pdf text-rose-600 w-4 text-center"></i> PDF & Relatórios Oficiais
+              </button>
+              <button type="button" onclick="fecharMenusHeader(); openCreateNewPlanoModal()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-plus-circle text-emerald-600 w-4 text-center"></i> Nova Turma / UC
+              </button>
+              <div class="border-t border-slate-100 my-1"></div>
+              <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Sala de Aula & Integrações</div>
+              <button type="button" onclick="fecharMenusHeader(); abrirCentralGoogleClassroomCompleta()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-brands fa-google text-emerald-600 w-4 text-center"></i> Google Classroom
+              </button>
+              <button type="button" onclick="fecharMenusHeader(); abrirModoBancadaMobile()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-mobile-screen-button text-indigo-600 w-4 text-center"></i> Bancada Mobile / QR Code
+              </button>
+              <button type="button" onclick="fecharMenusHeader(); abrirModoTotemSala()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-desktop text-teal-600 w-4 text-center"></i> Totem de Sala (Saídas)
+              </button>
+              <button type="button" onclick="fecharMenusHeader(); exportFullBackup()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-download text-slate-500 w-4 text-center"></i> Exportar Backup JSON
+              </button>
+            </div>
           </div>
 
-          <!-- Gestão da Turma e Sistema -->
-          <button onclick="openCreateNewPlanoModal()" class="bg-emerald-600 hover:bg-emerald-700 text-xs text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition shadow-2xs whitespace-nowrap cursor-pointer">
-            <i class="fa-solid fa-plus-circle"></i>
-            <span class="hidden sm:inline">Nova Turma</span>
-          </button>
-
-          <button onclick="exportFullBackup()" class="no-print bg-slate-100 hover:bg-slate-200 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 flex items-center gap-1.5 transition font-bold whitespace-nowrap shadow-2xs cursor-pointer" title="Exportar Backup do Banco de Dados">
-            <i class="fa-solid fa-download text-slate-600"></i>
-            <span class="hidden lg:inline">Backup</span>
-          </button>
-
-          <!-- User Badge Display -->
-          <div id="userBadgeDisplay" class="flex items-center gap-2 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-800 shadow-2xs">
-            <span id="userRoleIcon" class="text-senai-red"><i class="fa-solid fa-user-circle text-sm"></i></span>
-            <span id="userNameDisplay">Conectando...</span>
+          <!-- MENU PERFIL DO USUÁRIO (SETORES, SENHA, SAIR) -->
+          <div class="relative" id="dropdownPerfilHeaderContainer">
+            <button type="button" onclick="toggleMenuPerfilHeader(event)" id="userBadgeDisplay" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-800 transition cursor-pointer">
+              <span id="userRoleIcon" class="text-senai-red"><i class="fa-solid fa-user-circle text-sm"></i></span>
+              <span id="userNameDisplay" class="max-w-[140px] truncate">Conectando...</span>
+              <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+            </button>
+            <div id="menuPerfilHeaderDropdown" class="hidden absolute right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 z-50 text-xs space-y-0.5">
+              <button type="button" onclick="fecharMenusHeader(); abrirModalMeusSetoresDocente()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                <i class="fa-solid fa-industry text-senai-red w-4 text-center"></i> Meus Setores SENAI
+              </button>
+              <button type="button" onclick="fecharMenusHeader(); abrirModalAlterarSenha()" id="btnNavbarAlterarSenha" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-key text-amber-600 w-4 text-center"></i> Alterar Senha
+              </button>
+              <div class="border-t border-slate-100 my-1"></div>
+              <button type="button" onclick="fecharMenusHeader(); logout()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-50 flex items-center gap-2 font-bold text-rose-700 cursor-pointer">
+                <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Sair do Portal
+              </button>
+            </div>
           </div>
-
-          <button onclick="abrirModalAlterarSenha()" id="btnNavbarAlterarSenha" class="bg-amber-600 hover:bg-amber-700 text-xs text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition shadow-2xs whitespace-nowrap cursor-pointer" title="Alterar sua senha de acesso">
-            <i class="fa-solid fa-key"></i>
-            <span>Senha</span>
-          </button>
-
-          <button onclick="logout()" class="bg-slate-800 hover:bg-slate-900 text-xs text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition shadow-2xs whitespace-nowrap cursor-pointer">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            <span>Sair</span>
-          </button>
         </div>
       </div>
     </div>
@@ -3008,212 +3008,169 @@
     <!-- ========================================== -->
     <section id="tab-cronograma" class="tab-content hidden space-y-6">
       
-      <!-- Controles de Configuração e Parâmetros do Cronograma -->
-      <div class="no-print bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-          <div>
-            <div class="flex items-center gap-2 text-senai-red font-semibold text-xs uppercase tracking-wider mb-1">
-              <i class="fa-solid fa-calendar-check"></i> Formulário Oficial SENAI 8.50 FR 93
-            </div>
-            <h2 class="font-display text-xl font-bold text-slate-900">Cronograma de Situação de Aprendizagem - MSEP</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Planejamento e controle de execução das aulas, situações formativas e somativas por semestre e turma.</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="cronoBadgeGovernanca" class="bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5">
-              <i class="fa-solid fa-user-pen text-indigo-600"></i> Elaborado por: Docente
-            </span>
-            <button type="button" onclick="homologarCronogramaCoordenacao()" id="btnHomologarCronograma" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Homologar cronograma como Coordenador / Equipe Pedagógica">
-              <i class="fa-solid fa-stamp"></i> Homologar (Coord.)
-            </button>
-            <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer" title="Importa Início, Término, Feriados, Dias a Compensar e Sábados de Compensação do Calendário Escolar Mod. 370">
-              <i class="fa-solid fa-calendar-days text-senai-red"></i> Usar Calendário Escolar
-            </button>
-            <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Escolha exatamente quais UCs deseja gerar no Cronograma FR 93 alinhado ao Calendário Escolar 2027">
-              <i class="fa-solid fa-list-check text-amber-200"></i> Gerar por UCs (2027)
-            </button>
-            <button type="button" onclick="sincronizarAssuntosComPlanoEnsino()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Importa as Situações de Aprendizagem do Plano de Ensino da UC">
-              <i class="fa-solid fa-rotate"></i> Sincronizar Plano
-            </button>
-            <button type="button" onclick="salvarCronogramaAtual()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-floppy-disk"></i> Salvar & Sincronizar Diário
-            </button>
-            <button type="button" onclick="imprimirCronogramaOficial()" class="bg-slate-900 hover:bg-senai-red text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-print"></i> Imprimir FR 93 (A4 Paisagem)
-            </button>
-          </div>
-        </div>
-
-        <!-- Seletor de Curso → Filtra automaticamente as Unidades Curriculares (UCs) e Regime (Mensal / Semestral / Anual) -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                <i class="fa-solid fa-graduation-cap text-senai-red"></i> 1. Selecione o Curso:
+      <!-- Controles Limpos e Compactos do Cronograma (Clean UI) -->
+      <div class="no-print bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+        <!-- Linha 1: Título + Ações Principais + Menu Mais -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-3 min-w-0">
+            <div>
+              <h2 class="font-display text-lg font-bold text-slate-900 leading-tight">Cronograma MSEP (8.50 FR 93)</h2>
+              <span id="cronoBadgeGovernanca" class="text-[11px] font-semibold text-slate-500 flex items-center gap-1 mt-0.5">
+                <i class="fa-solid fa-user-pen text-slate-400"></i> Elaborado por: Docente
               </span>
-              <select id="cronoFiltroCursoSelect" onchange="selecionarCursoNoCronograma(this.value)" class="bg-white border-2 border-slate-300 hover:border-senai-red rounded-xl px-3 py-1.5 text-xs font-extrabold text-slate-900 focus:ring-2 focus:ring-senai-red focus:outline-none cursor-pointer min-w-[240px]">
-                <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
-              </select>
-              <span id="cronoCursoRegimeBadge" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 text-[10px] font-extrabold uppercase">Técnico • Anual / Semestral</span>
-              <button type="button" onclick="abrirModalNovoCursoCronograma()" class="bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer" title="Cadastrar novo curso (FIC Mensal, CAI Semestral ou Técnico Anual)">
-                <i class="fa-solid fa-plus"></i> Novo Curso
-              </button>
             </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-list-check text-senai-red"></i> Gerar por UCs
+            </button>
+            <button type="button" onclick="salvarCronogramaAtual()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-floppy-disk"></i> Salvar & Diário
+            </button>
+            <button type="button" onclick="imprimirCronogramaOficial()" class="bg-slate-900 hover:bg-senai-red text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-print"></i> Imprimir FR 93
+            </button>
+            <!-- Menu Mais Ações do Cronograma -->
+            <div class="relative" id="dropdownMaisCronoContainer">
+              <button type="button" onclick="toggleMenuMaisCrono(event)" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer">
+                <span>Mais</span> <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+              </button>
+              <div id="menuMaisCronoDropdown" class="hidden absolute right-0 mt-1.5 w-60 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-40 text-xs space-y-0.5">
+                <button type="button" onclick="fecharMenusHeader(); homologarCronogramaCoordenacao()" id="btnHomologarCronograma" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-stamp text-amber-600 w-4 text-center"></i> Homologar (Coordenação)
+                </button>
+                <button type="button" onclick="fecharMenusHeader(); aplicarCalendarioEscolarNoCronograma()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-calendar-days text-senai-red w-4 text-center"></i> Aplicar Calendário Mod. 370
+                </button>
+                <button type="button" onclick="fecharMenusHeader(); sincronizarAssuntosComPlanoEnsino()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-rotate text-indigo-600 w-4 text-center"></i> Sincronizar com Plano de Ensino
+                </button>
+                <button type="button" onclick="fecharMenusHeader(); distribuirAssuntosAutomaticamenteNoCronograma()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-layer-group text-blue-600 w-4 text-center"></i> Auto-Distribuir Gantt
+                </button>
+                <button type="button" onclick="fecharMenusHeader(); adicionarLinhaAssuntoCronograma()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-plus text-emerald-600 w-4 text-center"></i> Adicionar Assunto / SA
+                </button>
+                <button type="button" onclick="fecharMenusHeader(); abrirCopilotoIA('cronograma')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-robot text-purple-600 w-4 text-center"></i> Copiloto IA MSEP
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linha 2: Contexto Hierárquico Limpo (Setor → Curso → UCs → Professores) -->
+        <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="abrirModalCadastrarUcRapida()" class="bg-white hover:bg-red-50 text-senai-red border border-red-200 px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-plus"></i> Nova UC
-              </button>
-              <button type="button" onclick="abrirModalCadastrarProfessorRapido()" class="bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-user-plus"></i> Novo Professor
-              </button>
-              <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="text-[11px] font-extrabold text-teal-700 hover:text-teal-900 hover:underline flex items-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-sliders"></i> Gerar em lote →
-              </button>
+              <select id="cronoFiltroSetorSelect" onchange="selecionarSetorNoCronograma(this.value)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-1 focus:ring-senai-red focus:outline-none cursor-pointer" title="Filtrar por Setor Tecnológico SENAI">
+                <!-- Populado dinamicamente com os setores do docente -->
+              </select>
+              <select id="cronoFiltroCursoSelect" onchange="selecionarCursoNoCronograma(this.value)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-slate-900 focus:ring-1 focus:ring-senai-red focus:outline-none cursor-pointer min-w-[220px]">
+                <!-- Populado dinamicamente -->
+              </select>
+              <span id="cronoCursoRegimeBadge" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-extrabold uppercase">Técnico</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <button type="button" onclick="abrirModalNovoCursoCronograma()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">+ Curso</button>
+              <button type="button" onclick="abrirModalCadastrarUcRapida()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">+ UC</button>
+              <button type="button" onclick="abrirModalCadastrarProfessorRapido()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">+ Prof.</button>
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-              <i class="fa-solid fa-layer-group text-senai-red"></i> 2. Unidades Curriculares (UCs) filtradas deste Curso:
-            </span>
-            <div id="cronoSeletorUcsBar" class="flex flex-wrap items-center gap-2">
-              <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
-            </div>
+          <div id="cronoSeletorUcsBar" class="flex flex-wrap items-center gap-1.5">
+            <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
           </div>
 
-          <!-- Seletor Rápido de Professores da UC Ativa -->
-          <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1">
-              <i class="fa-solid fa-chalkboard-user text-indigo-600"></i> 3. Professores desta UC:
-            </span>
-            <div id="cronoSeletorProfessoresBar" class="flex flex-wrap items-center gap-1.5">
-              <!-- Populado dinamicamente via renderSeletorProfessoresCronograma() -->
+          <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Professores:</span>
+              <div id="cronoSeletorProfessoresBar" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
+            <span class="text-xs text-slate-600 font-extrabold" id="cronoStatusTotalAulas">Total: 0 aulas</span>
           </div>
         </div>
 
-        <!-- Parâmetros do Curso (Mensal / Semestral / Anual) & Dias da Semana -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Regime do Curso:</label>
-            <select id="cronoRegimeCurso" onchange="aplicarPresetRegimeCronograma()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-extrabold focus:ring-1 focus:ring-senai-red focus:outline-none">
-              <option value="mensal">Mensal (FIC / Curta Duração)</option>
-              <option value="semestral" selected>Semestral (Técnico / CAI)</option>
-              <option value="anual">Anual (Integrado SESI-SENAI)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Período / Referência:</label>
-            <input type="text" id="cronoSemestre" value="1º Período / 2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-semibold focus:ring-1 focus:ring-senai-red focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Docente / Coordenador:</label>
-            <input type="text" id="cronoDocente" placeholder="Nome do Professor ou Coordenador" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-semibold focus:ring-1 focus:ring-senai-red focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Início e Término Previstos:</label>
-            <div class="flex items-center gap-1">
-              <input type="date" id="cronoDataInicio" value="2026-01-26" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] font-medium">
-              <span class="text-slate-400 font-bold">a</span>
-              <input type="date" id="cronoDataFim" value="2026-06-23" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] font-medium">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Feriados / Recessos (pular):</label>
-            <input type="text" id="cronoFeriados" placeholder="Ex: 17/02/2026, 21/04/2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700 font-medium focus:ring-1 focus:ring-senai-red focus:outline-none" title="Datas DD/MM/AAAA separadas por vírgula que não terão aula">
-          </div>
-
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">QA/Dia (45 min) & Gerar:</label>
-            <div class="flex items-center gap-1.5">
-              <input type="number" id="cronoQaPorAula" value="5" min="1" max="12" class="w-16 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-center font-bold text-slate-800" title="Quantidade de aulas (45 min cada) por encontro">
-              <button type="button" onclick="gerarDatasCronograma()" class="flex-1 bg-senai-red hover:bg-senai-darkRed text-white font-bold py-1.5 px-2.5 rounded-lg transition text-[11px] flex items-center justify-center gap-1 cursor-pointer shadow-xs">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Aulas
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Checkboxes de Dias da Semana (Corrige bug 4ª Feira e permite qualquer combinação) -->
-        <div class="bg-slate-50/90 border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-extrabold text-slate-700 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
-              <i class="fa-solid fa-calendar-week text-senai-red"></i> Dias da Semana da Turma:
+        <!-- Linha 3: Parâmetros Retráteis (abre com 1 clique quando quiser editar datas/dias/feriados) -->
+        <details id="cronoDetalhesParametros" class="border border-slate-200 rounded-xl bg-white group">
+          <summary class="px-3.5 py-2 text-xs font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between hover:bg-slate-50 rounded-xl list-none">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-senai-red"></i>
+              <span>Configurar Regime (Mensal / Semestral / Anual), Datas, Feriados & Dias da Semana</span>
             </span>
-            <div id="cronoDiasSemanaCheckboxes" class="flex flex-wrap items-center gap-1.5">
-              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
-                <input type="checkbox" value="1" class="crono-dia-cb accent-red-600"> 2ª Feira
-              </label>
-              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
-                <input type="checkbox" value="2" class="crono-dia-cb accent-red-600"> 3ª Feira
-              </label>
-              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
-                <input type="checkbox" value="3" class="crono-dia-cb accent-red-600" checked> 4ª Feira
-              </label>
-              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
-                <input type="checkbox" value="4" class="crono-dia-cb accent-red-600"> 5ª Feira
-              </label>
-              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
-                <input type="checkbox" value="5" class="crono-dia-cb accent-red-600"> 6ª Feira
-              </label>
-              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-senai-red font-bold text-[11px]">
-                <input type="checkbox" value="6" class="crono-dia-cb accent-red-600"> Sábado
-              </label>
+            <span class="text-[10px] font-semibold text-slate-400 group-open:hidden">Clique para expandir ▾</span>
+            <span class="text-[10px] font-semibold text-slate-400 hidden group-open:inline">Recolher ▴</span>
+          </summary>
+          <div class="p-3.5 pt-2 border-t border-slate-100 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+              <div>
+                <label class="block text-slate-600 font-bold mb-1">Regime:</label>
+                <select id="cronoRegimeCurso" onchange="aplicarPresetRegimeCronograma()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900 font-bold focus:ring-1 focus:ring-senai-red focus:outline-none">
+                  <option value="mensal">Mensal (FIC)</option>
+                  <option value="semestral" selected>Semestral (Técnico/CAI)</option>
+                  <option value="anual">Anual (Integrado)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-bold mb-1">Período:</label>
+                <input type="text" id="cronoSemestre" value="1º Período / 2027" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-bold mb-1">Docente:</label>
+                <input type="text" id="cronoDocente" placeholder="Professor" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-bold mb-1">Início e Término:</label>
+                <div class="flex items-center gap-1">
+                  <input type="date" id="cronoDataInicio" value="2027-01-25" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-1 py-1.5 text-[11px]">
+                  <span class="text-slate-400">a</span>
+                  <input type="date" id="cronoDataFim" value="2027-06-23" class="w-1/2 bg-slate-50 border border-slate-300 rounded-lg px-1 py-1.5 text-[11px]">
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-bold mb-1">Feriados (pular):</label>
+                <input type="text" id="cronoFeriados" placeholder="DD/MM/AAAA" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] text-slate-700">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-bold mb-1">QA/Dia & Gerar:</label>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="cronoQaPorAula" value="5" min="1" max="12" class="w-14 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-center font-bold text-slate-800">
+                  <button type="button" onclick="gerarDatasCronograma()" class="flex-1 bg-senai-red hover:bg-senai-darkRed text-white font-bold py-1.5 px-2 rounded-lg transition text-[11px] cursor-pointer">
+                    Gerar
+                  </button>
+                </div>
+              </div>
             </div>
-            <!-- Compatibilidade oculta -->
-            <input type="hidden" id="cronoDiaSemana" value="3">
-          </div>
 
-          <div class="text-[11px] text-slate-600 flex items-center gap-2">
-            <i class="fa-solid fa-circle-info text-indigo-600"></i>
-            <span>Clique em qualquer <strong>dia do cabeçalho</strong> para abrir o <strong>Plano de Aula (MSEP)</strong> daquele encontro.</span>
-          </div>
-        </div>
-
-        <!-- Paleta de Ferramentas / Legenda Oficial Interativa (Cores Oficiais Planilha SENAI FR 93) -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-extrabold text-slate-700 uppercase tracking-wider text-[11px] flex items-center gap-1">
-              <i class="fa-solid fa-paint-roller text-senai-red"></i> Modo de Pintura (Previsto × Executado):
-            </span>
-            <div class="flex flex-wrap items-center gap-1.5" id="seletorModoPinturaCrono">
-              <button type="button" onclick="setModoPinturaCrono('PREVISTO')" id="btn-ferramenta-PREVISTO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#C4D79B] text-slate-900 border-slate-600 ring-2 ring-slate-900 cursor-pointer">
-                🟩 Aulas previstas (Faixa Sup.)
-              </button>
-              <button type="button" onclick="setModoPinturaCrono('EXECUTADO')" id="btn-ferramenta-EXECUTADO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#00B0F0] text-slate-950 border-sky-700 cursor-pointer">
-                🟦 Executado (Faixa Inf.)
-              </button>
-              <button type="button" onclick="setModoPinturaCrono('FORMATIVA')" id="btn-ferramenta-FORMATIVA" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#B1A0C7] text-slate-950 border-purple-700 cursor-pointer">
-                🟪 Situação Formativa
-              </button>
-              <button type="button" onclick="setModoPinturaCrono('SOMATIVA')" id="btn-ferramenta-SOMATIVA" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#002060] text-white border-blue-950 cursor-pointer">
-                🔷 Situação Somativa
-              </button>
-              <button type="button" onclick="setModoPinturaCrono('RELATORIO')" id="btn-ferramenta-RELATORIO" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-[#FF0000] text-white border-red-800 cursor-pointer">
-                🟥 Entrega de Relatórios
-              </button>
-              <button type="button" onclick="setModoPinturaCrono('LIMPAR')" id="btn-ferramenta-LIMPAR" class="px-2.5 py-1 rounded-lg font-bold border transition text-[11px] bg-white text-slate-600 border-slate-300 hover:bg-slate-100 cursor-pointer">
-                ⚪ Limpar
-              </button>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
+              <div class="flex flex-wrap items-center gap-1.5" id="cronoDiasSemanaCheckboxes">
+                <span class="font-bold text-slate-600 text-[11px] mr-1">Dias:</span>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 cursor-pointer font-bold text-[11px]"><input type="checkbox" value="1" class="crono-dia-cb accent-red-600"> 2ª</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 cursor-pointer font-bold text-[11px]"><input type="checkbox" value="2" class="crono-dia-cb accent-red-600"> 3ª</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 cursor-pointer font-bold text-[11px]"><input type="checkbox" value="3" class="crono-dia-cb accent-red-600" checked> 4ª</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 cursor-pointer font-bold text-[11px]"><input type="checkbox" value="4" class="crono-dia-cb accent-red-600"> 5ª</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 cursor-pointer font-bold text-[11px]"><input type="checkbox" value="5" class="crono-dia-cb accent-red-600"> 6ª</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 cursor-pointer font-bold text-[11px]"><input type="checkbox" value="6" class="crono-dia-cb accent-red-600"> Sáb</label>
+                <input type="hidden" id="cronoDiaSemana" value="3">
+              </div>
+              <span class="text-[11px] text-slate-500"><i class="fa-solid fa-circle-info text-slate-400 mr-1"></i>Clique em qualquer <strong>dia</strong> da tabela para abrir o <strong>Plano de Aula</strong>.</span>
             </div>
           </div>
+        </details>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs text-slate-600 font-bold" id="cronoStatusTotalAulas">Total: 0 aulas</span>
-            <button type="button" onclick="distribuirAssuntosAutomaticamenteNoCronograma()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded-lg font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer" title="Preenche automaticamente as faixas verdes/formativa/somativa de acordo com a QA de cada assunto">
-              <i class="fa-solid fa-layer-group text-amber-300"></i> Auto-Distribuir Gantt
-            </button>
-            <button type="button" onclick="abrirCopilotoIA('cronograma')" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer">
-              <i class="fa-solid fa-robot text-amber-300"></i> Copiloto IA
-            </button>
-            <button type="button" onclick="adicionarLinhaAssuntoCronograma()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1 rounded-lg font-bold text-xs flex items-center gap-1 transition cursor-pointer">
-              <i class="fa-solid fa-plus text-senai-red"></i> Novo Assunto
-            </button>
+        <!-- Linha 4: Paleta de Pintura Compacta (1 linha discreta) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap" id="seletorModoPinturaCrono">
+            <span class="font-bold text-slate-500 uppercase text-[10px] mr-0.5">Pintar:</span>
+            <button type="button" onclick="setModoPinturaCrono('PREVISTO')" id="btn-ferramenta-PREVISTO" class="px-2 py-0.5 rounded-md font-bold border bg-[#C4D79B] text-slate-900 border-slate-600 ring-2 ring-slate-900 cursor-pointer">Previsto</button>
+            <button type="button" onclick="setModoPinturaCrono('EXECUTADO')" id="btn-ferramenta-EXECUTADO" class="px-2 py-0.5 rounded-md font-bold border bg-[#00B0F0] text-slate-950 border-sky-700 cursor-pointer">Executado</button>
+            <button type="button" onclick="setModoPinturaCrono('FORMATIVA')" id="btn-ferramenta-FORMATIVA" class="px-2 py-0.5 rounded-md font-bold border bg-[#B1A0C7] text-slate-950 border-purple-700 cursor-pointer">Formativa (F)</button>
+            <button type="button" onclick="setModoPinturaCrono('SOMATIVA')" id="btn-ferramenta-SOMATIVA" class="px-2 py-0.5 rounded-md font-bold border bg-[#002060] text-white border-blue-950 cursor-pointer">Somativa (S)</button>
+            <button type="button" onclick="setModoPinturaCrono('RELATORIO')" id="btn-ferramenta-RELATORIO" class="px-2 py-0.5 rounded-md font-bold border bg-[#FF0000] text-white border-red-800 cursor-pointer">Relatório (R)</button>
+            <button type="button" onclick="setModoPinturaCrono('LIMPAR')" id="btn-ferramenta-LIMPAR" class="px-2 py-0.5 rounded-md font-bold border bg-white text-slate-600 border-slate-300 hover:bg-slate-100 cursor-pointer">Limpar</button>
           </div>
+          <button type="button" onclick="adicionarLinhaAssuntoCronograma()" class="text-[11px] font-bold text-slate-600 hover:text-senai-red cursor-pointer">+ Novo Assunto</button>
         </div>
       </div>
 
@@ -3430,7 +3387,18 @@
             <label class="block font-bold text-slate-700 mb-1">Nome do Curso *</label>
             <input type="text" id="novoCursoCronoNome" placeholder="Ex: Excel Avançado com Dashboards / Técnico em ADS" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-semibold">
           </div>
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Setor SENAI *</label>
+              <select id="novoCursoCronoSetor" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-2 font-bold">
+                <option value="TI">TI & Multimídia</option>
+                <option value="ELETRO">Eletroeletrônica</option>
+                <option value="METAL">Metalmecânica</option>
+                <option value="MOVELARIA">Movelaria & Madeira</option>
+                <option value="GESTAO">Gestão & Logística</option>
+                <option value="OUTROS">Outros Setores</option>
+              </select>
+            </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">Modalidade *</label>
               <select id="novoCursoCronoTipo" onchange="ajustarRegimeSugeridoNovoCurso()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-2 font-bold">
@@ -3544,13 +3512,41 @@
             </div>
           </div>
           <div>
+            <label class="block font-bold text-slate-700 mb-1">Setor(es) de Atuação no SENAI (pode marcar mais de um):</label>
+            <div id="novoProfSetoresChecks" class="flex flex-wrap gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2"></div>
+          </div>
+          <div>
             <label class="block font-bold text-slate-700 mb-1">Área / Especialidade</label>
-            <input type="text" id="novoProfArea" placeholder="Ex: Áudio e Vídeo / Design / Programação" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2">
+            <input type="text" id="novoProfArea" placeholder="Ex: Áudio e Vídeo / Marcenaria / Soldagem" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2">
           </div>
         </div>
         <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
           <button type="button" onclick="fecharModalCadastrarProfessorRapido()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
           <button type="button" onclick="salvarNovoProfessorRapido()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-user-check mr-1"></i>Cadastrar Professor</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: MEUS SETORES TECNOLÓGICOS SENAI (FILTRO MULTI-SETOR DO DOCENTE) -->
+    <div id="modalMeusSetoresDocente" class="no-print hidden fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Áreas Tecnológicas • SENAI CFP 8.50</div>
+            <h3 class="font-display font-bold text-base">Meus Setores de Atuação</h3>
+          </div>
+          <button type="button" onclick="fecharModalMeusSetoresDocente()" class="text-white/80 hover:text-white text-lg px-2 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-5 space-y-3 text-xs">
+          <p class="text-slate-600 leading-relaxed">Selecione um ou mais <strong>setores do SENAI</strong> em que você leciona. O portal exibirá automaticamente apenas os cursos e UCs dessas áreas.</p>
+          <div id="listaCheckboxesMeusSetores" class="grid grid-cols-1 gap-2"></div>
+        </div>
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-between gap-2">
+          <button type="button" onclick="marcarTodosMeusSetoresModal()" class="text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:underline cursor-pointer">Ver todos os setores</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="fecharModalMeusSetoresDocente()" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
+            <button type="button" onclick="salvarMeusSetoresDocente()" class="px-4 py-1.5 rounded-lg bg-senai-red hover:bg-senai-darkRed text-white text-xs font-extrabold cursor-pointer">Aplicar Setores</button>
+          </div>
         </div>
       </div>
     </div>
@@ -7657,24 +7653,153 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       renderActiveTab();
     }
 
+    const SETORES_SENAI_OFICIAIS = [
+      { id: 'TI', nome: 'TI & Multimídia', icon: 'fa-laptop-code', desc: 'Multimídia, Programação Web, Design Digital, Redes e Software' },
+      { id: 'ELETRO', nome: 'Eletroeletrônica & Automação', icon: 'fa-bolt', desc: 'Eletrotécnica, Mecatrônica, Instalações Elétricas e Robótica' },
+      { id: 'METAL', nome: 'Metalmecânica', icon: 'fa-gears', desc: 'Usinagem, Torno Mecânico, Soldagem MIG/MAG e Manutenção' },
+      { id: 'MOVELARIA', nome: 'Movelaria & Madeira', icon: 'fa-couch', desc: 'Marcenaria, Móveis Planejados, CNC Madeira e Acabamento' },
+      { id: 'GESTAO', nome: 'Gestão & Logística', icon: 'fa-briefcase', desc: 'Administração, Logística, Excel, Qualidade e Processos' },
+      { id: 'OUTROS', nome: 'Outros Setores', icon: 'fa-shapes', desc: 'Alimentos, Vestuário, Construção Civil e demais áreas SENAI' }
+    ];
+
+    function nomeSetorSenai(setorId) {
+      const s = SETORES_SENAI_OFICIAIS.find(x => x.id === setorId);
+      return s ? s.nome : (setorId || 'TI & Multimídia');
+    }
+
+    function inferirSetorPorTexto(texto, setorExplicito) {
+      if (setorExplicito && SETORES_SENAI_OFICIAIS.some(s => s.id === setorExplicito)) return setorExplicito;
+      const t = String(texto || '').toLowerCase();
+      if (t.includes('movel') || t.includes('marcen') || t.includes('madeira')) return 'MOVELARIA';
+      if (t.includes('eletr') || t.includes('mecatr') || t.includes('automa') || t.includes('robót')) return 'ELETRO';
+      if (t.includes('torneir') || t.includes('solda') || t.includes('metal') || t.includes('usinag') || t.includes('mecânic')) return 'METAL';
+      if (t.includes('administr') || t.includes('logíst') || t.includes('gestão empresarial')) return 'GESTAO';
+      if (t.includes('multim') || t.includes('web') || t.includes('design') || t.includes('ti') || t.includes('program') || t.includes('áudio') || t.includes('foto') || t.includes('gamif')) return 'TI';
+      return 'OUTROS';
+    }
+
+    function obterDocenteRegistroAtual() {
+      garantirUcsEDocentesPadrao();
+      const nomeLogado = ((currentUser && currentUser.name) || '').trim().toLowerCase();
+      if (!nomeLogado) return null;
+      return (appData.docentes || []).find(d => (d.nome || '').trim().toLowerCase() === nomeLogado || nomeLogado.includes((d.nome || '').trim().toLowerCase())) || null;
+    }
+
+    function obterSetoresPermitidosUsuarioAtual() {
+      const role = String((currentUser && currentUser.role) || '').toUpperCase();
+      if (role === 'ADMIN' || role === 'COORDENADOR' || role === 'GESTAO') {
+        const docReg = obterDocenteRegistroAtual();
+        if (docReg && Array.isArray(docReg.setores) && docReg.setores.length > 0 && docReg.filtrarPorSetor) {
+          return docReg.setores;
+        }
+        return SETORES_SENAI_OFICIAIS.map(s => s.id);
+      }
+      const docReg = obterDocenteRegistroAtual();
+      if (docReg && Array.isArray(docReg.setores) && docReg.setores.length > 0) {
+        return docReg.setores;
+      }
+      return ['TI'];
+    }
+
+    function atualizarBadgeSetoresHeader() {
+      const el = document.getElementById('textoSetoresHeader');
+      if (!el) return;
+      const setores = obterSetoresPermitidosUsuarioAtual();
+      if (setores.length >= SETORES_SENAI_OFICIAIS.length) {
+        el.textContent = 'Setores: Todos';
+      } else if (setores.length === 1) {
+        el.textContent = `Setor: ${nomeSetorSenai(setores[0])}`;
+      } else {
+        el.textContent = `Setores: ${setores.join(' + ')}`;
+      }
+    }
+
+    function abrirModalMeusSetoresDocente() {
+      const modal = document.getElementById('modalMeusSetoresDocente');
+      const box = document.getElementById('listaCheckboxesMeusSetores');
+      if (!modal || !box) return;
+      const atuais = new Set(obterSetoresPermitidosUsuarioAtual());
+      box.innerHTML = SETORES_SENAI_OFICIAIS.map(s => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${atuais.has(s.id) ? 'border-senai-red bg-red-50/40' : 'border-slate-200 bg-white'} hover:border-senai-red cursor-pointer transition">
+          <input type="checkbox" class="cb-meu-setor-senai mt-0.5 w-4 h-4 accent-red-600 cursor-pointer" value="${s.id}" ${atuais.has(s.id) ? 'checked' : ''}>
+          <div>
+            <div class="font-extrabold text-slate-900 text-xs flex items-center gap-1.5">
+              <i class="fa-solid ${s.icon} text-senai-red text-[11px]"></i> ${s.nome}
+            </div>
+            <div class="text-[11px] text-slate-500">${s.desc}</div>
+          </div>
+        </label>
+      `).join('');
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalMeusSetoresDocente() {
+      document.getElementById('modalMeusSetoresDocente')?.classList.add('hidden');
+    }
+
+    function marcarTodosMeusSetoresModal() {
+      document.querySelectorAll('.cb-meu-setor-senai').forEach(cb => { cb.checked = true; });
+    }
+
+    async function salvarMeusSetoresDocente() {
+      const marcados = Array.from(document.querySelectorAll('.cb-meu-setor-senai:checked')).map(cb => cb.value);
+      if (marcados.length === 0) {
+        alert('Selecione pelo menos um setor tecnológico.');
+        return;
+      }
+      garantirUcsEDocentesPadrao();
+      const nomeLogado = ((currentUser && currentUser.name) || 'Heber Roberto Ferreira').trim();
+      let docReg = obterDocenteRegistroAtual();
+      if (!docReg) {
+        docReg = { nome: nomeLogado, email: (currentUser && currentUser.email) || '', nif: '', area: '', setores: marcados, filtrarPorSetor: true };
+        appData.docentes.push(docReg);
+      } else {
+        docReg.setores = marcados;
+        docReg.filtrarPorSetor = marcados.length < SETORES_SENAI_OFICIAIS.length;
+      }
+
+      cronoSetorFiltroAtivo = marcados.length === 1 ? marcados[0] : 'MEUS_SETORES';
+      saveStateToStorage();
+      fecharModalMeusSetoresDocente();
+      atualizarBadgeSetoresHeader();
+      populateClassSelector();
+
+      // Garante que o curso selecionado no cronograma pertença aos setores marcados
+      const cursosVisiveis = obterListaCursosUnificada();
+      if (cursosVisiveis.length > 0 && !cursosVisiveis.some(c => c.nome.toLowerCase() === String(cronoCursoFiltroAtivo).toLowerCase())) {
+        await selecionarCursoNoCronograma(cursosVisiveis[0].nome);
+      } else {
+        renderSeletorUcsCronograma();
+      }
+      if (typeof renderCursosSenai === 'function') renderCursosSenai();
+    }
+
     function garantirUcsEDocentesPadrao() {
       if (!appData.classes) appData.classes = {};
       if (!appData.classes['praa2_150']) {
         appData.classes['praa2_150'] = JSON.parse(JSON.stringify(PRESET_PRAA2));
       }
+      Object.values(appData.classes).forEach(cls => {
+        if (!cls.setor) cls.setor = inferirSetorPorTexto(`${cls.curso || ''} ${cls.uc || ''}`);
+      });
       if (!Array.isArray(appData.docentes)) {
         appData.docentes = [];
       }
       const nomesExistentes = new Set(appData.docentes.map(d => (d.nome || '').trim().toLowerCase()));
       const baseDocentes = [
-        { nome: 'Heber Roberto Ferreira', email: 'heber.ferreira@docente.senai.br', nif: '1080133', area: 'Design Digital / Front-End / Multimídia' },
-        { nome: 'Rafael Forti Scalfi', email: 'rafael.scalfi@docentes.senai.br', nif: '', area: 'Áudio e Vídeo / Fotografia / Gamificação' },
-        { nome: 'Prof. Bruno', email: '', nif: '1021529', area: 'Tecnologia / Multimídia' }
+        { nome: 'Heber Roberto Ferreira', email: 'heber.ferreira@docente.senai.br', nif: '1080133', area: 'Design Digital / Front-End / Multimídia', setores: ['TI'] },
+        { nome: 'Rafael Forti Scalfi', email: 'rafael.scalfi@docentes.senai.br', nif: '', area: 'Áudio e Vídeo / Fotografia / Gamificação', setores: ['TI'] },
+        { nome: 'Prof. Bruno', email: '', nif: '1021529', area: 'Tecnologia / Multimídia', setores: ['TI'] }
       ];
       baseDocentes.forEach(d => {
         if (!nomesExistentes.has(d.nome.toLowerCase())) {
           appData.docentes.push(d);
           nomesExistentes.add(d.nome.toLowerCase());
+        }
+      });
+      appData.docentes.forEach(d => {
+        if (!Array.isArray(d.setores) || d.setores.length === 0) {
+          d.setores = [inferirSetorPorTexto(d.area || 'TI')];
         }
       });
     }
@@ -7950,8 +8075,16 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
 
     function populateClassSelector() {
       const select = document.getElementById("classSelector");
+      if (!select) return;
       select.innerHTML = "";
-      Object.keys(appData.classes).forEach(id => {
+      const setoresPermitidos = new Set(obterSetoresPermitidosUsuarioAtual());
+      let ids = Object.keys(appData.classes).filter(id => {
+        const cls = appData.classes[id];
+        const setorCls = inferirSetorPorTexto(`${cls.curso || ''} ${cls.uc || ''}`, cls.setor);
+        return setoresPermitidos.has(setorCls);
+      });
+      if (ids.length === 0) ids = Object.keys(appData.classes);
+      ids.forEach(id => {
         const cls = appData.classes[id];
         const opt = document.createElement("option");
         opt.value = id;
@@ -7959,6 +8092,7 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         if (id === appData.activeClassId) opt.selected = true;
         select.appendChild(opt);
       });
+      atualizarBadgeSetoresHeader();
       updateActiveHeaderBadge();
     }
 
@@ -9921,7 +10055,9 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
     function toggleMenuAvaliacoesMsep(event) {
       if (event) event.stopPropagation();
       const menu = document.getElementById('menuAvaliacoesMsepDropdown');
-      if (menu) menu.classList.toggle('hidden');
+      const estavaOculto = menu ? menu.classList.contains('hidden') : false;
+      fecharMenusHeader();
+      if (menu && estavaOculto) menu.classList.remove('hidden');
     }
 
     function fecharMenuAvaliacoesMsep() {
@@ -9929,12 +10065,44 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       if (menu) menu.classList.add('hidden');
     }
 
-    // Listener global para fechar o menu ao clicar fora
+    function toggleMenuFerramentasHeader(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('menuFerramentasHeaderDropdown');
+      const estavaOculto = menu ? menu.classList.contains('hidden') : false;
+      fecharMenusHeader();
+      if (menu && estavaOculto) menu.classList.remove('hidden');
+    }
+
+    function toggleMenuPerfilHeader(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('menuPerfilHeaderDropdown');
+      const estavaOculto = menu ? menu.classList.contains('hidden') : false;
+      fecharMenusHeader();
+      if (menu && estavaOculto) menu.classList.remove('hidden');
+    }
+
+    function toggleMenuMaisCrono(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('menuMaisCronoDropdown');
+      const estavaOculto = menu ? menu.classList.contains('hidden') : false;
+      fecharMenusHeader();
+      if (menu && estavaOculto) menu.classList.remove('hidden');
+    }
+
+    function fecharMenusHeader() {
+      ['menuAvaliacoesMsepDropdown', 'menuFerramentasHeaderDropdown', 'menuPerfilHeaderDropdown', 'menuMaisCronoDropdown'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+    }
+
+    // Listener global para fechar menus dropdown ao clicar fora
     document.addEventListener('click', function(e) {
-      const container = document.getElementById('dropdownAvaliacoesMsepContainer');
-      if (container && !container.contains(e.target)) {
-        fecharMenuAvaliacoesMsep();
-      }
+      const ids = ['dropdownAvaliacoesMsepContainer', 'dropdownFerramentasHeaderContainer', 'dropdownPerfilHeaderContainer', 'dropdownMaisCronoContainer'];
+      const clicouDentro = ids.some(id => {
+        const el = document.getElementById(id);
+        return el && el.contains(e.target);
+      });
+      if (!clicouDentro) fecharMenusHeader();
     });
 
     function abrirModalAvaliacaoDiagnostica() {
@@ -13640,16 +13808,16 @@ Instruções do Sistema:
           switchModule('planejamento');
         }
 
-        // Quick Controls
-        const quickControls = document.getElementById('quickControlsBar');
-        if (quickControls) {
-          Array.from(quickControls.children).forEach(child => {
-            if (child.tagName === 'BUTTON' && !child.innerHTML.includes('Sair') && child.id !== 'btnNavbarAlterarSenha') {
-              if (isStudent) child.classList.add('hidden');
-              else child.classList.remove('hidden');
-            }
-          });
-        }
+        // Quick Controls (esconde Avaliações MSEP e Ferramentas para Alunos)
+        ['dropdownAvaliacoesMsepContainer', 'dropdownFerramentasHeaderContainer', 'btnSetorAtivoHeader'].forEach(cid => {
+          const el = document.getElementById(cid);
+          if (!el) return;
+          if (isStudent) el.classList.add('hidden');
+          else el.classList.remove('hidden');
+        });
+        if (typeof atualizarBadgeSetoresHeader === 'function') atualizarBadgeSetoresHeader();
+        if (typeof populateClassSelector === 'function') populateClassSelector();
+        if (typeof renderSeletorUcsCronograma === 'function') renderSeletorUcsCronograma();
 
         // Timesheet Views
         const painelDocente = document.getElementById('painelProjetosDocente');
@@ -13826,10 +13994,33 @@ Instruções do Sistema:
         id: 'fic-soldador-mag',
         nome: 'Soldador no Processo MIG/MAG',
         tipo: 'FIC',
+        setor: 'METAL',
         carga_horaria: 180,
         descricao: 'Formação Inicial e Continuada para união de metais ferrosos e não ferrosos com gás inerte e ativo.',
         ucs_padrao: [
           { id: 'fic-sol-01', nome: 'Soldagem MIG/MAG em Aço Carbono (180h)' }
+        ]
+      },
+      {
+        id: 'fic-marceneiro-moveis',
+        nome: 'Marceneiro de Móveis Planejados',
+        tipo: 'FIC',
+        setor: 'MOVELARIA',
+        carga_horaria: 160,
+        descricao: 'Formação Inicial e Continuada para projeto, corte, usinagem e montagem de móveis planejados em MDF/MDP.',
+        ucs_padrao: [
+          { id: 'fic-mov-01', nome: 'Projeto e Fabricação de Móveis Planejados (160h)' }
+        ]
+      },
+      {
+        id: 'fic-assistente-adm',
+        nome: 'Assistente Administrativo',
+        tipo: 'FIC',
+        setor: 'GESTAO',
+        carga_horaria: 160,
+        descricao: 'Formação Inicial e Continuada voltada a rotinas administrativas, planilhas e controle de processos.',
+        ucs_padrao: [
+          { id: 'fic-gest-01', nome: 'Rotinas Administrativas e Controle de Processos (160h)' }
         ]
       }
     ];
@@ -13872,7 +14063,10 @@ Instruções do Sistema:
       const container = document.getElementById('gridCursosSenai');
       if (!container) return;
 
+      const setoresPermitidos = new Set(typeof obterSetoresPermitidosUsuarioAtual === 'function' ? obterSetoresPermitidosUsuarioAtual() : ['TI', 'ELETRO', 'METAL', 'MOVELARIA', 'GESTAO', 'OUTROS']);
       const cursos = (appData.cursos || CURSOS_SENAI_FALLBACK).filter(c => {
+        const setorC = typeof inferirSetorPorTexto === 'function' ? inferirSetorPorTexto(`${c.nome || ''} ${c.descricao || ''}`, c.setor) : 'TI';
+        if (!setoresPermitidos.has(setorC)) return false;
         if (filtroModalidadeCursoAtual === 'TODOS') return true;
         return c.tipo === filtroModalidadeCursoAtual;
       });
@@ -15678,40 +15872,67 @@ Instruções do Sistema:
       cronoUltimaTurmaInputsSinc = crono.id_turma;
     }
 
+    let cronoSetorFiltroAtivo = 'MEUS_SETORES';
     let cronoCursoFiltroAtivo = 'Técnico em Multimídia';
 
-    function obterListaCursosUnificada() {
+    function obterListaCursosUnificada(respeitarSetorUsuario = true) {
+      const setoresPermitidos = new Set(obterSetoresPermitidosUsuarioAtual());
       const map = new Map();
       // 1. Cursos já presentes em appData.classes (UCs cadastradas)
       Object.values(appData.classes || {}).forEach(cls => {
         const nome = (cls.curso || 'Técnico em Multimídia').trim();
+        const setor = inferirSetorPorTexto(`${nome} ${cls.uc || ''}`, cls.setor);
         if (!map.has(nome.toLowerCase())) {
           const isFic = nome.toLowerCase().includes('fic');
           map.set(nome.toLowerCase(), {
             nome,
+            setor,
             tipo: cls.tipoCurso || (isFic ? 'FIC' : 'TECNICO'),
             regime: cls.regimePadrao || (isFic ? 'mensal' : 'semestral'),
             ucsPadrao: []
           });
         }
       });
-      // 2. Cursos do catálogo oficial SENAI (appData.cursos / CURSOS_SENAI_FALLBACK)
-      const catalogo = (Array.isArray(appData.cursos) && appData.cursos.length > 0) ? appData.cursos : (typeof CURSOS_SENAI_FALLBACK !== 'undefined' ? CURSOS_SENAI_FALLBACK : []);
+      // 2. Cursos do catálogo oficial SENAI (combina banco + fallback para incluir Movelaria/Gestão sempre)
+      const catalogoBanco = Array.isArray(appData.cursos) ? appData.cursos : [];
+      const catalogoFallback = typeof CURSOS_SENAI_FALLBACK !== 'undefined' ? CURSOS_SENAI_FALLBACK : [];
+      const catalogo = [...catalogoBanco, ...catalogoFallback];
       catalogo.forEach(c => {
         const nome = (c.nome || '').trim();
         if (!nome) return;
         const tipo = String(c.tipo || 'TECNICO').toUpperCase();
+        const setor = inferirSetorPorTexto(`${nome} ${c.descricao || ''}`, c.setor);
         const regime = c.regime || (tipo === 'FIC' ? 'mensal' : (tipo === 'CAI' ? 'semestral' : 'anual'));
         const ucs = Array.isArray(c.ucs_padrao) ? c.ucs_padrao : (typeof c.ucs_padrao === 'string' ? JSON.parse(c.ucs_padrao || '[]') : []);
         if (!map.has(nome.toLowerCase())) {
-          map.set(nome.toLowerCase(), { id: c.id, nome, tipo, regime, carga_horaria: c.carga_horaria, ucsPadrao: ucs });
+          map.set(nome.toLowerCase(), { id: c.id, nome, setor, tipo, regime, carga_horaria: c.carga_horaria, ucsPadrao: ucs });
         } else {
           const ex = map.get(nome.toLowerCase());
           ex.tipo = ex.tipo || tipo;
+          ex.setor = ex.setor || setor;
           if (!ex.ucsPadrao.length && ucs.length) ex.ucsPadrao = ucs;
         }
       });
-      return Array.from(map.values());
+      const todos = Array.from(map.values());
+      if (!respeitarSetorUsuario) return todos;
+      return todos.filter(c => {
+        if (!setoresPermitidos.has(c.setor)) return false;
+        if (cronoSetorFiltroAtivo && cronoSetorFiltroAtivo !== 'MEUS_SETORES' && cronoSetorFiltroAtivo !== 'TODOS') {
+          return c.setor === cronoSetorFiltroAtivo;
+        }
+        return true;
+      });
+    }
+
+    async function selecionarSetorNoCronograma(setorId) {
+      cronoSetorFiltroAtivo = setorId || 'MEUS_SETORES';
+      const cursos = obterListaCursosUnificada(true);
+      if (cursos.length > 0) {
+        await selecionarCursoNoCronograma(cursos[0].nome);
+      } else {
+        cronoCursoFiltroAtivo = 'TODOS';
+        renderSeletorUcsCronograma();
+      }
     }
 
     function garantirUcsDoCursoNoEstado(cursoObj) {
@@ -15736,6 +15957,7 @@ Instruções do Sistema:
             escola: 'SENAI EUCLIDES FACCHINI CFP-8.50',
             docentes: elaborador,
             curso: cursoObj.nome,
+            setor: cursoObj.setor || inferirSetorPorTexto(cursoObj.nome),
             tipoCurso: cursoObj.tipo,
             regimePadrao: cursoObj.regime,
             modulo: cursoObj.tipo === 'FIC' ? 'Qualificação FIC' : 'Específico',
@@ -15812,6 +16034,7 @@ Instruções do Sistema:
 
     async function salvarNovoCursoCronograma() {
       const nome = (document.getElementById('novoCursoCronoNome')?.value || '').trim();
+      const setor = document.getElementById('novoCursoCronoSetor')?.value || 'TI';
       const tipo = document.getElementById('novoCursoCronoTipo')?.value || 'TECNICO';
       const regime = document.getElementById('novoCursoCronoRegime')?.value || 'semestral';
       const ch = parseInt(document.getElementById('novoCursoCronoCh')?.value, 10) || 160;
@@ -15823,15 +16046,22 @@ Instruções do Sistema:
         return;
       }
 
+      // Garante que o setor do novo curso também fique habilitado para o docente atual
+      const docReg = obterDocenteRegistroAtual();
+      if (docReg && Array.isArray(docReg.setores) && !docReg.setores.includes(setor)) {
+        docReg.setores.push(setor);
+      }
+
       const cursoId = `curso-${Date.now()}`;
       const ucId = `${ucSigla.toLowerCase().replace(/[^a-z0-9]/g, '')}_${ch}_${Date.now().toString().slice(-3)}`;
       const novoCursoObj = {
         id: cursoId,
         nome,
+        setor,
         tipo,
         regime,
         carga_horaria: ch,
-        descricao: `Curso ${tipo} (${regime.toUpperCase()}) cadastrado no planejamento SENAI.`,
+        descricao: `Curso ${tipo} (${nomeSetorSenai(setor)} — ${regime.toUpperCase()}) cadastrado no planejamento SENAI.`,
         ucs_padrao: [{ id: ucId, sigla: ucSigla, nome: `${ucNome} (${ch}h)` }]
       };
 
@@ -15870,14 +16100,29 @@ Instruções do Sistema:
       const activeId = appData.activeClassId;
       const activeClass = appData.classes[activeId];
 
-      // Popula seletor de Curso (1. Selecione o Curso)
-      const cursos = obterListaCursosUnificada();
+      // Popula seletor de Setor (somente os setores em que o docente atua)
+      const setoresUsuario = obterSetoresPermitidosUsuarioAtual();
+      const selSetor = document.getElementById('cronoFiltroSetorSelect');
+      if (selSetor) {
+        if (cronoSetorFiltroAtivo !== 'MEUS_SETORES' && !setoresUsuario.includes(cronoSetorFiltroAtivo)) {
+          cronoSetorFiltroAtivo = setoresUsuario.length === 1 ? setoresUsuario[0] : 'MEUS_SETORES';
+        }
+        const optTodos = setoresUsuario.length > 1
+          ? `<option value="MEUS_SETORES" ${cronoSetorFiltroAtivo === 'MEUS_SETORES' ? 'selected' : ''}>Meus Setores (${setoresUsuario.length})</option>`
+          : '';
+        selSetor.innerHTML = optTodos + setoresUsuario.map(sid =>
+          `<option value="${sid}" ${cronoSetorFiltroAtivo === sid ? 'selected' : ''}>Setor: ${nomeSetorSenai(sid)}</option>`
+        ).join('');
+      }
+
+      // Popula seletor de Curso filtrado pelos setores do docente
+      const cursos = obterListaCursosUnificada(true);
       const selCurso = document.getElementById('cronoFiltroCursoSelect');
       if (selCurso) {
         if (cronoCursoFiltroAtivo !== 'TODOS' && !cursos.some(c => c.nome.toLowerCase() === cronoCursoFiltroAtivo.toLowerCase())) {
-          cronoCursoFiltroAtivo = (activeClass && activeClass.curso) || 'TODOS';
+          cronoCursoFiltroAtivo = cursos.length > 0 ? cursos[0].nome : 'TODOS';
         }
-        selCurso.innerHTML = `<option value="TODOS" ${cronoCursoFiltroAtivo === 'TODOS' ? 'selected' : ''}>Todos os Cursos (${Object.keys(appData.classes).length} UCs)</option>` +
+        selCurso.innerHTML = `<option value="TODOS" ${cronoCursoFiltroAtivo === 'TODOS' ? 'selected' : ''}>Todos os Cursos do Setor</option>` +
           cursos.map(c => {
             const sel = cronoCursoFiltroAtivo.toLowerCase() === c.nome.toLowerCase() ? 'selected' : '';
             const regTxt = c.regime === 'mensal' ? 'Mensal' : (c.regime === 'anual' ? 'Anual' : 'Semestral');
@@ -15905,7 +16150,13 @@ Instruções do Sistema:
         gestao255: 'GESTÃO'
       };
 
+      const setoresPermitidosSet = new Set(obterSetoresPermitidosUsuarioAtual());
       const entriesFiltradas = Object.entries(appData.classes).filter(([, cls]) => {
+        const setorCls = inferirSetorPorTexto(`${cls.curso || ''} ${cls.uc || ''}`, cls.setor);
+        if (!setoresPermitidosSet.has(setorCls)) return false;
+        if (cronoSetorFiltroAtivo && cronoSetorFiltroAtivo !== 'MEUS_SETORES' && cronoSetorFiltroAtivo !== 'TODOS' && setorCls !== cronoSetorFiltroAtivo) {
+          return false;
+        }
         if (cronoCursoFiltroAtivo === 'TODOS') return true;
         return (cls.curso || '').trim().toLowerCase() === cronoCursoFiltroAtivo.toLowerCase();
       });
@@ -22697,6 +22948,16 @@ Instruções do Sistema:
     }
 
     function abrirModalCadastrarProfessorRapido() {
+      const boxSet = document.getElementById('novoProfSetoresChecks');
+      if (boxSet) {
+        const padrao = obterSetoresPermitidosUsuarioAtual();
+        boxSet.innerHTML = SETORES_SENAI_OFICIAIS.map(s => `
+          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold cursor-pointer hover:border-indigo-500">
+            <input type="checkbox" class="cb-novo-prof-setor accent-indigo-600" value="${s.id}" ${padrao.includes(s.id) ? 'checked' : ''}>
+            <span>${s.nome}</span>
+          </label>
+        `).join('');
+      }
       document.getElementById('modalCadastrarProfessorRapido')?.classList.remove('hidden');
     }
 
@@ -22709,6 +22970,8 @@ Instruções do Sistema:
       const email = (document.getElementById('novoProfEmail')?.value || '').trim();
       const nif = (document.getElementById('novoProfNif')?.value || '').trim();
       const area = (document.getElementById('novoProfArea')?.value || 'Docente SENAI').trim();
+      const setoresMarcados = Array.from(document.querySelectorAll('.cb-novo-prof-setor:checked')).map(c => c.value);
+      const setores = setoresMarcados.length > 0 ? setoresMarcados : ['TI'];
 
       if (!nome) {
         alert('Informe o nome completo do professor.');
@@ -22716,9 +22979,13 @@ Instruções do Sistema:
       }
 
       garantirUcsEDocentesPadrao();
-      const jaExiste = appData.docentes.some(d => (d.nome || '').trim().toLowerCase() === nome.toLowerCase());
-      if (!jaExiste) {
-        appData.docentes.push({ nome, email, nif, area });
+      const existente = appData.docentes.find(d => (d.nome || '').trim().toLowerCase() === nome.toLowerCase());
+      if (!existente) {
+        appData.docentes.push({ nome, email, nif, area, setores });
+      } else {
+        existente.setores = setores;
+        if (email) existente.email = email;
+        if (area) existente.area = area;
       }
 
       // Também registra na lista de usuários do sistema para poder fazer login
