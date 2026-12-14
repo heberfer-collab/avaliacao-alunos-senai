@@ -7599,6 +7599,10 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       renderActiveTab();
       if (tabId === 'admin') {
         carregarUsuarios();
+      } else if ((tabId === 'cronograma' || tabId === 'diario') && typeof carregarCronogramaTurma === 'function') {
+        if (!cronoDadosTurma || cronoDadosTurma.id_turma !== appData.activeClassId) {
+          carregarCronogramaTurma();
+        }
       }
     }
 
@@ -21629,6 +21633,7 @@ Instruções do Sistema:
       try { carregarProjetos(); } catch(e) { console.error("carregarProjetos:", e); }
       try { carregarTimesheets(); } catch(e) { console.error("carregarTimesheets:", e); }
       try { carregarCursosSenai(); } catch(e) { console.error("carregarCursosSenai:", e); }
+      try { if (typeof carregarCronogramaTurma === 'function') carregarCronogramaTurma(); } catch(e) { console.error("carregarCronogramaTurma:", e); }
       try { carregarAtividadesDoServidor(); } catch(e) { console.error("carregarAtividadesDoServidor:", e); }
       try { carregarDadosAuditoriaMIGAE(); } catch(e) { console.error("carregarDadosAuditoriaMIGAE:", e); }
       try { carregarCamposAlocacaoRapidaGestao(); } catch(e) { console.error("carregarCamposAlocacaoRapidaGestao:", e); }
