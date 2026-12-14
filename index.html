@@ -2883,8 +2883,8 @@
             <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Aplica início, término, feriados, dias a compensar e sábados de compensação diretamente no Cronograma FR 93 da turma ativa">
               <i class="fa-solid fa-link text-amber-300"></i> Aplicar no Cronograma FR 93 & Diário
             </button>
-            <button type="button" onclick="gerarCronogramasMultimidia2027(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Gera e salva automaticamente os 3 cronogramas 2027 do Técnico em Multimídia: FDD (375h), FTDI (75h) e PRAA1 (150h)">
-              <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> Pacote 2027 (FDD + FTDI + PRAA1)
+            <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Selecione quais UCs gerar e salvar automaticamente para 2027 (FDD, FTDI, PRAA1 ou outras UCs cadastradas)">
+              <i class="fa-solid fa-list-check text-amber-200"></i> Gerar por UCs (2027)
             </button>
             <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-senai-red text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-print"></i> Imprimir Mod. 370
@@ -3025,8 +3025,8 @@
             <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer" title="Importa Início, Término, Feriados, Dias a Compensar e Sábados de Compensação do Calendário Escolar Mod. 370">
               <i class="fa-solid fa-calendar-days text-senai-red"></i> Usar Calendário Escolar
             </button>
-            <button type="button" onclick="gerarCronogramasMultimidia2027(true)" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Gera automaticamente os 3 cronogramas 2027 (FDD 375h, FTDI 75h e PRAA1 150h) alinhados ao Calendário CFP 8.50">
-              <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> Pacote 2027 (FDD+FTDI+PRAA1)
+            <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Escolha exatamente quais UCs deseja gerar no Cronograma FR 93 alinhado ao Calendário Escolar 2027">
+              <i class="fa-solid fa-list-check text-amber-200"></i> Gerar por UCs (2027)
             </button>
             <button type="button" onclick="sincronizarAssuntosComPlanoEnsino()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Importa as Situações de Aprendizagem do Plano de Ensino da UC">
               <i class="fa-solid fa-rotate"></i> Sincronizar Plano
@@ -3037,6 +3037,21 @@
             <button type="button" onclick="imprimirCronogramaOficial()" class="bg-slate-900 hover:bg-senai-red text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-print"></i> Imprimir FR 93 (A4 Paisagem)
             </button>
+          </div>
+        </div>
+
+        <!-- Seletor Rápido de Unidades Curriculares (UCs) direto no Cronograma -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-layer-group text-senai-red"></i> Selecione a Unidade Curricular (UC) para consultar ou editar:
+            </span>
+            <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="text-[11px] font-extrabold text-teal-700 hover:text-teal-900 hover:underline flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-sliders"></i> Selecionar várias UCs para gerar em lote →
+            </button>
+          </div>
+          <div id="cronoSeletorUcsBar" class="flex flex-wrap items-center gap-2">
+            <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
           </div>
         </div>
 
@@ -3318,6 +3333,48 @@
       </div>
 
     </section>
+
+    <!-- MODAL: GERAR CRONOGRAMA FR 93 POR UCs SELECIONADAS (2027) -->
+    <div id="modalGerarCronogramaUcs2027" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Calendário Escolar CFP 8.50 • Mod. 370 (2027)</div>
+            <h3 class="font-display font-bold text-base">Selecionar Unidades Curriculares (UCs) para Gerar Cronograma FR 93</h3>
+          </div>
+          <button type="button" onclick="fecharModalGerarCronogramaUcs()" class="text-slate-300 hover:text-white text-lg px-2 py-1 cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 text-xs">
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-blue-900 flex flex-wrap items-center justify-between gap-2">
+            <span><i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>Marque apenas as UCs que deseja gerar/atualizar agora. Os feriados e dias a compensar do <strong>Mod. 370 (2027)</strong> serão pulados automaticamente.</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="marcarTodasUcsModalCrono(true)" class="text-[11px] font-extrabold text-blue-700 hover:underline cursor-pointer">Marcar todas</button>
+              <span class="text-blue-300">|</span>
+              <button type="button" onclick="marcarTodasUcsModalCrono(false)" class="text-[11px] font-bold text-slate-600 hover:underline cursor-pointer">Desmarcar</button>
+            </div>
+          </div>
+
+          <div id="listaUcsModalGerarCrono" class="space-y-2.5">
+            <!-- Populado dinamicamente via abrirModalGerarCronogramaUcs() -->
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <span id="resumoSelecaoModalUcs" class="text-xs font-bold text-slate-700">3 UCs selecionadas</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="fecharModalGerarCronogramaUcs()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
+              Cancelar
+            </button>
+            <button type="button" onclick="confirmarGerarCronogramasUcsSelecionadas()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> Gerar & Sincronizar Selecionadas
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- ========================================== -->
     <!-- TAB: CATÁLOGO DE CURSOS SENAI (FIC, TÉCNICO, CAI) -->
@@ -15322,6 +15379,85 @@ Instruções do Sistema:
       return null;
     }
 
+    let cronoUltimaTurmaInputsSinc = null;
+
+    function sincronizarInputsFormularioCronograma(crono) {
+      if (!crono) return;
+      const meta = (crono.matriz_aulas && crono.matriz_aulas.meta) || {};
+      const regimeVal = crono.regime || meta.regime || 'semestral';
+      const feriadosVal = crono.feriados !== undefined ? crono.feriados : (meta.feriados || '');
+      const qaDiaVal = crono.qa_por_dia || meta.qa_por_dia || (crono.matriz_aulas?.dias?.[0]?.qa) || 5;
+      crono.regime = regimeVal;
+      crono.feriados = feriadosVal;
+      crono.qa_por_dia = qaDiaVal;
+      if (!crono.planos_aula && crono.matriz_aulas && crono.matriz_aulas.planos_aula) {
+        crono.planos_aula = crono.matriz_aulas.planos_aula;
+      }
+
+      const elReg = document.getElementById('cronoRegimeCurso');
+      const elSem = document.getElementById('cronoSemestre');
+      const elDoc = document.getElementById('cronoDocente');
+      const elIni = document.getElementById('cronoDataInicio');
+      const elFim = document.getElementById('cronoDataFim');
+      const elFer = document.getElementById('cronoFeriados');
+      const elQa = document.getElementById('cronoQaPorAula');
+
+      if (elReg) elReg.value = regimeVal;
+      if (elSem && crono.semestre) elSem.value = crono.semestre;
+      if (elDoc && crono.docente_titular) elDoc.value = crono.docente_titular;
+      if (elIni && crono.data_inicio) elIni.value = crono.data_inicio;
+      if (elFim && crono.data_fim) elFim.value = crono.data_fim;
+      if (elFer) elFer.value = feriadosVal;
+      if (elQa) elQa.value = qaDiaVal;
+      marcarCheckboxesDiasSemanaCrono(crono.dias_semana || '3');
+      cronoUltimaTurmaInputsSinc = crono.id_turma;
+    }
+
+    function renderSeletorUcsCronograma() {
+      const container = document.getElementById('cronoSeletorUcsBar');
+      if (!container || !appData || !appData.classes) return;
+      const activeId = appData.activeClassId;
+      const siglasPadrao = {
+        fdd375: 'FDD',
+        foto75: 'FTDI',
+        audiovideo300: 'PRAA1',
+        gamificacao195: 'GAMIF',
+        gestao255: 'GESTÃO'
+      };
+      container.innerHTML = Object.entries(appData.classes).map(([id, cls]) => {
+        const isAtiva = id === activeId;
+        const cronoUc = (appData.cronogramas && appData.cronogramas[id]) || null;
+        const diasUc = cronoUc?.matriz_aulas?.dias || [];
+        const qaUc = diasUc.reduce((s, d) => s + (d?.qa || 0), 0);
+        const sigla = siglasPadrao[id] || id.toUpperCase().slice(0, 8);
+        const badgeStatus = qaUc > 0
+          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isAtiva ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}">${qaUc}a • ${(qaUc * 0.75).toFixed(0)}h</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isAtiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${cls.chUC || 'Configurar'}</span>`;
+        const btnCls = isAtiva
+          ? 'bg-senai-red text-white border-senai-red shadow-sm ring-2 ring-red-200'
+          : 'bg-white hover:bg-red-50 text-slate-800 border-slate-300 hover:border-senai-red';
+        return `
+          <button type="button" onclick="selecionarUcNoCronograma('${id}')" class="px-3 py-1.5 rounded-xl border text-left transition flex items-center gap-2 cursor-pointer ${btnCls}">
+            <span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${isAtiva ? 'bg-black/20 text-white' : 'bg-slate-100 text-slate-700'}">${sigla}</span>
+            <span class="text-xs font-bold truncate max-w-[180px]" title="${cls.uc}">${cls.uc}</span>
+            ${badgeStatus}
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function selecionarUcNoCronograma(classId) {
+      if (!classId || !appData.classes[classId]) return;
+      appData.activeClassId = classId;
+      const sel = document.getElementById('classSelector');
+      if (sel) sel.value = classId;
+      cronoUltimaTurmaInputsSinc = null;
+      saveStateToStorage();
+      updateActiveHeaderBadge();
+      await carregarCronogramaTurma();
+      renderActiveTab();
+    }
+
     async function carregarCronogramaTurma() {
       const turmaId = appData.activeClassId;
       if (!appData.cronogramas) appData.cronogramas = {};
@@ -15362,39 +15498,7 @@ Instruções do Sistema:
 
       if (cronoDadosTurma && cronoDadosTurma.id_turma === turmaId) {
         appData.cronogramas[turmaId] = cronoDadosTurma;
-        const meta = (cronoDadosTurma.matriz_aulas && cronoDadosTurma.matriz_aulas.meta) || {};
-        const regimeVal = cronoDadosTurma.regime || meta.regime;
-        const feriadosVal = cronoDadosTurma.feriados !== undefined ? cronoDadosTurma.feriados : meta.feriados;
-        const qaDiaVal = cronoDadosTurma.qa_por_dia || meta.qa_por_dia;
-        if (regimeVal) cronoDadosTurma.regime = regimeVal;
-        if (feriadosVal !== undefined) cronoDadosTurma.feriados = feriadosVal;
-        if (qaDiaVal) cronoDadosTurma.qa_por_dia = qaDiaVal;
-        if (!cronoDadosTurma.planos_aula && cronoDadosTurma.matriz_aulas && cronoDadosTurma.matriz_aulas.planos_aula) {
-          cronoDadosTurma.planos_aula = cronoDadosTurma.matriz_aulas.planos_aula;
-        }
-
-        if (cronoDadosTurma.regime && document.getElementById('cronoRegimeCurso')) {
-          document.getElementById('cronoRegimeCurso').value = cronoDadosTurma.regime;
-        }
-        if (cronoDadosTurma.semestre && document.getElementById('cronoSemestre')) {
-          document.getElementById('cronoSemestre').value = cronoDadosTurma.semestre;
-        }
-        if (cronoDadosTurma.docente_titular && document.getElementById('cronoDocente')) {
-          document.getElementById('cronoDocente').value = cronoDadosTurma.docente_titular;
-        }
-        if (cronoDadosTurma.data_inicio && document.getElementById('cronoDataInicio')) {
-          document.getElementById('cronoDataInicio').value = cronoDadosTurma.data_inicio;
-        }
-        if (cronoDadosTurma.data_fim && document.getElementById('cronoDataFim')) {
-          document.getElementById('cronoDataFim').value = cronoDadosTurma.data_fim;
-        }
-        if (cronoDadosTurma.feriados !== undefined && document.getElementById('cronoFeriados')) {
-          document.getElementById('cronoFeriados').value = cronoDadosTurma.feriados;
-        }
-        if (cronoDadosTurma.qa_por_dia && document.getElementById('cronoQaPorAula')) {
-          document.getElementById('cronoQaPorAula').value = cronoDadosTurma.qa_por_dia;
-        }
-        marcarCheckboxesDiasSemanaCrono(cronoDadosTurma.dias_semana || '3');
+        sincronizarInputsFormularioCronograma(cronoDadosTurma);
       }
 
       atualizarBadgeGovernancaCronograma();
@@ -15724,6 +15828,10 @@ Instruções do Sistema:
 
         const activeClass = getActiveClass();
         const crono = getCronogramaDaTurmaAtiva();
+        if (crono && cronoUltimaTurmaInputsSinc !== crono.id_turma) {
+          sincronizarInputsFormularioCronograma(crono);
+        }
+        renderSeletorUcsCronograma();
         const todosDias = (crono && crono.matriz_aulas && crono.matriz_aulas.dias) ? crono.matriz_aulas.dias : [];
         const qtdSem1 = todosDias.filter(d => d && d.mesIdx <= 5).length;
         const qtdSem2 = todosDias.filter(d => d && d.mesIdx >= 6).length;
@@ -21732,9 +21840,194 @@ Instruções do Sistema:
           `• FDD (fdd375): ${pacote.fdd375.matriz_aulas.dias.length} encontros | ${qaFdd} aulas (${qaFdd * 0.75}h) — 25/01 a 23/08/2027\n` +
           `• FTDI (foto75): ${pacote.foto75.matriz_aulas.dias.length} encontros | ${qaFtdi} aulas (${qaFtdi * 0.75}h) — 24/08 a 09/11/2027\n` +
           `• PRAA1 (audiovideo300): ${pacote.audiovideo300.matriz_aulas.dias.length} encontros | ${qaPraa1} aulas (${qaPraa1 * 0.75}h) — 24/08 a 14/12/2027\n\n` +
-          `Troque a UC no seletor do topo para ver cada Cronograma FR 93 e seu respectivo Diário Sequencial!`
+          `Use os botões de UC no topo do Cronograma para alternar entre elas!`
         );
       }
+    }
+
+    // =========================================================================
+    // MODAL DE SELEÇÃO DE UCs PARA GERAÇÃO EM LOTE (2027 — CFP 8.50)
+    // =========================================================================
+    function abrirModalGerarCronogramaUcs() {
+      const modal = document.getElementById('modalGerarCronogramaUcs2027');
+      const lista = document.getElementById('listaUcsModalGerarCrono');
+      if (!modal || !lista) return;
+
+      const presetsOficiais = {
+        fdd375: { marcado: true, sigla: 'FDD', resumo: '375h (500a) • Seg & Qui (10a/dia) • 25/01 a 21/06 + 26/07 a 23/08/2027', ini: '2027-01-25', fim: '2027-08-23', dias: '1,4', qa: 10, oficial: true },
+        foto75: { marcado: true, sigla: 'FTDI', resumo: '75h (100a) • Ter & Qui (5a/dia) • 24/08 a 09/11/2027', ini: '2027-08-24', fim: '2027-11-09', dias: '2,4', qa: 5, oficial: true },
+        audiovideo300: { marcado: true, sigla: 'PRAA1', resumo: '150h (200a) • Ter & Qui (5a até 09/11 → 10a de 11/11 a 14/12/2027)', ini: '2027-08-24', fim: '2027-12-14', dias: '2,4', qa: 5, oficial: true }
+      };
+
+      const classesEntries = Object.entries(appData.classes || {});
+      lista.innerHTML = classesEntries.map(([id, cls]) => {
+        const p = presetsOficiais[id] || {
+          marcado: false,
+          sigla: id.toUpperCase().slice(0, 8),
+          resumo: `${cls.chUC || 'CH padrão'} • Personalizável (pula feriados Mod. 370)`,
+          ini: '2027-01-25',
+          fim: '2027-06-23',
+          dias: '1,4',
+          qa: 10,
+          oficial: false
+        };
+        return `
+          <div class="border ${p.marcado ? 'border-teal-300 bg-teal-50/40' : 'border-slate-200 bg-white'} rounded-xl p-3 space-y-2 transition">
+            <label class="flex items-start justify-between gap-3 cursor-pointer">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" class="cb-modal-uc-2027 mt-0.5 w-4 h-4 accent-teal-600 cursor-pointer" value="${id}" ${p.marcado ? 'checked' : ''} onchange="atualizarResumoSelecaoModalUcs()">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-black">${p.sigla}</span>
+                    <span class="font-extrabold text-slate-900 text-xs">${cls.uc}</span>
+                    <span class="text-[10px] font-bold text-slate-500">(${cls.chUC || ''})</span>
+                    ${p.oficial ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">Preset 2027 CFP 8.50</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">${p.resumo}</div>
+                </div>
+              </div>
+            </label>
+            ${!p.oficial ? `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-6 pt-1 text-[11px]">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Início</label>
+                  <input type="date" id="modalUcIni-${id}" value="${p.ini}" class="w-full bg-white border border-slate-300 rounded px-1.5 py-1 text-[11px]">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Término</label>
+                  <input type="date" id="modalUcFim-${id}" value="${p.fim}" class="w-full bg-white border border-slate-300 rounded px-1.5 py-1 text-[11px]">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Dias (1=Seg..6=Sáb)</label>
+                  <input type="text" id="modalUcDias-${id}" value="${p.dias}" placeholder="ex: 1,4" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-[11px] font-mono">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">QA/Dia (45 min)</label>
+                  <input type="number" id="modalUcQa-${id}" value="${p.qa}" min="1" max="12" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-[11px] font-bold">
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      atualizarResumoSelecaoModalUcs();
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalGerarCronogramaUcs() {
+      document.getElementById('modalGerarCronogramaUcs2027')?.classList.add('hidden');
+    }
+
+    function marcarTodasUcsModalCrono(marcar) {
+      document.querySelectorAll('.cb-modal-uc-2027').forEach(cb => { cb.checked = Boolean(marcar); });
+      atualizarResumoSelecaoModalUcs();
+    }
+
+    function atualizarResumoSelecaoModalUcs() {
+      const cbs = Array.from(document.querySelectorAll('.cb-modal-uc-2027:checked'));
+      const el = document.getElementById('resumoSelecaoModalUcs');
+      if (el) {
+        el.textContent = cbs.length === 0
+          ? 'Nenhuma UC selecionada'
+          : `${cbs.length} UC${cbs.length > 1 ? 's' : ''} selecionada${cbs.length > 1 ? 's' : ''}`;
+      }
+    }
+
+    async function confirmarGerarCronogramasUcsSelecionadas() {
+      const selecionadas = Array.from(document.querySelectorAll('.cb-modal-uc-2027:checked')).map(cb => cb.value);
+      if (selecionadas.length === 0) {
+        alert('Selecione pelo menos uma Unidade Curricular (UC) para gerar.');
+        return;
+      }
+
+      garantirCalendariosEscolares();
+      const pacoteOficial = construirCronogramasMultimidia2027();
+      const feriadosSet = obterFeriadosOficiais2027Set();
+      const feriadosListaBr = Array.from(feriadosSet).sort().map(formatarDataBr).join(', ');
+      const elaborador = (currentUser && currentUser.name) || 'Heber Roberto Ferreira';
+      const perfil = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'coordenador')) ? 'Coordenador' : 'Docente';
+      if (!appData.cronogramas) appData.cronogramas = {};
+
+      const resumoLinhas = [];
+      for (const id of selecionadas) {
+        let crono = pacoteOficial[id];
+        if (!crono) {
+          const cls = appData.classes[id] || { uc: id, chUC: '60 horas', projetos: [], conhecimentos: [] };
+          const ini = document.getElementById(`modalUcIni-${id}`)?.value || '2027-01-25';
+          const fim = document.getElementById(`modalUcFim-${id}`)?.value || '2027-06-23';
+          const diasStr = document.getElementById(`modalUcDias-${id}`)?.value || '1,4';
+          const diasArr = diasStr.split(',').map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n >= 1 && n <= 6);
+          const qaDia = parseInt(document.getElementById(`modalUcQa-${id}`)?.value, 10) || 10;
+          const diasGer = listarEncontrosPorFaixas([{ inicio: ini, fim: fim, diasSemana: diasArr.length ? diasArr : [1, 4], qa: qaDia }], feriadosSet);
+          const totalQa = diasGer.reduce((s, d) => s + d.qa, 0);
+
+          const baseItens = [];
+          (cls.conhecimentos || []).forEach((c, idx) => baseItens.push({ id: `${id}-c${idx + 1}`, nome: c.titulo || String(c), tipo: 'PREVISTO' }));
+          (cls.projetos || []).forEach((p, idx) => baseItens.push({ id: p.id || `${id}-p${idx + 1}`, nome: p.nome || p.descricao, tipo: idx === (cls.projetos.length - 1) ? 'SOMATIVA' : 'FORMATIVA' }));
+          if (baseItens.length === 0) {
+            baseItens.push(
+              { id: `${id}-a1`, nome: '1. Fundamentos e Planejamento da UC', tipo: 'PREVISTO' },
+              { id: `${id}-a2`, nome: '2. Situação Formativa Prática', tipo: 'FORMATIVA' },
+              { id: `${id}-a3`, nome: '3. Situação Somativa & Fechamento', tipo: 'SOMATIVA' }
+            );
+          }
+          const qaPorItem = Math.max(qaDia, Math.round(totalQa / baseItens.length));
+          const assuntos = preencherMatrizGanttPorQa(diasGer, baseItens.map(it => ({ ...it, qa_total: qaPorItem })), []);
+          const regimeCalc = (ini.slice(0, 7) === fim.slice(0, 7)) ? 'mensal' : ((new Date(fim) - new Date(ini)) > 200 * 86400000 ? 'anual' : 'semestral');
+          crono = {
+            id: `crono-${id}`,
+            id_turma: id,
+            id_uc: cls.uc,
+            regime: regimeCalc,
+            semestre: `2027 — ${cls.uc}`,
+            docente_titular: cls.docentes || elaborador,
+            elaborado_por: elaborador,
+            perfil_elaborador: perfil,
+            homologado_coordenacao: false,
+            dias_semana: (diasArr.length ? diasArr : [1, 4]).join(','),
+            feriados: feriadosListaBr,
+            qa_por_dia: qaDia,
+            data_inicio: ini,
+            data_fim: fim,
+            qa_total: totalQa,
+            planos_aula: {},
+            matriz_aulas: {
+              dias: diasGer,
+              assuntos,
+              planos_aula: {},
+              meta: { regime: regimeCalc, feriados: feriadosListaBr, qa_por_dia: qaDia }
+            },
+            niveis_desempenho: [],
+            atualizado_por: elaborador,
+            atualizado_em: new Date().toISOString()
+          };
+        }
+
+        appData.cronogramas[id] = crono;
+        try { localStorage.setItem(`senai_cronograma_${id}`, JSON.stringify(crono)); } catch (e) {}
+        try {
+          await fetch('/api/cronogramas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(crono)
+          });
+        } catch (e) {}
+
+        const qaTot = (crono.matriz_aulas?.dias || []).reduce((s, d) => s + (d.qa || 0), 0);
+        resumoLinhas.push(`• ${crono.id_uc}: ${(crono.matriz_aulas?.dias || []).length} encontros | ${qaTot} aulas (${(qaTot * 0.75).toFixed(1).replace('.0', '')}h)`);
+      }
+
+      saveStateToStorage();
+      fecharModalGerarCronogramaUcs();
+
+      // Abre automaticamente a primeira UC selecionada (ou mantém a ativa se estiver entre as selecionadas)
+      const alvoId = selecionadas.includes(appData.activeClassId) ? appData.activeClassId : selecionadas[0];
+      await selecionarUcNoCronograma(alvoId);
+      renderCalendarioEscolar();
+      switchTab('cronograma');
+
+      alert(`✅ ${selecionadas.length} Cronograma(s) FR 93 gerado(s) e sincronizado(s) com o Diário:\n\n${resumoLinhas.join('\n')}`);
     }
 
     // =========================================================================
