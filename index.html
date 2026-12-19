@@ -1073,7 +1073,7 @@
         <!-- Taxa [S] Alcançou -->
         <div class="bg-white border border-slate-200/80 p-5 rounded-2xl flex items-center justify-between shadow-sm hover:shadow-md transition-all">
           <div>
-            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Taxa [S] Alcançou</p>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Taxa [C] Realizou</p>
             <p id="dash-taxa-s" class="text-3xl font-extrabold text-emerald-600 mt-1">88%</p>
             <p class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-circle-check text-emerald-500"></i> Critérios Atingidos</p>
           </div>
@@ -1085,7 +1085,7 @@
         <!-- Alunos em Recuperação [R] -->
         <div class="bg-white border border-slate-200/80 p-5 rounded-2xl flex items-center justify-between shadow-sm hover:shadow-md transition-all">
           <div>
-            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Intervenção / [R]</p>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Em Recuperação [R]</p>
             <p id="dash-alunos-r" class="text-3xl font-extrabold text-amber-600 mt-1">3</p>
             <p class="text-[11px] text-amber-600/90 mt-1"><i class="fa-solid fa-triangle-exclamation"></i> Requer Acompanhamento</p>
           </div>
@@ -1114,7 +1114,7 @@
         <!-- Gráfico 2: Distribuição de Status S/N/R (Doughnut) -->
         <div class="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-sm flex flex-col justify-between">
           <div class="mb-4">
-            <h3 class="font-display font-bold text-slate-900 text-base">Distribuição de Status [S / N / R]</h3>
+            <h3 class="font-display font-bold text-slate-900 text-base">Distribuição MSEP [C / R / Pendente]</h3>
             <p class="text-xs text-slate-500">Percentual global da matriz de critérios</p>
           </div>
           <div class="relative h-56 w-full flex items-center justify-center">
@@ -8140,40 +8140,42 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
       const activeClass = getActiveClass();
       
       let sumNotas = 0;
-      let countS = 0;
+      let countC = 0;
       let countR = 0;
-      let countN = 0;
+      let countPendente = 0;
+      let alunosEmRecup = 0;
       let totalEvalCount = 0;
       const tableRows = [];
 
       students.forEach(student => {
         const result = calculateStudentGrade(student.id);
         sumNotas += result.notaFinal;
-        if (result.concept.level <= 4) countR++;
+        if (result.emRecuperacaoParalela) alunosEmRecup++;
 
         tableRows.push({ student, result });
 
         (activeClass.projetos || []).forEach(proj => {
           (proj.criterios || []).forEach(crit => {
             const key = `${appData.activeClassId}_${student.id}_${crit.id}`;
-            const val = appData.evaluations[key] || "S";
+            const val = normalizarMencaoMSEP((appData.evaluations || {})[key]);
             totalEvalCount++;
-            if (val === "S") countS++;
+            if (val === "C") countC++;
             else if (val === "R") countR++;
-            else countN++;
+            else countPendente++;
           });
         });
       });
 
       const mediaGeral = students.length > 0 ? (sumNotas / students.length).toFixed(1) : 0;
-      const taxaS = totalEvalCount > 0 ? Math.round((countS / totalEvalCount) * 100) : 100;
+      const avaliadosTotal = countC + countR;
+      const taxaC = avaliadosTotal > 0 ? Math.round((countC / avaliadosTotal) * 100) : 0;
       const globalConcept = getSENAIConcept(parseFloat(mediaGeral));
 
       document.getElementById("dash-total-alunos").textContent = students.length;
       document.getElementById("dash-media-geral").textContent = mediaGeral;
       document.getElementById("dash-conceito-geral-badge").textContent = globalConcept.title;
-      document.getElementById("dash-taxa-s").textContent = `${taxaS}%`;
-      document.getElementById("dash-alunos-r").textContent = countR;
+      document.getElementById("dash-taxa-s").textContent = `${taxaC}%`;
+      document.getElementById("dash-alunos-r").textContent = alunosEmRecup;
 
       const tbody = document.getElementById("dashTableBody");
       tbody.innerHTML = "";
@@ -8216,10 +8218,10 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         tbody.appendChild(tr);
       });
 
-      renderDashboardCharts(activeClass, countS, countR, countN);
+      renderDashboardCharts(activeClass, countC, countR, countPendente);
     }
 
-    function renderDashboardCharts(activeClass, countS, countR, countN) {
+    function renderDashboardCharts(activeClass, countC, countR, countPendente) {
       const elBar = document.getElementById("chartProjetosBar");
       const elDoughnut = document.getElementById("chartStatusDoughnut");
       if (!elBar || !elDoughnut || typeof Chart === 'undefined') return;
@@ -8228,15 +8230,25 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         const ctxBar = elBar.getContext("2d");
         if (chartBarInstance) chartBarInstance.destroy();
 
+        const students = getActiveStudents();
         const projLabels = (activeClass.projetos || []).map(p => p.id);
-        const projAverages = (activeClass.projetos || []).map(() => 85);
+        const projAverages = (activeClass.projetos || []).map(p => {
+          let cOk = 0, cAval = 0;
+          students.forEach(st => {
+            (p.criterios || []).forEach(crit => {
+              const v = normalizarMencaoMSEP((appData.evaluations || {})[`${appData.activeClassId}_${st.id}_${crit.id}`]);
+              if (v) { cAval++; if (v === 'C') cOk++; }
+            });
+          });
+          return cAval > 0 ? Math.round((cOk / cAval) * 100) : 0;
+        });
 
         chartBarInstance = new Chart(ctxBar, {
           type: 'bar',
           data: {
             labels: projLabels,
             datasets: [{
-              label: 'Média de Desempenho (0-100)',
+              label: 'Atingimento [C] (%)',
               data: projAverages,
               backgroundColor: '#e30613',
               borderRadius: 6
@@ -8259,10 +8271,10 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         chartDoughnutInstance = new Chart(ctxDoughnut, {
           type: 'doughnut',
           data: {
-            labels: ['[S] Alcançou', '[R] Recuperação', '[N] Não Alcançou'],
+            labels: ['[C] Realizou', '[R] Não Realizou / Recup.', '[—] Pendente'],
             datasets: [{
-              data: [countS, countR, countN],
-              backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+              data: [countC, countR, countPendente],
+              backgroundColor: ['#10b981', '#f43f5e', '#cbd5e1'],
               borderWidth: 0
             }]
           },
@@ -13858,11 +13870,15 @@ Instruções do Sistema:
         const tabBtnMinhasAtiv = document.getElementById('tab-btn-minhasAtividades');
         const tabBtnDash = document.getElementById('tab-btn-dashboard');
         const tabBtnMatrizProj = document.getElementById('tab-btn-matriz-proj');
+        const tabBtnDiagProj = document.getElementById('tab-btn-diagnostica-proj');
+        const tabBtnRecProj = document.getElementById('tab-btn-recuperacao-proj');
 
         if (isStudent) {
           if (tabBtnAtiv) tabBtnAtiv.classList.add('hidden');
           if (tabBtnDash) tabBtnDash.classList.add('hidden');
           if (tabBtnMatrizProj) tabBtnMatrizProj.classList.add('hidden');
+          if (tabBtnDiagProj) tabBtnDiagProj.classList.add('hidden');
+          if (tabBtnRecProj) tabBtnRecProj.classList.add('hidden');
           if (tabBtnMinhasAtiv) tabBtnMinhasAtiv.classList.remove('hidden');
 
           const pAlunoNome = document.getElementById('portalAlunoNome');
@@ -13877,6 +13893,8 @@ Instruções do Sistema:
           if (tabBtnAtiv) tabBtnAtiv.classList.remove('hidden');
           if (tabBtnDash) tabBtnDash.classList.remove('hidden');
           if (tabBtnMatrizProj) tabBtnMatrizProj.classList.remove('hidden');
+          if (tabBtnDiagProj) tabBtnDiagProj.classList.remove('hidden');
+          if (tabBtnRecProj) tabBtnRecProj.classList.remove('hidden');
           if (tabBtnMinhasAtiv) tabBtnMinhasAtiv.classList.add('hidden');
         }
       } catch (err) {
