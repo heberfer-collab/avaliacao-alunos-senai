@@ -468,8 +468,8 @@
   <!-- ========================================== -->
   <!-- LOGIN OVERLAY / SELEÇÃO DE PERFIL -->
   <!-- ========================================== -->
-  <div id="loginOverlay" class="fixed inset-0 z-[100] bg-slate-900 flex items-center justify-center p-4 transition-opacity duration-300">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-8 space-y-6 text-center relative overflow-hidden">
+  <div id="loginOverlay" class="fixed inset-0 z-[100] bg-slate-900 flex items-center justify-center p-4 overflow-y-auto transition-opacity duration-300">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 sm:p-8 space-y-5 text-center relative overflow-hidden my-auto">
       <div class="absolute top-0 left-0 w-full h-2 bg-senai-red"></div>
       
       <div>
@@ -7933,6 +7933,8 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
 
     let cloudSyncDebounce = null;
     function syncAppStateToCloud() {
+      // Proteção de integridade: visitantes sem login (ex: Portal público dos Pais) NUNCA sobrescrevem app_state['main']
+      if (!currentUser || !currentUser.role) return;
       if (cloudSyncDebounce) clearTimeout(cloudSyncDebounce);
       cloudSyncDebounce = setTimeout(async () => {
         // 1. Sincronizar prioritariamente com o banco MySQL da VPS (/api/app-state)
@@ -22632,31 +22634,6 @@ Instruções do Sistema:
       const modal = document.getElementById('modalPortalResponsavelSaidaAntecipada');
       if (!modal) return;
 
-      const selTurma = document.getElementById('respClassId');
-      if (selTurma) {
-        let turmas = [];
-        try {
-          const r = await fetch('/api/saidas-antecipadas/turmas');
-          if (r.ok) turmas = await r.json();
-        } catch (_) {}
-        if (!Array.isArray(turmas) || turmas.length === 0) {
-          turmas = Object.values((appData && appData.classes) || {}).map(c => ({
-            id: String(c.id),
-            name: c.name || c.uc || 'Turma SENAI',
-            uc: c.uc || '',
-            course: c.course || ''
-          }));
-        }
-        if (turmas.length === 0) {
-          selTurma.innerHTML = '<option value="turma_geral">Turma SENAI (Geral)</option>';
-        } else {
-          selTurma.innerHTML = turmas.map(t => {
-            const label = t.uc && t.name && !t.name.includes(t.uc) ? `${t.name} — ${t.uc}` : (t.uc || t.name);
-            return `<option value="${escaparHtmlSaida(t.id)}" ${String(t.id) === String(appData?.activeClassId) ? 'selected' : ''}>${escaparHtmlSaida(label)}</option>`;
-          }).join('');
-        }
-      }
-
       const hojeISO = new Date().toISOString().slice(0, 10);
       const daqui15 = new Date(Date.now() + 15 * 60000);
       const horaPadrao = `${String(daqui15.getHours()).padStart(2, '0')}:${String(daqui15.getMinutes()).padStart(2, '0')}`;
@@ -22672,6 +22649,36 @@ Instruções do Sistema:
 
       alternarAbaPortalResponsavel(abaInicial);
       modal.classList.remove('hidden');
+
+      const selTurma = document.getElementById('respClassId');
+      if (selTurma) {
+        const preencherTurmas = (lista) => {
+          if (!Array.isArray(lista) || lista.length === 0) {
+            selTurma.innerHTML = '<option value="turma_geral">Turma SENAI (Geral)</option>';
+            return;
+          }
+          selTurma.innerHTML = lista.map(t => {
+            const label = t.uc && t.name && !t.name.includes(t.uc) ? `${t.name} — ${t.uc}` : (t.uc || t.name);
+            return `<option value="${escaparHtmlSaida(t.id)}" ${String(t.id) === String(appData?.activeClassId) ? 'selected' : ''}>${escaparHtmlSaida(label)}</option>`;
+          }).join('');
+        };
+
+        const locais = Object.values((appData && appData.classes) || {}).map(c => ({
+          id: String(c.id),
+          name: c.name || c.uc || 'Turma SENAI',
+          uc: c.uc || '',
+          course: c.course || ''
+        }));
+        preencherTurmas(locais);
+
+        try {
+          const r = await fetch('/api/saidas-antecipadas/turmas');
+          if (r.ok) {
+            const remotas = await r.json();
+            if (Array.isArray(remotas) && remotas.length > 0) preencherTurmas(remotas);
+          }
+        } catch (_) {}
+      }
     }
 
     function fecharPortalResponsavelSaidaAntecipada() {
@@ -22765,7 +22772,7 @@ Instruções do Sistema:
 
         if (!Array.isArray(appData.saidasAntecipadas)) appData.saidasAntecipadas = [];
         appData.saidasAntecipadas = [registro, ...appData.saidasAntecipadas.filter(x => x.id !== registro.id)];
-        saveStateToStorage();
+        // Não chama saveStateToStorage() aqui para nunca sobrescrever app_state['main'] a partir do portal público dos pais!
 
         const form = document.getElementById('formSaidaAntecipadaResponsavel');
         const comp = document.getElementById('respComprovanteSucesso');
