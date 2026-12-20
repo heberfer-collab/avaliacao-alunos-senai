@@ -2403,8 +2403,8 @@
           <div class="flex items-center gap-2 text-indigo-400 font-semibold text-xs uppercase tracking-wider mb-1">
             <i class="fa-solid fa-person-walking-arrow-right"></i> Gestão de Tempo de Sala & Presença
           </div>
-          <h2 class="font-display text-xl font-bold text-white">Controle de Saídas de Sala & Tempo Externo</h2>
-          <p class="text-xs text-slate-300 mt-1">Monitore o tempo de permanência fora de sala: Banheiro/Água, Atividades Práticas da UC e Demandas Institucionais do SESI.</p>
+          <h2 class="font-display text-xl font-bold text-white">Controle de Saídas de Sala & Ambientes Externos</h2>
+          <p class="text-xs text-slate-300 mt-1">Padrão Rede SENAI: monitore Banheiro/Água, Atividades Curriculares Externas e Atividades Não Curriculares com registro de <strong>Responsável pela Saída</strong> e <strong>Ambiente/Entidade</strong>.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="abrirModoTotemSala()" class="bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white px-4 py-2.5 rounded-xl font-extrabold text-xs flex items-center gap-2 transition shadow-md cursor-pointer border border-emerald-400/30">
@@ -2413,7 +2413,7 @@
           <button onclick="abrirModalRegistrarSaidaManual()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer">
             <i class="fa-solid fa-plus-circle"></i> + Saída Manual
           </button>
-          <button onclick="exportarRelatorioSaidasPDF()" class="bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Imprimir Relatório de Saídas / Ausências SESI">
+          <button onclick="exportarRelatorioSaidasPDF()" class="bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Imprimir Relatório de Saídas e Ambientes Externos">
             <i class="fa-solid fa-print"></i> Relatório PDF
           </button>
           <button onclick="exportarRelatorioSaidasExcel()" class="bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Exportar CSV">
@@ -2436,27 +2436,27 @@
           </div>
         </div>
 
-        <!-- Card 2: Tempo em Atividades da UC -->
+        <!-- Card 2: Atividades Curriculares Externas -->
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
           <div>
-            <span class="text-xs font-semibold text-slate-500 uppercase">Atividades Práticas da UC</span>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Ativ. Curriculares Externas</span>
             <div id="statSaidasTempoUC" class="text-2xl font-display font-extrabold text-emerald-600 mt-0.5">0h 00m</div>
-            <span class="text-[10px] text-emerald-700 font-medium">Tempo formativo externo</span>
+            <span class="text-[10px] text-emerald-700 font-medium">Vinculadas à UC (oficina, campo, lab)</span>
           </div>
           <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl flex-shrink-0">
-            <i class="fa-solid fa-clapperboard"></i>
+            <i class="fa-solid fa-screwdriver-wrench"></i>
           </div>
         </div>
 
-        <!-- Card 3: Tempo Absorvido pelo SESI -->
+        <!-- Card 3: Atividades Não Curriculares / Externas -->
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
           <div>
-            <span class="text-xs font-semibold text-slate-500 uppercase">Demandas / Chamados SESI</span>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Ativ. Não Curriculares / Externas</span>
             <div id="statSaidasTempoSESI" class="text-2xl font-display font-extrabold text-amber-600 mt-0.5">0h 00m</div>
-            <span class="text-[10px] text-amber-800 font-medium">Ausências justificadas institucionalmente</span>
+            <span class="text-[10px] text-amber-800 font-medium">Escola parceira, entidades, eventos</span>
           </div>
           <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl flex-shrink-0">
-            <i class="fa-solid fa-school-flag"></i>
+            <i class="fa-solid fa-building-columns"></i>
           </div>
         </div>
 
@@ -2473,8 +2473,27 @@
         </div>
       </div>
 
+      <!-- Navegação de Foco dos Painéis (Clean UI — evita sobrecarga visual) -->
+      <div class="no-print bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs flex flex-wrap items-center gap-1.5" id="saidasSubNavPills">
+        <button type="button" data-subtab="todos" onclick="selecionarSubPainelSaidas('todos')" class="saidas-subnav-btn bg-slate-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-layer-group"></i> Visão Completa
+        </button>
+        <button type="button" data-subtab="horas" onclick="selecionarSubPainelSaidas('horas')" class="saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-clock text-rose-600"></i> Horas Fora por Aluno
+        </button>
+        <button type="button" data-subtab="responsavel" onclick="selecionarSubPainelSaidas('responsavel')" class="saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-user-tie text-indigo-600"></i> Relatório por Responsável
+        </button>
+        <button type="button" data-subtab="historico" onclick="selecionarSubPainelSaidas('historico')" class="saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-list-check text-slate-600"></i> Histórico Detalhado
+        </button>
+        <button type="button" data-subtab="dedicacao" onclick="selecionarSubPainelSaidas('dedicacao')" class="saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-chart-pie text-emerald-600"></i> Dedicação 360º
+        </button>
+      </div>
+
       <!-- Alunos Fora da Sala no Momento (Painel ao Vivo) -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+      <div data-saidas-panel="live" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -2488,34 +2507,162 @@
         </div>
       </div>
 
+      <!-- ========================================================================= -->
+      <!-- DASHBOARD DE HORAS FORA DA SALA POR ESTUDANTE (PADRÃO REDE SENAI)         -->
+      <!-- ========================================================================= -->
+      <div id="painelDashboardHorasForaAluno" data-saidas-panel="horas" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-rose-700 font-extrabold text-[11px] uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-hourglass-half"></i> Dashboard de Tempo Fora de Sala
+            </div>
+            <h3 class="font-display font-extrabold text-slate-900 text-base">Horas Fora da Sala por Estudante</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Total acumulado de horas e minutos fora de sala por estudante, separado entre Curricular Externa, Não Curricular, Banheiro/Água e Enfermaria.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <input type="text" id="filtroHorasForaBuscaAluno" oninput="renderizarDashboardHorasForaPorAluno()" placeholder="Filtrar estudante..." class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="filtroHorasForaOrdem" onchange="renderizarDashboardHorasForaPorAluno()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="tempo_desc">Mais horas fora</option>
+              <option value="saidas_desc">Mais saídas</option>
+              <option value="nome_asc">Ordem alfabética</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="filtroHorasForaApenasComSaida" checked onchange="renderizarDashboardHorasForaPorAluno()" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+              Apenas com saída
+            </label>
+            <button type="button" onclick="exportarRelatorioHorasForaAlunoCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+              <i class="fa-solid fa-file-csv"></i> CSV por Aluno
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini KPIs de Tempo Fora da Turma -->
+        <div id="dashboardHorasForaKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Gráfico Visual de Barras Empilhadas (Top 10 Estudantes com Mais Horas Fora) -->
+        <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="font-display font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-bar text-indigo-600"></i> Ranking Visual — Estudantes com Mais Tempo Fora da Sala
+            </h4>
+            <div class="flex flex-wrap items-center gap-3 text-[10px] font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span> Curricular Externa</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span> Não Curricular</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500"></span> Banheiro / Água</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-500"></span> Enfermaria</span>
+            </div>
+          </div>
+          <div id="dashboardHorasForaGraficoBarras" class="space-y-2.5">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+
+        <!-- Tabela Detalhada de Horas Fora por Estudante -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold text-[11px]">
+                <th class="py-2.5 px-3 w-10 text-center">#</th>
+                <th class="py-2.5 px-3">Estudante</th>
+                <th class="py-2.5 px-2.5 text-center">Qtd. Saídas</th>
+                <th class="py-2.5 px-2.5 text-center">Banheiro / Água</th>
+                <th class="py-2.5 px-2.5 text-center">Curricular (UC)</th>
+                <th class="py-2.5 px-2.5 text-center">Não Curricular</th>
+                <th class="py-2.5 px-2.5 text-center">Enfermaria</th>
+                <th class="py-2.5 px-3 text-right">Total Fora (h/min)</th>
+                <th class="py-2.5 px-3">Responsáveis Solicitantes</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardHorasForaTabelaBody" class="divide-y divide-slate-100 bg-white">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- RELATÓRIO CONSOLIDADO POR NOME DO RESPONSÁVEL SOLICITANTE (REDE SENAI)    -->
+      <!-- ========================================================================= -->
+      <div id="painelRelatorioPorResponsavel" data-saidas-panel="responsavel" class="bg-white border-2 border-amber-200/90 rounded-2xl p-5 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-amber-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-amber-800 font-extrabold text-[11px] uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-user-check"></i> Prestação de Contas por Solicitante — Rede SENAI
+            </div>
+            <h3 class="font-display font-extrabold text-slate-900 text-base">Relatório por Nome do Responsável que Solicitou a Saída</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Consolida quantas saídas, quantos estudantes distintos e o total de horas que alunos permaneceram fora da sala em nome de cada responsável.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <input type="text" id="filtroRelatorioResponsavelBusca" oninput="renderizarRelatorioPorResponsavel()" placeholder="Buscar nome do responsável..." class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <select id="filtroRelatorioResponsavelEscopo" onchange="renderizarRelatorioPorResponsavel()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="externas" selected>Curriculares e Não Curriculares</option>
+              <option value="todas">Todas as Saídas (inclui Banheiro/Enfermaria)</option>
+            </select>
+            <button type="button" onclick="exportarRelatorioPorResponsavelCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+              <i class="fa-solid fa-file-csv"></i> CSV por Responsável
+            </button>
+            <button type="button" onclick="copiarRelatorioPorResponsavel()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+              <i class="fa-solid fa-copy"></i> Copiar Relatório
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini KPIs por Responsável -->
+        <div id="relatorioResponsavelKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Tabela Agrupada por Nome do Responsável -->
+        <div class="overflow-x-auto border border-amber-200/80 rounded-xl">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-amber-50 border-b border-amber-200 text-amber-950 font-bold text-[11px]">
+                <th class="py-2.5 px-3">Responsável pela Saída</th>
+                <th class="py-2.5 px-3">Natureza</th>
+                <th class="py-2.5 px-3">Ambientes / Entidades Externas</th>
+                <th class="py-2.5 px-2.5 text-center">Qtd. Saídas</th>
+                <th class="py-2.5 px-3">Estudantes Retirados (Qtd. e Tempo)</th>
+                <th class="py-2.5 px-3 text-right">Total Fora (em nome)</th>
+                <th class="py-2.5 px-2.5 text-center no-print">Detalhar</th>
+              </tr>
+            </thead>
+            <tbody id="relatorioResponsavelTabelaBody" class="divide-y divide-slate-100 bg-white">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Tabela de Histórico Completo com Filtros -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+      <div id="painelHistoricoSaidas" data-saidas-panel="historico" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h3 class="font-display font-extrabold text-slate-900 text-sm flex items-center gap-2">
               <i class="fa-solid fa-list-check text-senai-red"></i> Histórico Detalhado de Saídas e Retornos
             </h3>
-            <p class="text-[11px] text-slate-500">Registro cronológico completo com duração exata em minutos e segundos.</p>
+            <p class="text-[11px] text-slate-500">Registro cronológico completo por estudante, responsável solicitante e ambiente/entidade externa.</p>
           </div>
 
           <!-- Filtros Rápidos -->
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="no-print flex flex-wrap items-center gap-2">
             <select id="filtroSaidasCategoria" onchange="renderizarPainelSaidasSala()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="todas">Todas as Categorias</option>
               <option value="banheiro">🚻 Banheiro / Água</option>
-              <option value="atividade_uc">🎬 Atividade Externa da UC</option>
-              <option value="atividade_sesi">🏫 Atividade / Convocação SESI</option>
+              <option value="atividade_uc">🛠️ Atividade Curricular Externa</option>
+              <option value="atividade_sesi">🏛️ Atividade Não Curricular / Externa</option>
               <option value="enfermaria">🩺 Enfermaria / Atendimento</option>
             </select>
 
             <select id="filtroSaidasPeriodo" onchange="renderizarPainelSaidasSala()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="todos" selected>Todo o Histórico da UC</option>
               <option value="hoje">Hoje</option>
               <option value="semana">Últimos 7 dias</option>
-              <option value="mes" selected>Mês Atual</option>
-              <option value="todos">Todo o Histórico</option>
+              <option value="mes">Mês Atual</option>
             </select>
 
-            <input type="text" id="filtroSaidasBuscaAluno" oninput="renderizarPainelSaidasSala()" placeholder="Buscar aluno..." class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="text" id="filtroSaidasBuscaAluno" oninput="renderizarPainelSaidasSala()" placeholder="Buscar aluno, responsável ou ambiente..." class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[210px]">
           </div>
         </div>
 
@@ -2526,7 +2673,8 @@
                 <th class="py-2.5 px-3">Data</th>
                 <th class="py-2.5 px-3">Estudante</th>
                 <th class="py-2.5 px-3">Categoria</th>
-                <th class="py-2.5 px-3">Local / Detalhes</th>
+                <th class="py-2.5 px-3">Responsável pela Saída</th>
+                <th class="py-2.5 px-3">Ambiente / Detalhes</th>
                 <th class="py-2.5 px-3">Saída</th>
                 <th class="py-2.5 px-3">Retorno</th>
                 <th class="py-2.5 px-3 font-extrabold text-slate-900">Tempo Fora</th>
@@ -2541,32 +2689,10 @@
         </div>
       </div>
 
-      <!-- Resumo Especial para Prestação de Contas ao SESI -->
-      <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm font-bold">
-              <i class="fa-solid fa-school-flag"></i>
-            </div>
-            <div>
-              <h4 class="font-display font-extrabold text-amber-950 text-sm">Resumo de Ausências por Demandas Institucionais do SESI</h4>
-              <p class="text-[11px] text-amber-800">Horas de aula técnica do SENAI em que estudantes foram retirados para atividades, reuniões ou coordenação do SESI.</p>
-            </div>
-          </div>
-          <button onclick="copiarParecerOficialSESI()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-copy"></i> Copiar Parecer para Coordenação SESI
-          </button>
-        </div>
-
-        <div id="saidasSalaTabelaSesiConsolidada" class="bg-white rounded-xl border border-amber-200/80 overflow-hidden text-xs">
-          <!-- Renderizado via JS -->
-        </div>
-      </div>
-
       <!-- ========================================================================= -->
       <!-- PAINEL CONSOLIDADO DE DEDICAÇÃO & APROVEITAMENTO (GESTÃO, EQUIPE & CONSELHO) -->
       <!-- ========================================================================= -->
-      <div id="painelDedicacaoGestaoTurma" class="bg-white border-2 border-indigo-200 rounded-2xl p-6 shadow-sm space-y-4">
+      <div id="painelDedicacaoGestaoTurma" data-saidas-panel="dedicacao" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
             <div class="flex items-center gap-2 text-indigo-700 font-extrabold text-[11px] uppercase tracking-wider mb-1">
@@ -2574,7 +2700,7 @@
             </div>
             <h3 class="font-display font-extrabold text-slate-900 text-lg">Índice de Dedicação & Aproveitamento Real de Tempo (45 min/aula)</h3>
             <p class="text-xs text-slate-500 mt-0.5">
-              Cruza <strong>Frequência no Diário Sequencial</strong> + <strong>Saídas de Sala (Banheiro, Atividade da UC e Externo Não-Conteúdo/SESI)</strong> + <strong>Nível MSEP</strong>.
+              Cruza <strong>Frequência no Diário Sequencial</strong> + <strong>Saídas de Sala (Banheiro, Curricular Externa e Não Curricular / Externa)</strong> + <strong>Nível MSEP</strong>.
             </p>
           </div>
           <div class="no-print flex flex-wrap items-center gap-2">
@@ -2604,9 +2730,9 @@
                 <th class="py-2.5 px-3">Estudante</th>
                 <th class="py-2.5 px-2.5 text-center">Frequência<br><span class="text-[9px] text-slate-300 font-normal">Diário (QA)</span></th>
                 <th class="py-2.5 px-3 min-w-[175px]">Tempo Aproveitado<br><span class="text-[9px] text-emerald-300 font-normal">Em Sala + Ativ. UC</span></th>
-                <th class="py-2.5 px-2.5 text-center">Ativ. Externa UC<br><span class="text-[9px] text-sky-300 font-normal">(Conteúdo)</span></th>
-                <th class="py-2.5 px-2.5 text-center">Banheiro / Água<br><span class="text-[9px] text-amber-300 font-normal">(Dispersão)</span></th>
-                <th class="py-2.5 px-2.5 text-center">Externo Não-UC<br><span class="text-[9px] text-purple-300 font-normal">(SESI / Inst.)</span></th>
+                <th class="py-2.5 px-2.5 text-center">Curricular Externa<br><span class="text-[9px] text-sky-300 font-normal">(Conteúdo UC)</span></th>
+                <th class="py-2.5 px-2.5 text-center">Banheiro / Água<br><span class="text-[9px] text-rose-300 font-normal">(Dispersão)</span></th>
+                <th class="py-2.5 px-2.5 text-center">Não Curricular<br><span class="text-[9px] text-amber-300 font-normal">(Parceiros / Externo)</span></th>
                 <th class="py-2.5 px-2.5 text-center">Desempenho<br><span class="text-[9px] text-slate-300 font-normal">Nível MSEP</span></th>
                 <th class="py-2.5 px-3 text-center">Radar IA<br><span class="text-[9px] text-slate-300 font-normal">Risco / Status</span></th>
               </tr>
@@ -5468,20 +5594,37 @@
               <span class="text-[10px] text-slate-400">Até 10-15 min</span>
             </button>
             <button type="button" onclick="totemSelecionarCategoria('atividade_uc')" id="totemBtnCat-atividade_uc" class="totem-cat-btn p-3 rounded-2xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-left transition flex flex-col gap-1 cursor-pointer">
-              <span class="text-xl">🎬</span>
-              <span class="text-xs font-black text-white">Atividade da UC</span>
-              <span class="text-[10px] text-slate-400">Gravação/Lab/Foto</span>
+              <span class="text-xl">🛠️</span>
+              <span class="text-xs font-black text-white">Curricular Externa</span>
+              <span class="text-[10px] text-slate-400">Oficina / Lab / Campo</span>
             </button>
             <button type="button" onclick="totemSelecionarCategoria('atividade_sesi')" id="totemBtnCat-atividade_sesi" class="totem-cat-btn p-3 rounded-2xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-left transition flex flex-col gap-1 cursor-pointer">
               <span class="text-xl">🏛️</span>
-              <span class="text-xs font-black text-white">Chamado SESI</span>
-              <span class="text-[10px] text-slate-400">Coord./Orient./Grêmio</span>
+              <span class="text-xs font-black text-white">Não Curricular</span>
+              <span class="text-[10px] text-slate-400">Parceiro / Evento / Coord.</span>
             </button>
             <button type="button" onclick="totemSelecionarCategoria('enfermaria')" id="totemBtnCat-enfermaria" class="totem-cat-btn p-3 rounded-2xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-left transition flex flex-col gap-1 cursor-pointer">
               <span class="text-xl">🩺</span>
-              <span class="text-xs font-black text-white">Enfermaria</span>
-              <span class="text-[10px] text-slate-400">Saúde/Mal-estar</span>
+              <span class="text-xs font-black text-white">Enfermaria / Atend.</span>
+              <span class="text-[10px] text-slate-400">Saúde / Secretaria</span>
             </button>
+          </div>
+
+          <!-- Passo 3 (Condicional): Responsável pela Saída & Ambiente Externo (para Atividades Curriculares / Não Curriculares) -->
+          <div id="totemPasso3Responsavel" class="hidden mt-3 p-3 rounded-2xl bg-slate-800/90 border border-slate-700 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] uppercase font-bold text-amber-300">Passo 3: Responsável pela Saída & Ambiente Externo</span>
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" onclick="totemPreencherResponsavelRapido('Docente da UC')" class="px-2 py-0.5 rounded-lg bg-slate-700 hover:bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Docente da UC</button>
+                <button type="button" onclick="totemPreencherResponsavelRapido('Coordenação Pedagógica')" class="px-2 py-0.5 rounded-lg bg-slate-700 hover:bg-indigo-600 text-white text-[10px] font-bold cursor-pointer">Coordenação</button>
+                <button type="button" onclick="totemPreencherResponsavelRapido('Escola Parceira / Instituição')" class="px-2 py-0.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-white text-[10px] font-bold cursor-pointer">Escola Parceira</button>
+                <button type="button" onclick="totemPreencherResponsavelRapido('Entidade / Evento Externo')" class="px-2 py-0.5 rounded-lg bg-slate-700 hover:bg-sky-600 text-white text-[10px] font-bold cursor-pointer">Entidade Externa</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="totemInputResponsavel" placeholder="Responsável (Ex: Prof. Heber / Coord. Maria)" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400">
+              <input type="text" id="totemInputAmbiente" placeholder="Ambiente / Local (Ex: Estúdio, Escola Parceira, Assoc. Comercial)" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400">
+            </div>
           </div>
 
           <!-- Botão de Confirmação Gigante Touch -->
@@ -5540,16 +5683,24 @@
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Motivo / Categoria:</label>
-          <select id="manualSaidaCategoria" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium">
-            <option value="banheiro">🚻 Banheiro / Água (Pessoal)</option>
-            <option value="atividade_uc">🎬 Atividade Externa da UC (Formação Técnica)</option>
-            <option value="atividade_sesi">🏛️ Convocação / Atividade SESI (Não pedagógica)</option>
-            <option value="enfermaria">🩺 Enfermaria / Atendimento Médico</option>
+          <select id="manualSaidaCategoria" onchange="ajustarSugestaoResponsavelManual()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium">
+            <option value="banheiro">🚻 Banheiro / Água (Pausa Pessoal)</option>
+            <option value="atividade_uc">🛠️ Atividade Curricular Externa (Vinculada à UC)</option>
+            <option value="atividade_sesi">🏛️ Atividade Não Curricular / Externa (Parceiro / Evento / Coord.)</option>
+            <option value="enfermaria">🩺 Enfermaria / Atendimento Institucional</option>
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Observações Adicionais (opcional):</label>
-          <input type="text" id="manualSaidaObs" placeholder="Ex: Chamado pela coordenação pedagógica SESI..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium">
+          <label class="block font-bold text-slate-700 mb-1">Responsável pela Saída / Autorização:</label>
+          <input type="text" id="manualSaidaResponsavel" placeholder="Ex: Prof. Heber, Coord. Ana, Secretaria, Entidade Externa..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-semibold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Ambiente / Entidade Externa (opcional):</label>
+          <input type="text" id="manualSaidaAmbiente" placeholder="Ex: Oficina/Estúdio SENAI, Escola Parceira, Assoc. Comercial, Auditório..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Observações / Motivo Detalhado (opcional):</label>
+          <input type="text" id="manualSaidaObs" placeholder="Ex: Visita técnica, gravação de projeto, convocação pedagógica..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium">
         </div>
       </div>
 
@@ -21028,7 +21179,36 @@ Instruções do Sistema:
         btnAtivo.classList.add('ring-4', 'ring-emerald-500', 'bg-emerald-950/60', 'border-emerald-500');
       }
 
+      // Exibe Passo 3 (Responsável & Ambiente) para atividades externas (curricular / não curricular / enfermaria)
+      const passo3 = document.getElementById('totemPasso3Responsavel');
+      const inpResp = document.getElementById('totemInputResponsavel');
+      const inpAmb = document.getElementById('totemInputAmbiente');
+      if (passo3) {
+        if (catKey === 'banheiro') {
+          passo3.classList.add('hidden');
+          if (inpResp) inpResp.value = '';
+          if (inpAmb) inpAmb.value = '';
+        } else {
+          passo3.classList.remove('hidden');
+          if (inpResp && !inpResp.value.trim() && catKey === 'atividade_uc') {
+            const docNome = (currentUser && currentUser.name) || (getActiveClass()?.docentes?.split('/')[0]?.trim()) || 'Docente da UC';
+            inpResp.value = docNome;
+          }
+        }
+      }
+
       totemChecarProntoParaRegistrar();
+    }
+
+    function totemPreencherResponsavelRapido(label) {
+      const inpResp = document.getElementById('totemInputResponsavel');
+      if (!inpResp) return;
+      if (label === 'Docente da UC') {
+        inpResp.value = (currentUser && currentUser.name) || (getActiveClass()?.docentes?.split('/')[0]?.trim()) || 'Docente da UC';
+      } else {
+        inpResp.value = label;
+      }
+      inpResp.focus();
     }
 
     function totemChecarProntoParaRegistrar() {
@@ -21066,22 +21246,38 @@ Instruções do Sistema:
         return;
       }
 
+      const respInput = (document.getElementById('totemInputResponsavel')?.value || '').trim();
+      const ambInput = (document.getElementById('totemInputAmbiente')?.value || '').trim();
+      if ((totemCategoriaSelecionada === 'atividade_uc' || totemCategoriaSelecionada === 'atividade_sesi') && !respInput) {
+        alert('Informe quem é o responsável pela saída / autorização (ex.: Docente da UC, Coordenação, Escola Parceira ou Entidade Externa).');
+        document.getElementById('totemInputResponsavel')?.focus();
+        return;
+      }
+
       const novaSaida = {
         id: 'SAIDA-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
         classId: appData.activeClassId,
         alunoId: student.id,
         alunoNome: student.name,
         categoria: totemCategoriaSelecionada,
+        responsavelSaida: respInput || (totemCategoriaSelecionada === 'banheiro' ? 'Autorização padrão (Pausa)' : 'Não informado'),
+        ambienteExterno: ambInput || '',
         saida: new Date().toISOString(),
         retorno: null,
         duracaoMinutos: null,
         origem: 'totem_kiosk',
-        observacoes: ''
+        observacoes: ambInput ? `Ambiente: ${ambInput}` : ''
       };
 
       appData.saidasSala.push(novaSaida);
       saveStateToStorage();
       tocarSinalSonoroTotem('saida');
+
+      const inpResp = document.getElementById('totemInputResponsavel');
+      const inpAmb = document.getElementById('totemInputAmbiente');
+      if (inpResp) inpResp.value = '';
+      if (inpAmb) inpAmb.value = '';
+      document.getElementById('totemPasso3Responsavel')?.classList.add('hidden');
 
       totemResetarPassos();
       totemRenderizarGradeAlunos();
@@ -21157,21 +21353,24 @@ Instruções do Sistema:
             badgeInfo = 'Atenção (+10 min)';
           }
         } else if (s.categoria === 'atividade_sesi') {
-          corBorda = 'border-purple-500/60 bg-purple-950/20';
-          corTimer = 'text-purple-300';
-          badgeInfo = 'Chamado Institucional';
+          corBorda = 'border-amber-500/60 bg-amber-950/20';
+          corTimer = 'text-amber-300';
+          badgeInfo = 'Não Curricular / Externa';
         } else if (s.categoria === 'atividade_uc') {
           corBorda = 'border-sky-500/60 bg-sky-950/20';
           corTimer = 'text-sky-300';
-          badgeInfo = 'Formação Técnica';
+          badgeInfo = 'Curricular Externa';
         }
 
         const icones = {
           banheiro: '🚻 Banheiro / Água',
-          atividade_uc: '🎬 Atividade da UC',
-          atividade_sesi: '🏛️ Chamado SESI',
-          enfermaria: '🩺 Enfermaria'
+          atividade_uc: '🛠️ Curricular Externa',
+          atividade_sesi: '🏛️ Não Curricular / Externa',
+          enfermaria: '🩺 Enfermaria / Atend.'
         };
+
+        const respInfo = s.responsavelSaida ? ` • Resp.: <strong class="text-slate-200">${s.responsavelSaida}</strong>` : '';
+        const ambInfo = s.ambienteExterno ? ` • Local: ${s.ambienteExterno}` : '';
 
         return `
           <div class="p-4 rounded-2xl bg-slate-800 border ${corBorda} flex items-center justify-between gap-3 shadow-md transition">
@@ -21180,10 +21379,11 @@ Instruções do Sistema:
                 <span class="font-black text-white text-sm truncate">${s.alunoNome}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-700 text-slate-300">${badgeInfo}</span>
               </div>
-              <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
                 <span>${icones[s.categoria] || s.categoria}</span>
                 <span>•</span>
                 <span>Saída: ${new Date(s.saida).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+                ${respInfo}${ambInfo}
               </div>
             </div>
 
@@ -21242,7 +21442,29 @@ Instruções do Sistema:
 
       const students = getActiveStudents();
       selAluno.innerHTML = students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      const inpResp = document.getElementById('manualSaidaResponsavel');
+      const inpAmb = document.getElementById('manualSaidaAmbiente');
+      const inpObs = document.getElementById('manualSaidaObs');
+      if (inpResp) inpResp.value = '';
+      if (inpAmb) inpAmb.value = '';
+      if (inpObs) inpObs.value = '';
+      ajustarSugestaoResponsavelManual();
       modal.classList.remove('hidden');
+    }
+
+    function ajustarSugestaoResponsavelManual() {
+      const cat = document.getElementById('manualSaidaCategoria')?.value;
+      const inpResp = document.getElementById('manualSaidaResponsavel');
+      if (!inpResp) return;
+      if (cat === 'atividade_uc' && !inpResp.value.trim()) {
+        inpResp.value = (currentUser && currentUser.name) || 'Docente da UC';
+      } else if (cat === 'banheiro') {
+        inpResp.placeholder = 'Opcional (pausa padrão em sala)';
+      } else if (cat === 'atividade_sesi') {
+        inpResp.placeholder = 'Obrigatório: quem autorizou/solicitou (Ex: Coord. Escola Parceira, Entidade Externa)';
+      } else {
+        inpResp.placeholder = 'Ex: Prof. responsável, Coordenação, Enfermaria...';
+      }
     }
 
     function fecharModalRegistrarSaidaManual() {
@@ -21253,11 +21475,23 @@ Instruções do Sistema:
     function salvarSaidaManualDocente() {
       const selAluno = document.getElementById('manualSaidaAlunoId');
       const selCat = document.getElementById('manualSaidaCategoria');
+      const inputResp = document.getElementById('manualSaidaResponsavel');
+      const inputAmb = document.getElementById('manualSaidaAmbiente');
       const inputObs = document.getElementById('manualSaidaObs');
       if (!selAluno || !selCat) return;
 
       const student = getActiveStudents().find(s => String(s.id) === String(selAluno.value));
       if (!student) return;
+
+      const respVal = (inputResp?.value || '').trim();
+      const ambVal = (inputAmb?.value || '').trim();
+      const obsVal = (inputObs?.value || '').trim();
+
+      if ((selCat.value === 'atividade_uc' || selCat.value === 'atividade_sesi') && !respVal) {
+        alert('Informe o Responsável pela Saída / Autorização para atividades curriculares ou não curriculares externas.');
+        inputResp?.focus();
+        return;
+      }
 
       if (!appData.saidasSala) appData.saidasSala = [];
 
@@ -21267,11 +21501,13 @@ Instruções do Sistema:
         alunoId: student.id,
         alunoNome: student.name,
         categoria: selCat.value,
+        responsavelSaida: respVal || (selCat.value === 'banheiro' ? 'Autorização padrão (Pausa)' : ((currentUser && currentUser.name) || 'Docente')),
+        ambienteExterno: ambVal,
         saida: new Date().toISOString(),
         retorno: null,
         duracaoMinutos: null,
         origem: 'docente_manual',
-        observacoes: (inputObs?.value || '').trim()
+        observacoes: obsVal
       };
 
       appData.saidasSala.push(novaSaida);
@@ -21443,7 +21679,7 @@ Instruções do Sistema:
             </td>
             <td class="py-2.5 px-2.5 text-center font-mono font-bold text-sky-700">${m.minutosAtividadeUC > 0 ? formatarMinutosLegiveis(m.minutosAtividadeUC) : '—'}</td>
             <td class="py-2.5 px-2.5 text-center font-mono font-bold ${m.minutosBanheiro >= 30 ? 'text-rose-700 bg-rose-50' : 'text-amber-700'}">${m.minutosBanheiro > 0 ? `${m.minutosBanheiro}m (${m.qtdBanheiro}x)` : '0m'}</td>
-            <td class="py-2.5 px-2.5 text-center font-mono font-bold text-purple-700">${m.minutosSesi > 0 ? formatarMinutosLegiveis(m.minutosSesi) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center font-mono font-bold text-amber-700">${m.minutosSesi > 0 ? formatarMinutosLegiveis(m.minutosSesi) : '—'}</td>
             <td class="py-2.5 px-2.5 text-center">
               <span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${g.emRecuperacaoParalela ? 'bg-rose-100 text-rose-800' : (g.nivelMsep === 0 ? 'bg-slate-100 text-slate-600' : 'bg-emerald-100 text-emerald-800')}">
                 ${g.nivelMsep > 0 ? `N${g.nivelMsep} (${g.notaFinal})` : 'Pendente'}
@@ -21472,10 +21708,10 @@ Instruções do Sistema:
             <span class="text-2xl font-display font-black text-indigo-900">${mediaFreq}%</span>
             <span class="block text-[10px] text-indigo-700 mt-0.5">${students.length} estudante(s) monitorado(s)</span>
           </div>
-          <div class="bg-purple-50 border border-purple-200 rounded-xl p-3.5">
-            <span class="text-[10px] font-extrabold uppercase text-purple-800 block">Retido por Externo / SESI</span>
-            <span class="text-2xl font-display font-black text-purple-900">${formatarMinutosLegiveis(totalMinSesiTurma)}</span>
-            <span class="block text-[10px] text-purple-700 mt-0.5">Justificado institucionalmente (Não-UC)</span>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-amber-800 block">Ativ. Não Curriculares / Externas</span>
+            <span class="text-2xl font-display font-black text-amber-900">${formatarMinutosLegiveis(totalMinSesiTurma)}</span>
+            <span class="block text-[10px] text-amber-700 mt-0.5">Justificado por parceiros / instituições</span>
           </div>
           <div class="${totalRiscoAlto > 0 ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'} border rounded-xl p-3.5">
             <span class="text-[10px] font-extrabold uppercase ${totalRiscoAlto > 0 ? 'text-rose-800' : 'text-slate-600'} block">Alertas Radar Preditivo IA</span>
@@ -21492,7 +21728,7 @@ Instruções do Sistema:
       const filtroData = modoPeriodo === 'hoje' ? new Date().toISOString().substring(0, 10) : null;
       const students = getActiveStudents();
 
-      let csv = '\uFEFFEstudante;Frequencia_Pct;Presencas_QA;Total_QA;Min_Aproveitados_UC;Aproveitamento_Pct;Min_Ativ_Externa_UC;Min_Banheiro_Dispersao;Min_Externo_SESI;Nivel_MSEP;Nota_MSEP;Radar_IA\n';
+      let csv = '\uFEFFEstudante;Frequencia_Pct;Presencas_QA;Total_QA;Min_Aproveitados_UC;Aproveitamento_Pct;Min_Curricular_Externa_UC;Min_Banheiro_Dispersao;Min_Nao_Curricular_Externa;Nivel_MSEP;Nota_MSEP;Radar_IA\n';
       students.forEach(st => {
         const m = calcularMetricasDedicacaoAluno(st.id, filtroData);
         const g = calculateStudentGrade(st.id);
@@ -21507,12 +21743,453 @@ Instruções do Sistema:
       a.click();
     }
 
-    // Renderização do Painel Completo na Aba tab-saidasSala
-    function renderizarPainelSaidasSala() {
-      const todasSaidas = (appData.saidasSala || []).filter(s => {
-        return !s.classId || String(s.classId) === String(appData.activeClassId);
+    // Helpers universais de cálculo e higienização — Módulo Saídas de Sala (Rede SENAI)
+    function obterSaidasTurmaAtiva() {
+      return (appData.saidasSala || []).filter(s => !s.classId || String(s.classId) === String(appData.activeClassId));
+    }
+
+    function obterDuracaoMinutosSaida(s) {
+      if (!s) return 0;
+      if (s.retorno && typeof s.duracaoMinutos === 'number') return Math.max(0, s.duracaoMinutos);
+      if (s.saida) return Math.max(1, Math.round((Date.now() - new Date(s.saida).getTime()) / 60000));
+      return 0;
+    }
+
+    function normalizarResponsavelSaida(s) {
+      const bruto = (s && s.responsavelSaida ? String(s.responsavelSaida) : '').trim();
+      if (bruto) return bruto;
+      if (s && s.categoria === 'banheiro') return 'Pausa Individual (Banheiro/Água)';
+      if (s && s.categoria === 'enfermaria') return 'Enfermaria / Atendimento';
+      return 'Responsável Não Informado';
+    }
+
+    function escaparHtmlSaida(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function selecionarSubPainelSaidas(modo = 'todos') {
+      const pills = document.querySelectorAll('#saidasSubNavPills .saidas-subnav-btn');
+      pills.forEach(btn => {
+        const ativo = btn.getAttribute('data-subtab') === modo;
+        btn.className = ativo
+          ? 'saidas-subnav-btn bg-slate-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5'
+          : 'saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5';
       });
 
+      const paineis = document.querySelectorAll('#tab-saidasSala [data-saidas-panel]');
+      paineis.forEach(el => {
+        const tipo = el.getAttribute('data-saidas-panel');
+        const visivel = modo === 'todos' || tipo === modo || (modo === 'horas' && tipo === 'live');
+        el.classList.toggle('hidden', !visivel);
+      });
+    }
+
+    function filtrarHistoricoPorResponsavel(nomeResponsavel) {
+      const input = document.getElementById('filtroSaidasBuscaAluno');
+      const selPeriodo = document.getElementById('filtroSaidasPeriodo');
+      if (selPeriodo) selPeriodo.value = 'todos';
+      if (input) input.value = nomeResponsavel || '';
+      selecionarSubPainelSaidas('todos');
+      renderizarPainelSaidasSala();
+      const hist = document.getElementById('painelHistoricoSaidas');
+      if (hist) hist.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function montarConsolidadoHorasPorAluno(todasSaidas) {
+      const students = getActiveStudents();
+      const mapa = new Map();
+
+      students.forEach(st => {
+        mapa.set(String(st.id), {
+          alunoId: String(st.id),
+          alunoNome: st.name,
+          qtdSaidas: 0,
+          minBanheiro: 0,
+          minCurricular: 0,
+          minNaoCurricular: 0,
+          minEnfermaria: 0,
+          totalMin: 0,
+          emAberto: false,
+          responsaveis: new Set()
+        });
+      });
+
+      todasSaidas.forEach(s => {
+        const key = s.alunoId != null ? String(s.alunoId) : `nome:${s.alunoNome}`;
+        if (!mapa.has(key)) {
+          mapa.set(key, {
+            alunoId: key,
+            alunoNome: s.alunoNome || 'Estudante',
+            qtdSaidas: 0,
+            minBanheiro: 0,
+            minCurricular: 0,
+            minNaoCurricular: 0,
+            minEnfermaria: 0,
+            totalMin: 0,
+            emAberto: false,
+            responsaveis: new Set()
+          });
+        }
+        const item = mapa.get(key);
+        const dur = obterDuracaoMinutosSaida(s);
+        item.qtdSaidas++;
+        item.totalMin += dur;
+        if (!s.retorno) item.emAberto = true;
+
+        if (s.categoria === 'atividade_uc') item.minCurricular += dur;
+        else if (s.categoria === 'atividade_sesi') item.minNaoCurricular += dur;
+        else if (s.categoria === 'enfermaria') item.minEnfermaria += dur;
+        else item.minBanheiro += dur;
+
+        if (s.categoria !== 'banheiro' && s.responsavelSaida) {
+          item.responsaveis.add(s.responsavelSaida.trim());
+        }
+      });
+
+      return Array.from(mapa.values());
+    }
+
+    function renderizarDashboardHorasForaPorAluno(saidasParam) {
+      const kpiBox = document.getElementById('dashboardHorasForaKpis');
+      const barrasBox = document.getElementById('dashboardHorasForaGraficoBarras');
+      const tbody = document.getElementById('dashboardHorasForaTabelaBody');
+      if (!tbody) return;
+
+      const todasSaidas = Array.isArray(saidasParam) ? saidasParam : obterSaidasTurmaAtiva();
+      const consolidado = montarConsolidadoHorasPorAluno(todasSaidas);
+
+      const totGeral = consolidado.reduce((acc, a) => acc + a.totalMin, 0);
+      const totCurr = consolidado.reduce((acc, a) => acc + a.minCurricular, 0);
+      const totNaoCurr = consolidado.reduce((acc, a) => acc + a.minNaoCurricular, 0);
+      const totBanhEnf = consolidado.reduce((acc, a) => acc + a.minBanheiro + a.minEnfermaria, 0);
+      const alunosComSaida = consolidado.filter(a => a.qtdSaidas > 0).length;
+      const pct = val => (totGeral > 0 ? Math.round((val / totGeral) * 100) : 0);
+
+      if (kpiBox) {
+        kpiBox.innerHTML = `
+          <div class="bg-slate-900 text-white rounded-xl p-3.5">
+            <span class="text-[10px] font-bold uppercase text-slate-300 block">Total Geral Fora da Sala</span>
+            <span class="text-2xl font-display font-black text-white">${formatarMinutosLegiveis(totGeral)}</span>
+            <span class="block text-[10px] text-slate-300 mt-0.5">${todasSaidas.length} saída(s) • ${alunosComSaida} estudante(s)</span>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-emerald-800 block">Curricular Externa (UC)</span>
+            <span class="text-2xl font-display font-black text-emerald-900">${formatarMinutosLegiveis(totCurr)}</span>
+            <span class="block text-[10px] text-emerald-700 mt-0.5">${pct(totCurr)}% do tempo fora (conteúdo)</span>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-amber-800 block">Não Curricular / Externa</span>
+            <span class="text-2xl font-display font-black text-amber-900">${formatarMinutosLegiveis(totNaoCurr)}</span>
+            <span class="block text-[10px] text-amber-700 mt-0.5">${pct(totNaoCurr)}% do tempo fora (parceiros/inst.)</span>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-rose-800 block">Banheiro / Água + Enfermaria</span>
+            <span class="text-2xl font-display font-black text-rose-900">${formatarMinutosLegiveis(totBanhEnf)}</span>
+            <span class="block text-[10px] text-rose-700 mt-0.5">${pct(totBanhEnf)}% do tempo fora (pausas/atend.)</span>
+          </div>
+        `;
+      }
+
+      const busca = (document.getElementById('filtroHorasForaBuscaAluno')?.value || '').toLowerCase().trim();
+      const ordem = document.getElementById('filtroHorasForaOrdem')?.value || 'tempo_desc';
+      const apenasComSaida = document.getElementById('filtroHorasForaApenasComSaida')?.checked ?? true;
+
+      let lista = consolidado.filter(a => {
+        if (apenasComSaida && a.qtdSaidas === 0) return false;
+        if (busca && !a.alunoNome.toLowerCase().includes(busca)) return false;
+        return true;
+      });
+
+      if (ordem === 'saidas_desc') lista.sort((a, b) => b.qtdSaidas - a.qtdSaidas || b.totalMin - a.totalMin);
+      else if (ordem === 'nome_asc') lista.sort((a, b) => a.alunoNome.localeCompare(b.alunoNome, 'pt-BR'));
+      else lista.sort((a, b) => b.totalMin - a.totalMin || b.qtdSaidas - a.qtdSaidas);
+
+      if (barrasBox) {
+        const top10 = [...consolidado].filter(a => a.totalMin > 0).sort((a, b) => b.totalMin - a.totalMin).slice(0, 8);
+        if (top10.length === 0) {
+          barrasBox.innerHTML = `<div class="text-center py-4 text-xs text-slate-400">Nenhuma saída registrada para esta turma até o momento.</div>`;
+        } else {
+          const maxMin = Math.max(1, top10[0].totalMin);
+          barrasBox.innerHTML = top10.map(a => {
+            const wCurr = (a.minCurricular / maxMin) * 100;
+            const wNao = (a.minNaoCurricular / maxMin) * 100;
+            const wBanh = (a.minBanheiro / maxMin) * 100;
+            const wEnf = (a.minEnfermaria / maxMin) * 100;
+            return `
+              <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                <div class="col-span-4 sm:col-span-3 font-bold text-slate-800 truncate" title="${escaparHtmlSaida(a.alunoNome)}">${escaparHtmlSaida(a.alunoNome)}</div>
+                <div class="col-span-5 sm:col-span-7 bg-slate-200/80 h-3.5 rounded-full overflow-hidden flex">
+                  ${wCurr > 0 ? `<div style="width:${wCurr.toFixed(1)}%" class="bg-emerald-500 h-full" title="Curricular Externa: ${formatarMinutosLegiveis(a.minCurricular)}"></div>` : ''}
+                  ${wNao > 0 ? `<div style="width:${wNao.toFixed(1)}%" class="bg-amber-500 h-full" title="Não Curricular: ${formatarMinutosLegiveis(a.minNaoCurricular)}"></div>` : ''}
+                  ${wBanh > 0 ? `<div style="width:${wBanh.toFixed(1)}%" class="bg-rose-500 h-full" title="Banheiro/Água: ${formatarMinutosLegiveis(a.minBanheiro)}"></div>` : ''}
+                  ${wEnf > 0 ? `<div style="width:${wEnf.toFixed(1)}%" class="bg-sky-500 h-full" title="Enfermaria: ${formatarMinutosLegiveis(a.minEnfermaria)}"></div>` : ''}
+                </div>
+                <div class="col-span-3 sm:col-span-2 text-right font-mono font-extrabold text-slate-900 whitespace-nowrap">
+                  ${formatarMinutosLegiveis(a.totalMin)} <span class="text-[10px] font-semibold text-slate-500">(${a.qtdSaidas}×)</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-400">Nenhum estudante encontrado para o filtro selecionado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map((a, idx) => {
+        const resps = Array.from(a.responsaveis);
+        const respHtml = resps.length > 0
+          ? resps.map(r => `<span class="inline-block bg-indigo-50 text-indigo-800 border border-indigo-200/80 rounded-md px-1.5 py-0.5 text-[10px] font-semibold mr-1 mb-0.5">${escaparHtmlSaida(r)}</span>`).join('')
+          : '<span class="text-slate-400 text-[11px]">Somente pausa padrão</span>';
+        const alertaTempo = a.totalMin >= 120 ? 'bg-rose-100 text-rose-800 border border-rose-200' : (a.totalMin >= 60 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-slate-100 text-slate-800');
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 text-center font-mono text-slate-400 font-bold">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">
+              ${escaparHtmlSaida(a.alunoNome)}
+              ${a.emAberto ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-extrabold uppercase">Fora agora</span>' : ''}
+            </td>
+            <td class="py-2.5 px-2.5 text-center font-bold text-slate-700">${a.qtdSaidas}×</td>
+            <td class="py-2.5 px-2.5 text-center font-mono ${a.minBanheiro >= 30 ? 'font-extrabold text-rose-700' : 'text-slate-600'}">${a.minBanheiro > 0 ? formatarMinutosLegiveis(a.minBanheiro) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center font-mono text-emerald-700 font-semibold">${a.minCurricular > 0 ? formatarMinutosLegiveis(a.minCurricular) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center font-mono text-amber-800 font-semibold">${a.minNaoCurricular > 0 ? formatarMinutosLegiveis(a.minNaoCurricular) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center font-mono text-sky-700 font-semibold">${a.minEnfermaria > 0 ? formatarMinutosLegiveis(a.minEnfermaria) : '—'}</td>
+            <td class="py-2.5 px-3 text-right">
+              <span class="inline-block px-2 py-0.5 rounded-lg font-mono font-extrabold ${alertaTempo}">${formatarMinutosLegiveis(a.totalMin)}</span>
+            </td>
+            <td class="py-2.5 px-3">${respHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function montarConsolidadoPorResponsavel(todasSaidas, escopo = 'externas') {
+      const filtradas = escopo === 'todas'
+        ? todasSaidas
+        : todasSaidas.filter(s => s.categoria === 'atividade_uc' || s.categoria === 'atividade_sesi' || (s.categoria === 'enfermaria' && (s.responsavelSaida || '').trim()));
+
+      const mapa = new Map();
+      filtradas.forEach(s => {
+        const nomeResp = normalizarResponsavelSaida(s);
+        const key = nomeResp.toLowerCase();
+        if (!mapa.has(key)) {
+          mapa.set(key, {
+            nome: nomeResp,
+            qtdSaidas: 0,
+            totalMin: 0,
+            categorias: new Set(),
+            ambientes: new Set(),
+            alunosMap: new Map()
+          });
+        }
+        const entry = mapa.get(key);
+        const dur = obterDuracaoMinutosSaida(s);
+        entry.qtdSaidas++;
+        entry.totalMin += dur;
+        entry.categorias.add(s.categoria);
+        if (s.ambienteExterno && s.ambienteExterno.trim()) entry.ambientes.add(s.ambienteExterno.trim());
+        else if (s.observacoes && s.observacoes.trim() && s.categoria !== 'banheiro') entry.ambientes.add(s.observacoes.trim());
+
+        const alunoNome = s.alunoNome || 'Estudante';
+        const atualAluno = entry.alunosMap.get(alunoNome) || { nome: alunoNome, qtd: 0, min: 0 };
+        atualAluno.qtd++;
+        atualAluno.min += dur;
+        entry.alunosMap.set(alunoNome, atualAluno);
+      });
+
+      return Array.from(mapa.values()).sort((a, b) => b.totalMin - a.totalMin || b.qtdSaidas - a.qtdSaidas);
+    }
+
+    function renderizarRelatorioPorResponsavel(saidasParam) {
+      const kpiBox = document.getElementById('relatorioResponsavelKpis');
+      const tbody = document.getElementById('relatorioResponsavelTabelaBody');
+      if (!tbody) return;
+
+      const todasSaidas = Array.isArray(saidasParam) ? saidasParam : obterSaidasTurmaAtiva();
+      const escopo = document.getElementById('filtroRelatorioResponsavelEscopo')?.value || 'externas';
+      const busca = (document.getElementById('filtroRelatorioResponsavelBusca')?.value || '').toLowerCase().trim();
+
+      const todosGrupos = montarConsolidadoPorResponsavel(todasSaidas, escopo);
+      const grupos = busca
+        ? todosGrupos.filter(g => g.nome.toLowerCase().includes(busca) || Array.from(g.ambientes).some(a => a.toLowerCase().includes(busca)))
+        : todosGrupos;
+
+      const totalSaidasSolicitadas = grupos.reduce((acc, g) => acc + g.qtdSaidas, 0);
+      const totalMinSolicitados = grupos.reduce((acc, g) => acc + g.totalMin, 0);
+      const maior = grupos[0] || null;
+
+      if (kpiBox) {
+        kpiBox.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-amber-800 block">Responsáveis Identificados</span>
+            <span class="text-2xl font-display font-black text-amber-950">${grupos.length}</span>
+            <span class="block text-[10px] text-amber-700 mt-0.5">Solicitantes distintos no período</span>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-indigo-800 block">Saídas Solicitadas</span>
+            <span class="text-2xl font-display font-black text-indigo-950">${totalSaidasSolicitadas}×</span>
+            <span class="block text-[10px] text-indigo-700 mt-0.5">Registros vinculados a responsáveis</span>
+          </div>
+          <div class="bg-slate-900 text-white rounded-xl p-3.5">
+            <span class="text-[10px] font-bold uppercase text-slate-300 block">Total Horas em Nome de Responsáveis</span>
+            <span class="text-2xl font-display font-black text-white">${formatarMinutosLegiveis(totalMinSolicitados)}</span>
+            <span class="block text-[10px] text-slate-300 mt-0.5">Soma de permanência externa</span>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <span class="text-[10px] font-extrabold uppercase text-slate-500 block">Maior Volume de Retiradas</span>
+            <span class="text-sm font-display font-extrabold text-slate-900 block truncate mt-1" title="${maior ? escaparHtmlSaida(maior.nome) : '—'}">${maior ? escaparHtmlSaida(maior.nome) : 'Nenhum registro'}</span>
+            <span class="block text-[10px] text-amber-800 font-bold mt-0.5">${maior ? `${formatarMinutosLegiveis(maior.totalMin)} (${maior.qtdSaidas} saída(s) • ${maior.alunosMap.size} aluno(s))` : 'Sem saídas no filtro'}</span>
+          </div>
+        `;
+      }
+
+      if (grupos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">Nenhum responsável encontrado para o filtro selecionado.</td></tr>`;
+        return;
+      }
+
+      const maxMin = Math.max(1, grupos[0].totalMin);
+      const badgeMap = {
+        atividade_uc: '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">Curricular (UC)</span>',
+        atividade_sesi: '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">Não Curricular</span>',
+        enfermaria: '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-extrabold text-[10px]">Enfermaria</span>',
+        banheiro: '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-extrabold text-[10px]">Banheiro/Água</span>'
+      };
+
+      tbody.innerHTML = grupos.map(g => {
+        const alunosOrd = Array.from(g.alunosMap.values()).sort((a, b) => b.min - a.min);
+        const iniciais = g.nome.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || 'R';
+        const natHtml = Array.from(g.categorias).map(c => badgeMap[c] || c).join(' ');
+        const ambLista = Array.from(g.ambientes);
+        const ambHtml = ambLista.length > 0
+          ? ambLista.map(a => `<span class="inline-block bg-slate-100 text-slate-700 rounded-md px-1.5 py-0.5 text-[10px] font-medium mr-1 mb-0.5">${escaparHtmlSaida(a)}</span>`).join('')
+          : '<span class="text-slate-400">—</span>';
+
+        const chipsVisiveis = alunosOrd.slice(0, 4).map(al =>
+          `<span class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5 text-[10px] text-slate-700 mr-1 mb-1">
+            <strong class="text-slate-900">${escaparHtmlSaida(al.nome.split(' ').slice(0, 2).join(' '))}</strong>
+            <span class="font-mono text-amber-800 font-bold">${formatarMinutosLegiveis(al.min)}</span>
+          </span>`
+        ).join('');
+        const excedente = alunosOrd.length > 4
+          ? `<span class="inline-block bg-amber-100 text-amber-900 font-bold rounded-md px-1.5 py-0.5 text-[10px] mb-1">+${alunosOrd.length - 4} estudante(s)</span>`
+          : '';
+
+        const barW = Math.max(6, Math.round((g.totalMin / maxMin) * 100));
+        const mediaMin = Math.round(g.totalMin / Math.max(1, g.qtdSaidas));
+        const nomeJs = g.nome.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        return `
+          <tr class="hover:bg-amber-50/40 transition align-top">
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-display font-black text-xs flex items-center justify-center flex-shrink-0">${escaparHtmlSaida(iniciais)}</div>
+                <div>
+                  <div class="font-extrabold text-slate-900 text-xs">${escaparHtmlSaida(g.nome)}</div>
+                  <div class="text-[10px] text-slate-500">Média ${mediaMin} min/saída</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-3"><div class="flex flex-wrap gap-1">${natHtml}</div></td>
+            <td class="py-3 px-3 max-w-[220px]">${ambHtml}</td>
+            <td class="py-3 px-2.5 text-center">
+              <span class="inline-block px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 font-mono font-extrabold">${g.qtdSaidas}×</span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="text-[10px] font-extrabold text-slate-700 mb-1">${alunosOrd.length} estudante(s) distinto(s):</div>
+              <div class="flex flex-wrap">${chipsVisiveis}${excedente}</div>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <div class="font-mono font-black text-sm text-amber-950">${formatarMinutosLegiveis(g.totalMin)}</div>
+              <div class="w-24 ml-auto h-1.5 bg-amber-100 rounded-full overflow-hidden mt-1">
+                <div style="width:${barW}%" class="bg-amber-500 h-full"></div>
+              </div>
+            </td>
+            <td class="py-3 px-2.5 text-center no-print">
+              <button type="button" onclick="filtrarHistoricoPorResponsavel('${nomeJs}')" class="text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 font-bold text-[11px] px-2.5 py-1 rounded-lg transition cursor-pointer">
+                Filtrar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportarRelatorioHorasForaAlunoCSV() {
+      const cls = getActiveClass();
+      const todasSaidas = obterSaidasTurmaAtiva();
+      const lista = montarConsolidadoHorasPorAluno(todasSaidas).sort((a, b) => b.totalMin - a.totalMin);
+      let csv = '\uFEFFEstudante;Qtd_Saidas;Min_Banheiro_Agua;Min_Curricular_Externa;Min_Nao_Curricular_Externa;Min_Enfermaria;Total_Minutos_Fora;Total_Formatado;Responsaveis_Solicitantes\n';
+      lista.forEach(a => {
+        const resps = Array.from(a.responsaveis).join(' | ').replace(/"/g, '""');
+        csv += `"${a.alunoNome.replace(/"/g, '""')}";${a.qtdSaidas};${a.minBanheiro};${a.minCurricular};${a.minNaoCurricular};${a.minEnfermaria};${a.totalMin};"${formatarMinutosLegiveis(a.totalMin)}";"${resps}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Horas_Fora_Por_Aluno_${cls ? cls.uc.replace(/\s+/g, '_') : 'SENAI'}_${new Date().toISOString().substring(0, 10)}.csv`;
+      a.click();
+    }
+
+    function exportarRelatorioPorResponsavelCSV() {
+      const cls = getActiveClass();
+      const todasSaidas = obterSaidasTurmaAtiva();
+      const escopo = document.getElementById('filtroRelatorioResponsavelEscopo')?.value || 'externas';
+      const grupos = montarConsolidadoPorResponsavel(todasSaidas, escopo);
+      let csv = '\uFEFFResponsavel_Solicitante;Natureza;Ambientes_Externos;Qtd_Saidas_Solicitadas;Qtd_Estudantes_Distintos;Total_Minutos_Fora;Total_Horas_Formatado;Detalhamento_Estudantes\n';
+      grupos.forEach(g => {
+        const nat = Array.from(g.categorias).map(c => c === 'atividade_uc' ? 'Curricular (UC)' : (c === 'atividade_sesi' ? 'Nao Curricular' : (c === 'enfermaria' ? 'Enfermaria' : 'Banheiro/Agua'))).join(' / ');
+        const ambs = Array.from(g.ambientes).join(' | ').replace(/"/g, '""');
+        const alunos = Array.from(g.alunosMap.values()).sort((a, b) => b.min - a.min).map(al => `${al.nome} (${formatarMinutosLegiveis(al.min)}, ${al.qtd}x)`).join(' | ').replace(/"/g, '""');
+        csv += `"${g.nome.replace(/"/g, '""')}";"${nat}";"${ambs}";${g.qtdSaidas};${g.alunosMap.size};${g.totalMin};"${formatarMinutosLegiveis(g.totalMin)}";"${alunos}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Relatorio_Por_Responsavel_Saidas_${cls ? cls.uc.replace(/\s+/g, '_') : 'SENAI'}_${new Date().toISOString().substring(0, 10)}.csv`;
+      a.click();
+    }
+
+    function copiarRelatorioPorResponsavel() {
+      const cls = getActiveClass();
+      const todasSaidas = obterSaidasTurmaAtiva();
+      const escopo = document.getElementById('filtroRelatorioResponsavelEscopo')?.value || 'externas';
+      const grupos = montarConsolidadoPorResponsavel(todasSaidas, escopo);
+
+      let texto = `RELATÓRIO DE SAÍDAS POR RESPONSÁVEL SOLICITANTE — REDE SENAI\n`;
+      texto += `Unidade Curricular: ${cls ? cls.uc : 'SENAI'}\n`;
+      texto += `Data de Emissão: ${new Date().toLocaleDateString('pt-BR')}\n\n`;
+
+      if (grupos.length === 0) {
+        texto += `Nenhuma saída registrada para o escopo selecionado.\n`;
+      } else {
+        grupos.forEach((g, idx) => {
+          const alunosTxt = Array.from(g.alunosMap.values())
+            .sort((a, b) => b.min - a.min)
+            .map(al => `${al.nome} (${formatarMinutosLegiveis(al.min)})`)
+            .join(', ');
+          const ambs = Array.from(g.ambientes).join(', ');
+          texto += `${idx + 1}. ${g.nome} — ${formatarMinutosLegiveis(g.totalMin)} totais | ${g.qtdSaidas} saída(s) | ${g.alunosMap.size} estudante(s)\n`;
+          if (ambs) texto += `   Ambientes: ${ambs}\n`;
+          texto += `   Estudantes: ${alunosTxt}\n\n`;
+        });
+      }
+
+      texto += `Docente Responsável em Sala: ${currentUser ? currentUser.name : 'Docente SENAI'}`;
+      navigator.clipboard.writeText(texto).then(() => {
+        alert('📋 Relatório por Responsável Solicitante copiado para a área de transferência!');
+      }).catch(() => {
+        prompt('Copie o relatório abaixo:', texto);
+      });
+    }
+
+    // Renderização do Painel Completo na Aba tab-saidasSala
+    function renderizarPainelSaidasSala() {
+      const todasSaidas = obterSaidasTurmaAtiva();
       const ativas = todasSaidas.filter(s => !s.retorno);
       const concluidas = todasSaidas.filter(s => s.retorno);
 
@@ -21527,13 +22204,13 @@ Instruções do Sistema:
         alertaFora.className = excedidos > 0 ? 'text-[10px] text-rose-600 font-extrabold' : 'text-[10px] text-slate-400';
       }
 
-      const minUC = concluidas.filter(s => s.categoria === 'atividade_uc')
-        .reduce((acc, curr) => acc + (curr.duracaoMinutos || 0), 0);
+      const minUC = todasSaidas.filter(s => s.categoria === 'atividade_uc')
+        .reduce((acc, curr) => acc + obterDuracaoMinutosSaida(curr), 0);
       const kpiUC = document.getElementById('statSaidasTempoUC');
       if (kpiUC) kpiUC.textContent = formatarMinutosLegiveis(minUC);
 
-      const minSESI = concluidas.filter(s => s.categoria === 'atividade_sesi')
-        .reduce((acc, curr) => acc + (curr.duracaoMinutos || 0), 0);
+      const minSESI = todasSaidas.filter(s => s.categoria === 'atividade_sesi')
+        .reduce((acc, curr) => acc + obterDuracaoMinutosSaida(curr), 0);
       const kpiSESI = document.getElementById('statSaidasTempoSESI');
       if (kpiSESI) kpiSESI.textContent = formatarMinutosLegiveis(minSESI);
 
@@ -21564,13 +22241,15 @@ Instruções do Sistema:
         } else {
           containerLive.innerHTML = ativas.map(s => {
             const minPassados = Math.max(0, Math.floor((Date.now() - new Date(s.saida).getTime()) / 60000));
+            const labelLive = s.categoria === 'atividade_uc' ? 'Curricular Externa' : (s.categoria === 'atividade_sesi' ? 'Não Curricular' : (s.categoria === 'enfermaria' ? 'Enfermaria/Atend.' : 'Banheiro/Água'));
             return `
               <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
-                <div>
-                  <span class="font-extrabold text-slate-900 text-xs block">${s.alunoNome}</span>
-                  <span class="text-[11px] text-slate-500">Motivo: <b>${s.categoria}</b> • Saída às ${new Date(s.saida).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+                <div class="min-w-0">
+                  <span class="font-extrabold text-slate-900 text-xs block truncate">${escaparHtmlSaida(s.alunoNome)}</span>
+                  <span class="text-[11px] text-slate-500 block">Motivo: <b>${labelLive}</b> • Saída às ${new Date(s.saida).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+                  ${s.responsavelSaida ? `<span class="text-[10px] text-indigo-700 font-bold block truncate">Resp.: ${escaparHtmlSaida(s.responsavelSaida)}${s.ambienteExterno ? ` • ${escaparHtmlSaida(s.ambienteExterno)}` : ''}</span>` : ''}
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-shrink-0">
                   <span class="font-mono text-base font-black text-amber-600">${minPassados}m</span>
                   <button type="button" onclick="totemRegistrarRetorno('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg cursor-pointer">
                     Retornou
@@ -21582,10 +22261,14 @@ Instruções do Sistema:
         }
       }
 
-      // 3. Tabela Histórico com Filtros (9 colunas alinhadas ao thead)
+      // 3. Dashboard de Horas Fora da Sala por Estudante + Relatório por Responsável Solicitante
+      renderizarDashboardHorasForaPorAluno(todasSaidas);
+      renderizarRelatorioPorResponsavel(todasSaidas);
+
+      // 4. Tabela Histórico com Filtros (10 colunas alinhadas ao thead — busca aluno, responsável ou ambiente)
       const catFiltro = document.getElementById('filtroSaidasCategoria')?.value || 'todas';
-      const periodoFiltro = document.getElementById('filtroSaidasPeriodo')?.value || 'mes';
-      const buscaAluno = (document.getElementById('filtroSaidasBuscaAluno')?.value || '').toLowerCase().trim();
+      const periodoFiltro = document.getElementById('filtroSaidasPeriodo')?.value || 'todos';
+      const buscaTexto = (document.getElementById('filtroSaidasBuscaAluno')?.value || '').toLowerCase().trim();
 
       const agora = new Date();
       const hojeStr = agora.toISOString().substring(0, 10);
@@ -21597,34 +22280,41 @@ Instruções do Sistema:
         if (periodoFiltro === 'hoje' && !(s.saida || '').startsWith(hojeStr)) return false;
         if (periodoFiltro === 'semana' && new Date(s.saida).getTime() < seteDiasAtras) return false;
         if (periodoFiltro === 'mes' && !(s.saida || '').startsWith(mesStr)) return false;
-        if (buscaAluno && !s.alunoNome.toLowerCase().includes(buscaAluno)) return false;
+        if (buscaTexto) {
+          const alvo = [s.alunoNome, s.responsavelSaida, s.ambienteExterno, s.observacoes].filter(Boolean).join(' ').toLowerCase();
+          if (!alvo.includes(buscaTexto)) return false;
+        }
         return true;
       }).sort((a, b) => new Date(b.saida) - new Date(a.saida));
 
       const labelsCat = {
         banheiro: '🚻 Banheiro / Água',
-        atividade_uc: '🎬 Ativ. Externa UC',
-        atividade_sesi: '🏛️ Externo / SESI',
-        enfermaria: '🩺 Enfermaria'
+        atividade_uc: '🛠️ Curricular Externa',
+        atividade_sesi: '🏛️ Não Curricular / Externa',
+        enfermaria: '🩺 Enfermaria / Atend.'
       };
 
       const tbody = document.getElementById('saidasSalaTabelaHistoricoBody');
       if (tbody) {
         if (filtradas.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-400 text-xs">Nenhum registro encontrado para o filtro selecionado.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-slate-400 text-xs">Nenhum registro encontrado para o filtro selecionado.</td></tr>`;
         } else {
           tbody.innerHTML = filtradas.map(s => {
             const dataHoraSaida = new Date(s.saida);
             const dataHoraRetorno = s.retorno ? new Date(s.retorno) : null;
+            const respTexto = s.responsavelSaida || (s.categoria === 'banheiro' ? 'Pausa padrão' : '—');
+            const detalhesTexto = [s.ambienteExterno, s.observacoes].filter(Boolean).join(' — ') || (s.origem === 'totem_kiosk' ? '🖥️ Totem Kiosk' : '👤 Registro Docente');
+            const durMin = obterDuracaoMinutosSaida(s);
             return `
               <tr class="hover:bg-slate-50/80 transition">
                 <td class="px-3 py-2.5 font-mono text-slate-600">${dataHoraSaida.toLocaleDateString('pt-BR')}</td>
-                <td class="px-3 py-2.5 font-bold text-slate-900">${s.alunoNome}</td>
-                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-700">${labelsCat[s.categoria] || s.categoria}</span></td>
-                <td class="px-3 py-2.5 text-slate-500">${s.observacoes || (s.origem === 'totem_kiosk' ? '🖥️ Totem Kiosk' : '👤 Registro Docente')}</td>
+                <td class="px-3 py-2.5 font-bold text-slate-900">${escaparHtmlSaida(s.alunoNome)}</td>
+                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${s.categoria === 'atividade_uc' ? 'bg-emerald-100 text-emerald-800' : (s.categoria === 'atividade_sesi' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700')}">${labelsCat[s.categoria] || s.categoria}</span></td>
+                <td class="px-3 py-2.5 font-semibold text-indigo-900">${escaparHtmlSaida(respTexto)}</td>
+                <td class="px-3 py-2.5 text-slate-600">${escaparHtmlSaida(detalhesTexto)}</td>
                 <td class="px-3 py-2.5 font-mono text-slate-700">${dataHoraSaida.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
                 <td class="px-3 py-2.5 font-mono text-slate-700">${dataHoraRetorno ? dataHoraRetorno.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '<span class="text-amber-600 font-bold">Em aberto</span>'}</td>
-                <td class="px-3 py-2.5 font-extrabold text-slate-900">${formatarMinutosLegiveis(s.duracaoMinutos)}</td>
+                <td class="px-3 py-2.5 font-extrabold text-slate-900">${formatarMinutosLegiveis(durMin)}${!s.retorno ? ' <span class="text-[9px] text-amber-600 font-bold">(vivo)</span>' : ''}</td>
                 <td class="px-3 py-2.5">${!s.retorno ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Fora</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Retornou</span>'}</td>
                 <td class="px-3 py-2.5 text-center">
                   ${!s.retorno ? `<button onclick="totemRegistrarRetorno('${s.id}')" class="text-emerald-600 hover:text-emerald-800 font-bold text-xs cursor-pointer">Registrar Volta</button>` : '<span class="text-slate-400 text-xs">OK</span>'}
@@ -21635,69 +22325,24 @@ Instruções do Sistema:
         }
       }
 
-      // 4. Painel Consolidado de Dedicação & Aproveitamento para a Gestão
+      // 5. Painel Consolidado de Dedicação & Aproveitamento para a Gestão
       renderizarPainelDedicacaoGestao();
-
-      // 4. Tabela Consolidada Demandas SESI
-      const containerSesi = document.getElementById('saidasSalaTabelaSesiConsolidada');
-      if (containerSesi) {
-        const saidasSesi = todasSaidas.filter(s => s.categoria === 'atividade_sesi');
-        const mapaSesiPorAluno = {};
-
-        saidasSesi.forEach(s => {
-          if (!mapaSesiPorAluno[s.alunoNome]) {
-            mapaSesiPorAluno[s.alunoNome] = { chamados: 0, minutos: 0 };
-          }
-          mapaSesiPorAluno[s.alunoNome].chamados++;
-          mapaSesiPorAluno[s.alunoNome].minutos += (s.duracaoMinutos || 0);
-        });
-
-        const alunosSesi = Object.keys(mapaSesiPorAluno);
-        if (alunosSesi.length === 0) {
-          containerSesi.innerHTML = `<div class="p-4 text-center text-slate-500 text-xs">Nenhum estudante foi requisitado por atividades institucionais do SESI durante esta UC.</div>`;
-        } else {
-          containerSesi.innerHTML = `
-            <table class="w-full text-left">
-              <thead class="bg-amber-100/60 font-bold text-amber-900 border-b border-amber-200">
-                <tr>
-                  <th class="px-4 py-2.5">Estudante Requisitado pelo SESI</th>
-                  <th class="px-4 py-2.5">Quantidade de Convocatórias</th>
-                  <th class="px-4 py-2.5">Tempo Total Subtraído da UC Técnica</th>
-                  <th class="px-4 py-2.5">Impacto Pedagógico</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-amber-100">
-                ${alunosSesi.map(nome => {
-                  const item = mapaSesiPorAluno[nome];
-                  return `
-                    <tr class="hover:bg-amber-50/50">
-                      <td class="px-4 py-2.5 font-bold text-slate-800">${nome}</td>
-                      <td class="px-4 py-2.5 font-semibold text-slate-700">${item.chamados} vez(es)</td>
-                      <td class="px-4 py-2.5 font-mono font-bold text-amber-800">${formatarMinutosLegiveis(item.minutos)}</td>
-                      <td class="px-4 py-2.5 text-slate-600">Falta justificada institucionalmente (Regimento SESI/SENAI). Não prejudica frequência técnica.</td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          `;
-        }
-      }
     }
 
     function exportarRelatorioSaidasExcel() {
       const cls = getActiveClass();
-      const todasSaidas = (appData.saidasSala || []).filter(s => !s.classId || String(s.classId) === String(appData.activeClassId));
-      let csv = 'Estudante,Categoria,Data_Hora_Saida,Data_Hora_Retorno,Duracao_Minutos,Origem,Observacoes\n';
+      const todasSaidas = obterSaidasTurmaAtiva();
+      let csv = '\uFEFFEstudante;Categoria;Responsavel_Saida;Ambiente_Externo;Data_Hora_Saida;Data_Hora_Retorno;Duracao_Minutos;Origem;Observacoes\n';
       todasSaidas.forEach(s => {
-        csv += `"${s.alunoNome}","${s.categoria}","${s.saida}","${s.retorno || ''}",${s.duracaoMinutos || 0},"${s.origem}","${s.observacoes || ''}"\n`;
+        const catLabel = s.categoria === 'atividade_uc' ? 'Atividade Curricular Externa' : (s.categoria === 'atividade_sesi' ? 'Atividade Nao Curricular / Externa' : (s.categoria === 'enfermaria' ? 'Enfermaria / Atendimento' : 'Banheiro / Agua'));
+        csv += `"${(s.alunoNome || '').replace(/"/g, '""')}";"${catLabel}";"${(s.responsavelSaida || '').replace(/"/g, '""')}";"${(s.ambienteExterno || '').replace(/"/g, '""')}";"${s.saida}";"${s.retorno || ''}";${obterDuracaoMinutosSaida(s)};"${s.origem}";"${(s.observacoes || '').replace(/"/g, '""')}"\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Saidas_Sala_${cls ? cls.uc.replace(/\s+/g, '_') : 'SENAI'}_${new Date().toISOString().substring(0, 10)}.csv`;
+      a.download = `Saidas_Sala_SENAI_${cls ? cls.uc.replace(/\s+/g, '_') : 'UC'}_${new Date().toISOString().substring(0, 10)}.csv`;
       a.click();
     }
 
@@ -21708,26 +22353,32 @@ Instruções do Sistema:
     function copiarParecerOficialSESI() {
       const cls = getActiveClass();
       const todasSaidas = (appData.saidasSala || []).filter(s => !s.classId || String(s.classId) === String(appData.activeClassId));
-      const saidasSesi = todasSaidas.filter(s => s.categoria === 'atividade_sesi');
+      const saidasExternas = todasSaidas.filter(s => s.categoria === 'atividade_sesi' || s.categoria === 'atividade_uc');
 
-      let texto = `JUSTIFICATIVA PEDAGÓGICA INSTITUCIONAL — SESI/SENAI\n`;
+      let texto = `RELATÓRIO DE SAÍDAS PARA AMBIENTES EXTERNOS — REDE SENAI\n`;
       texto += `Unidade Curricular: ${cls ? cls.uc : 'SENAI'}\n`;
       texto += `Data de Emissão: ${new Date().toLocaleDateString('pt-BR')}\n\n`;
-      texto += `Declaro para fins de Conselho de Classe e acompanhamento pedagógico que os estudantes abaixo relacionados foram requisitados para atividades institucionais promovidas pelo SESI, tendo os minutos devidamente contabilizados e abonados para fins de frequência técnica regimental:\n\n`;
+      texto += `Registro consolidado para fins de Conselho de Classe e Gestão Escolar referente às saídas autorizadas em atividades curriculares externas e atividades não curriculares/institucionais, com identificação do responsável pela autorização:\n\n`;
 
       const mapa = {};
-      saidasSesi.forEach(s => {
-        mapa[s.alunoNome] = (mapa[s.alunoNome] || 0) + (s.duracaoMinutos || 0);
+      saidasExternas.forEach(s => {
+        const key = `${s.alunoNome} (${s.categoria === 'atividade_uc' ? 'Curricular' : 'Não Curricular'})`;
+        if (!mapa[key]) mapa[key] = { min: 0, resps: new Set(), ambs: new Set() };
+        mapa[key].min += (s.duracaoMinutos || 0);
+        if (s.responsavelSaida) mapa[key].resps.add(s.responsavelSaida);
+        if (s.ambienteExterno) mapa[key].ambs.add(s.ambienteExterno);
       });
 
-      Object.keys(mapa).forEach(nome => {
-        texto += `• ${nome}: ${formatarMinutosLegiveis(mapa[nome])} dedicados a demandas do SESI.\n`;
+      Object.keys(mapa).forEach(k => {
+        const r = Array.from(mapa[k].resps).join(', ') || 'Não informado';
+        const a = Array.from(mapa[k].ambs).join(', ');
+        texto += `• ${k}: ${formatarMinutosLegiveis(mapa[k].min)} | Responsável: ${r}${a ? ` | Ambiente: ${a}` : ''}\n`;
       });
 
-      texto += `\nDocente Responsável: ${currentUser ? currentUser.name : 'Professor SENAI'}`;
+      texto += `\nDocente em Sala: ${currentUser ? currentUser.name : 'Docente SENAI'}`;
 
       navigator.clipboard.writeText(texto).then(() => {
-        alert('📋 Parecer Oficial de Ausências SESI copiado para a área de transferência!');
+        alert('📋 Relatório Oficial de Ambientes Externos (Rede SENAI) copiado para a área de transferência!');
       }).catch(() => {
         prompt('Copie o parecer abaixo:', texto);
       });
