@@ -650,6 +650,186 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // --- PORTAL DO RESPONSÁVEL LEGAL: SAÍDA ANTECIPADA DE MENOR DE IDADE (REDE SENAI) ---
+    if (urlPath === '/api/saidas-antecipadas/turmas' && req.method === 'GET') {
+      try {
+        const row = await db.queryOne("SELECT value FROM app_state WHERE `key` = 'main'");
+        const state = row && row.value ? JSON.parse(row.value) : {};
+        const classesObj = state.classes || {};
+        const turmasPublicas = Object.values(classesObj).map(c => ({
+          id: String(c.id),
+          name: c.name || c.uc || 'Turma SENAI',
+          uc: c.uc || '',
+          course: c.course || ''
+        }));
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(turmasPublicas));
+      } catch (e) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify([]));
+      }
+      return;
+    }
+
+    if (urlPath === '/api/saidas-antecipadas') {
+      const STORAGE_KEY = 'saidas_antecipadas_responsaveis';
+      const carregarLista = async () => {
+        try {
+          const row = await db.queryOne('SELECT value FROM app_state WHERE `key` = ?', [STORAGE_KEY]);
+          return row && row.value ? JSON.parse(row.value) : [];
+        } catch (_) {
+          return [];
+        }
+      };
+
+      if (req.method === 'GET') {
+        try {
+          const fullUrl = new URL(req.url, `http://localhost:${PORT}`);
+          const protocoloFiltro = (fullUrl.searchParams.get('protocolo') || '').trim().toUpperCase();
+          const lista = await carregarLista();
+
+          if (protocoloFiltro) {
+            const encontrado = lista.find(item => String(item.protocolo || '').toUpperCase() === protocoloFiltro);
+            if (!encontrado) {
+              res.writeHead(404, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: 'Protocolo não encontrado. Verifique o código informado.' }));
+              return;
+            }
+            // Retorno público com documento parcialmente mascarado (LGPD)
+            const docLimpo = String(encontrado.documentoResponsavel || '');
+            const docMascarado = docLimpo.length > 4 ? `${docLimpo.slice(0, 3)}***${docLimpo.slice(-2)}` : '***';
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ...encontrado, documentoResponsavel: docMascarado }));
+            return;
+          }
+
+          lista.sort((a, b) => new Date(b.criadoEm || 0) - new Date(a.criadoEm || 0));
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(lista));
+        } catch (e) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Erro ao consultar solicitações de saída antecipada', details: e.message }));
+        }
+        return;
+      }
+
+      if (req.method === 'POST') {
+        try {
+          const body = await getJsonBody();
+          const alunoNome = sanitizeInputMIGAE(String(body.alunoNome || ''));
+          const responsavelNome = sanitizeInputMIGAE(String(body.responsavelNome || ''));
+          const parentesco = sanitizeInputMIGAE(String(body.parentesco || 'Responsável Legal'));
+          const documentoResponsavel = sanitizeInputMIGAE(String(body.documentoResponsavel || ''));
+          const telefoneResponsavel = sanitizeInputMIGAE(String(body.telefoneResponsavel || ''));
+          const dataSaida = sanitizeInputMIGAE(String(body.dataSaida || new Date().toISOString().slice(0, 10)));
+          const horarioPrevisto = sanitizeInputMIGAE(String(body.horarioPrevisto || ''));
+          const motivoCategoria = sanitizeInputMIGAE(String(body.motivoCategoria || 'Outro Motivo'));
+          const motivoDetalhes = sanitizeInputMIGAE(String(body.motivoDetalhes || ''));
+          const formaRetirada = sanitizeInputMIGAE(String(body.formaRetirada || 'Responsável retira pessoalmente na portaria'));
+          const terceiroAutorizado = sanitizeInputMIGAE(String(body.terceiroAutorizado || ''));
+          const classId = sanitizeInputMIGAE(String(body.classId || ''));
+          const turmaLabel = sanitizeInputMIGAE(String(body.turmaLabel || ''));
+          const minutosAntecipados = Math.max(15, Math.min(480, Number(body.minutosAntecipados) || 90));
+
+          if (!alunoNome || !responsavelNome || !documentoResponsavel || !horarioPrevisto || !motivoDetalhes) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Preencha todos os campos obrigatórios (estudante, responsável, documento, horário e motivo).' }));
+            return;
+          }
+          if (!body.aceiteTermo) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'É obrigatório aceitar o Termo de Responsabilidade Legal para menor de idade.' }));
+            return;
+          }
+
+          const lista = await carregarLista();
+          const ano = new Date().getFullYear();
+          const rand4 = Math.floor(1000 + Math.random() * 9000);
+          const protocolo = `SA-${ano}-${rand4}`;
+          const agoraISO = new Date().toISOString();
+
+          const registro = {
+            id: `SANT-${Date.now()}-${rand4}`,
+            protocolo,
+            classId,
+            turmaLabel,
+            alunoNome,
+            menorDeIdade: true,
+            responsavelNome,
+            parentesco,
+            documentoResponsavel,
+            telefoneResponsavel,
+            dataSaida,
+            horarioPrevisto,
+            minutosAntecipados,
+            formaRetirada,
+            terceiroAutorizado,
+            motivoCategoria,
+            motivoDetalhes,
+            aceiteTermo: true,
+            status: 'pendente',
+            criadoEm: agoraISO,
+            avaliadoPor: '',
+            avaliadoEm: null,
+            liberadoEm: null,
+            observacaoEscola: '',
+            saidaSalaId: null,
+            hashAuditoria: generateHashMIGAE({ protocolo, alunoNome, responsavelNome, documentoResponsavel, dataSaida, horarioPrevisto, motivoDetalhes, criadoEm: agoraISO })
+          };
+
+          lista.unshift(registro);
+          await db.execute('REPLACE INTO app_state (`key`, value) VALUES (?, ?)', [STORAGE_KEY, JSON.stringify(lista)]);
+          res.writeHead(201, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(registro));
+        } catch (e) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Erro ao registrar solicitação de saída antecipada', details: e.message }));
+        }
+        return;
+      }
+    }
+
+    if (urlPath === '/api/saidas-antecipadas/decisao' && req.method === 'POST') {
+      const STORAGE_KEY = 'saidas_antecipadas_responsaveis';
+      try {
+        const body = await getJsonBody();
+        const id = String(body.id || '').trim();
+        const novoStatus = String(body.status || '').trim();
+        if (!id || !['pendente', 'autorizada', 'liberada', 'recusada'].includes(novoStatus)) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'ID e status válidos são obrigatórios.' }));
+          return;
+        }
+        const row = await db.queryOne('SELECT value FROM app_state WHERE `key` = ?', [STORAGE_KEY]);
+        const lista = row && row.value ? JSON.parse(row.value) : [];
+        const idx = lista.findIndex(item => String(item.id) === id || String(item.protocolo) === id);
+        if (idx === -1) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Solicitação não encontrada.' }));
+          return;
+        }
+
+        const agoraISO = new Date().toISOString();
+        lista[idx] = {
+          ...lista[idx],
+          status: novoStatus,
+          avaliadoPor: sanitizeInputMIGAE(String(body.avaliadoPor || lista[idx].avaliadoPor || 'Coordenação / Docente SENAI')),
+          avaliadoEm: agoraISO,
+          liberadoEm: novoStatus === 'liberada' ? agoraISO : lista[idx].liberadoEm,
+          observacaoEscola: sanitizeInputMIGAE(String(body.observacaoEscola || lista[idx].observacaoEscola || '')),
+          saidaSalaId: body.saidaSalaId || lista[idx].saidaSalaId || null
+        };
+
+        await db.execute('REPLACE INTO app_state (`key`, value) VALUES (?, ?)', [STORAGE_KEY, JSON.stringify(lista)]);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(lista[idx]));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao atualizar decisão da solicitação', details: e.message }));
+      }
+      return;
+    }
+
     // --- CURSOS SENAI ---
     if (urlPath === '/api/cursos') {
       if (req.method === 'GET') {

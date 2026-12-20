@@ -556,6 +556,192 @@
           • Você pode personalizar sua senha a qualquer momento em <strong>Alterar Minha Senha</strong>.
         </p>
       </div>
+
+      <!-- Acesso Público Seguro para Pai / Mãe / Responsável Legal (Saída Antecipada de Menor) -->
+      <div class="pt-3 border-t border-slate-200">
+        <button type="button" onclick="abrirPortalResponsavelSaidaAntecipada()" class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-950 rounded-xl p-3 transition flex items-center justify-between gap-3 text-left cursor-pointer shadow-2xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+              <i class="fa-solid fa-user-shield text-sm"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-extrabold text-xs text-emerald-950 leading-tight">Portal do Responsável Legal (Pais)</span>
+              <span class="block text-[10px] text-emerald-800 font-medium leading-tight mt-0.5">Solicitar saída antecipada de filho menor de idade ou consultar protocolo</span>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-emerald-700 text-xs flex-shrink-0"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: PORTAL DO RESPONSÁVEL LEGAL — SAÍDA ANTECIPADA DE MENOR DE IDADE -->
+  <!-- ========================================== -->
+  <div id="modalPortalResponsavelSaidaAntecipada" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[120] flex items-center justify-center hidden p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-lg flex-shrink-0">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-300 block">Rede SENAI • Atendimento às Famílias</span>
+            <h3 class="font-display font-extrabold text-base leading-tight">Solicitação de Saída Antecipada — Menor de Idade</h3>
+          </div>
+        </div>
+        <button type="button" onclick="fecharPortalResponsavelSaidaAntecipada()" class="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Abas Internas: Nova Solicitação / Consultar Protocolo -->
+      <div class="bg-slate-50 border-b border-slate-200 px-5 pt-3 flex items-center gap-2 flex-shrink-0">
+        <button type="button" id="btnRespAbaNova" onclick="alternarAbaPortalResponsavel('nova')" class="px-4 py-2 rounded-t-xl text-xs font-extrabold border-b-2 border-emerald-600 text-emerald-800 bg-white cursor-pointer">
+          <i class="fa-solid fa-file-signature mr-1"></i> Nova Solicitação
+        </button>
+        <button type="button" id="btnRespAbaConsulta" onclick="alternarAbaPortalResponsavel('consulta')" class="px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">
+          <i class="fa-solid fa-magnifying-glass mr-1"></i> Consultar Protocolo
+        </button>
+      </div>
+
+      <!-- Corpo Rolável -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- ABA 1: NOVA SOLICITAÇÃO -->
+        <div id="respAbaNovaContainer" class="space-y-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-950 flex items-start gap-2.5">
+            <i class="fa-solid fa-shield-halved text-amber-600 mt-0.5"></i>
+            <div>
+              <strong>Autorização formal para estudante menor de idade:</strong> o pedido é encaminhado diretamente para a Coordenação / Docente da turma, gera protocolo auditável e só libera o estudante após validação da escola.
+            </div>
+          </div>
+
+          <form id="formSaidaAntecipadaResponsavel" onsubmit="enviarSolicitacaoSaidaAntecipada(event)" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Turma / Unidade Curricular *</label>
+                <select id="respClassId" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Nome Completo do Estudante (Menor) *</label>
+                <input type="text" id="respAlunoNome" required placeholder="Ex: Afonso Castelli Uliana" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="font-bold text-slate-700 block mb-1">Nome Completo do Pai / Mãe / Responsável Legal *</label>
+                <input type="text" id="respNomeResponsavel" required placeholder="Nome completo conforme documento" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Parentesco / Vínculo *</label>
+                <select id="respParentesco" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Pai">Pai</option>
+                  <option value="Mãe">Mãe</option>
+                  <option value="Responsável Legal">Responsável Legal</option>
+                  <option value="Avô/Avó com guarda">Avô/Avó com guarda</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">CPF ou RG do Responsável *</label>
+                <input type="text" id="respDocumento" required placeholder="Ex: 123.456.789-00 ou RG" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Telefone / WhatsApp de Contato *</label>
+                <input type="tel" id="respTelefone" required placeholder="(17) 99999-0000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Data da Saída *</label>
+                <input type="date" id="respDataSaida" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Horário da Saída *</label>
+                <input type="time" id="respHorarioPrevisto" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Tempo Restante de Aula</label>
+                <select id="respMinutosAntecipados" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="45">45 min (1 aula)</option>
+                  <option value="90" selected>1h 30min (2 aulas)</option>
+                  <option value="135">2h 15min (3 aulas)</option>
+                  <option value="180">3h 00min (4 aulas)</option>
+                  <option value="225">3h 45min (5 aulas / meio turno)</option>
+                  <option value="300">5h 00min</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Forma de Retirada *</label>
+                <select id="respFormaRetirada" onchange="alternarCampoTerceiroResponsavel()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Responsável retira pessoalmente na portaria">Responsável retira pessoalmente na portaria</option>
+                  <option value="Autorizado a sair desacompanhado sob responsabilidade legal">Autorizado a sair desacompanhado sob minha responsabilidade</option>
+                  <option value="Terceiro autorizado">Terceiro autorizado (informar nome e documento)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Categoria do Motivo *</label>
+                <select id="respMotivoCategoria" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Consulta Médica / Odontológica">Consulta Médica / Odontológica</option>
+                  <option value="Problema de Saúde / Mal-estar">Problema de Saúde / Mal-estar</option>
+                  <option value="Compromisso Familiar">Compromisso Familiar</option>
+                  <option value="Documentação / Órgão Público">Documentação / Órgão Público</option>
+                  <option value="Viagem / Transporte">Viagem / Transporte</option>
+                  <option value="Outro Motivo">Outro Motivo</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="respBoxTerceiro" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3">
+              <label class="font-bold text-indigo-900 block mb-1">Nome Completo e RG/CPF do Terceiro Autorizado *</label>
+              <input type="text" id="respTerceiroAutorizado" placeholder="Ex: Maria Souza (Tia) — RG 45.123.456-7" class="w-full bg-white border border-indigo-300 rounded-lg px-3 py-2 text-xs text-slate-800">
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Justificativa / Motivo Detalhado da Saída Antecipada *</label>
+              <textarea id="respMotivoDetalhes" rows="2" required placeholder="Descreva o motivo da saída antecipada (ex: consulta médica agendada às 16h na clínica...)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <label class="flex items-start gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer">
+              <input type="checkbox" id="respAceiteTermo" required class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+              <span class="text-[11px] text-slate-700 leading-relaxed">
+                <strong>Termo de Ciência e Responsabilidade (Menor de Idade):</strong> Declaro ser o responsável legal pelo(a) estudante menor de idade identificado(a) acima, autorizo a saída antecipada da aula na data/horário informados e assumo integral responsabilidade após a liberação na unidade SENAI.
+              </span>
+            </label>
+
+            <button type="submit" id="btnEnviarSaidaAntecipada" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold py-3 px-4 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-xs cursor-pointer">
+              <i class="fa-solid fa-paper-plane"></i> Enviar Solicitação de Saída Antecipada
+            </button>
+          </form>
+
+          <!-- Comprovante após envio -->
+          <div id="respComprovanteSucesso" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 space-y-3">
+            <!-- Preenchido dinamicamente -->
+          </div>
+        </div>
+
+        <!-- ABA 2: CONSULTAR PROTOCOLO -->
+        <div id="respAbaConsultaContainer" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="respBuscaProtocolo" placeholder="Digite o protocolo (Ex: SA-2026-4821)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="button" onclick="consultarProtocoloSaidaAntecipada()" class="bg-slate-900 hover:bg-black text-white font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass"></i> Consultar Status
+            </button>
+          </div>
+          <div id="respResultadoConsultaProtocolo" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            Informe o código do protocolo recebido no envio para acompanhar a autorização da coordenação/docente.
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2413,6 +2599,9 @@
           <button onclick="abrirModalRegistrarSaidaManual()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer">
             <i class="fa-solid fa-plus-circle"></i> + Saída Manual
           </button>
+          <button onclick="copiarLinkPortalResponsavel()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Copiar link público para Pai/Mãe solicitar saída antecipada de menor de idade">
+            <i class="fa-solid fa-user-shield"></i> Link p/ Pais
+          </button>
           <button onclick="exportarRelatorioSaidasPDF()" class="bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Imprimir Relatório de Saídas e Ambientes Externos">
             <i class="fa-solid fa-print"></i> Relatório PDF
           </button>
@@ -2478,6 +2667,10 @@
         <button type="button" data-subtab="todos" onclick="selecionarSubPainelSaidas('todos')" class="saidas-subnav-btn bg-slate-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
           <i class="fa-solid fa-layer-group"></i> Visão Completa
         </button>
+        <button type="button" data-subtab="pais" onclick="selecionarSubPainelSaidas('pais')" class="saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-user-shield text-emerald-600"></i> Solicitações de Pais
+          <span id="badgeSaidasAntecipadasPendentes" class="hidden bg-rose-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </button>
         <button type="button" data-subtab="horas" onclick="selecionarSubPainelSaidas('horas')" class="saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
           <i class="fa-solid fa-clock text-rose-600"></i> Horas Fora por Aluno
         </button>
@@ -2503,6 +2696,40 @@
         </div>
 
         <div id="saidasSalaListaAusentesLive" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SOLICITAÇÕES DE SAÍDA ANTECIPADA — PAIS / RESPONSÁVEIS LEGAIS (MENOR)     -->
+      <!-- ========================================================================= -->
+      <div id="painelSaidasAntecipadasPais" data-saidas-panel="pais" class="bg-white border-2 border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-emerald-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-emerald-800 font-extrabold text-[11px] uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-user-shield"></i> Portal do Responsável Legal — Menor de Idade
+            </div>
+            <h3 class="font-display font-extrabold text-slate-900 text-base">Solicitações de Saída Antecipada Enviadas pelos Pais</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Pedidos formais com motivo, documento do responsável e termo legal. Ao clicar em <strong>Liberar Saída</strong>, o tempo antecipado entra automaticamente no Dashboard e no Relatório por Responsável.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <select id="filtroSaidasAntecipadasStatus" onchange="renderizarPainelSaidasAntecipadasPais()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="todas">Todos os Status</option>
+              <option value="pendente">⏳ Pendentes</option>
+              <option value="autorizada">✅ Autorizadas</option>
+              <option value="liberada">🚪 Saída Liberada</option>
+              <option value="recusada">❌ Recusadas</option>
+            </select>
+            <button type="button" onclick="carregarSaidasAntecipadasServidor(true)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-rotate"></i> Atualizar
+            </button>
+            <button type="button" onclick="abrirPortalResponsavelSaidaAntecipada()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+              <i class="fa-solid fa-file-signature"></i> Abrir Formulário (Pais)
+            </button>
+          </div>
+        </div>
+
+        <div id="listaSaidasAntecipadasContainer" class="space-y-3">
           <!-- Renderizado dinamicamente via JS -->
         </div>
       </div>
@@ -2550,6 +2777,7 @@
             <div class="flex flex-wrap items-center gap-3 text-[10px] font-semibold text-slate-600">
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span> Curricular Externa</span>
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span> Não Curricular</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-600"></span> Saída Antecipada (Pais)</span>
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500"></span> Banheiro / Água</span>
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-500"></span> Enfermaria</span>
             </div>
@@ -2652,6 +2880,7 @@
               <option value="banheiro">🚻 Banheiro / Água</option>
               <option value="atividade_uc">🛠️ Atividade Curricular Externa</option>
               <option value="atividade_sesi">🏛️ Atividade Não Curricular / Externa</option>
+              <option value="saida_antecipada">🚪 Saída Antecipada (Responsável Legal)</option>
               <option value="enfermaria">🩺 Enfermaria / Atendimento</option>
             </select>
 
@@ -21807,6 +22036,7 @@ Instruções do Sistema:
           minBanheiro: 0,
           minCurricular: 0,
           minNaoCurricular: 0,
+          minSaidaAntecipada: 0,
           minEnfermaria: 0,
           totalMin: 0,
           emAberto: false,
@@ -21824,6 +22054,7 @@ Instruções do Sistema:
             minBanheiro: 0,
             minCurricular: 0,
             minNaoCurricular: 0,
+            minSaidaAntecipada: 0,
             minEnfermaria: 0,
             totalMin: 0,
             emAberto: false,
@@ -21838,6 +22069,7 @@ Instruções do Sistema:
 
         if (s.categoria === 'atividade_uc') item.minCurricular += dur;
         else if (s.categoria === 'atividade_sesi') item.minNaoCurricular += dur;
+        else if (s.categoria === 'saida_antecipada') item.minSaidaAntecipada += dur;
         else if (s.categoria === 'enfermaria') item.minEnfermaria += dur;
         else item.minBanheiro += dur;
 
@@ -21860,7 +22092,8 @@ Instruções do Sistema:
 
       const totGeral = consolidado.reduce((acc, a) => acc + a.totalMin, 0);
       const totCurr = consolidado.reduce((acc, a) => acc + a.minCurricular, 0);
-      const totNaoCurr = consolidado.reduce((acc, a) => acc + a.minNaoCurricular, 0);
+      const totNaoCurr = consolidado.reduce((acc, a) => acc + a.minNaoCurricular + a.minSaidaAntecipada, 0);
+      const totAntecip = consolidado.reduce((acc, a) => acc + a.minSaidaAntecipada, 0);
       const totBanhEnf = consolidado.reduce((acc, a) => acc + a.minBanheiro + a.minEnfermaria, 0);
       const alunosComSaida = consolidado.filter(a => a.qtdSaidas > 0).length;
       const pct = val => (totGeral > 0 ? Math.round((val / totGeral) * 100) : 0);
@@ -21878,9 +22111,9 @@ Instruções do Sistema:
             <span class="block text-[10px] text-emerald-700 mt-0.5">${pct(totCurr)}% do tempo fora (conteúdo)</span>
           </div>
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
-            <span class="text-[10px] font-extrabold uppercase text-amber-800 block">Não Curricular / Externa</span>
+            <span class="text-[10px] font-extrabold uppercase text-amber-800 block">Não Curricular / Antecipada</span>
             <span class="text-2xl font-display font-black text-amber-900">${formatarMinutosLegiveis(totNaoCurr)}</span>
-            <span class="block text-[10px] text-amber-700 mt-0.5">${pct(totNaoCurr)}% do tempo fora (parceiros/inst.)</span>
+            <span class="block text-[10px] text-amber-700 mt-0.5">${pct(totNaoCurr)}% do tempo${totAntecip > 0 ? ` • ${formatarMinutosLegiveis(totAntecip)} por pais` : ' (parceiros/inst.)'}</span>
           </div>
           <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
             <span class="text-[10px] font-extrabold uppercase text-rose-800 block">Banheiro / Água + Enfermaria</span>
@@ -21913,6 +22146,7 @@ Instruções do Sistema:
           barrasBox.innerHTML = top10.map(a => {
             const wCurr = (a.minCurricular / maxMin) * 100;
             const wNao = (a.minNaoCurricular / maxMin) * 100;
+            const wAnt = (a.minSaidaAntecipada / maxMin) * 100;
             const wBanh = (a.minBanheiro / maxMin) * 100;
             const wEnf = (a.minEnfermaria / maxMin) * 100;
             return `
@@ -21921,6 +22155,7 @@ Instruções do Sistema:
                 <div class="col-span-5 sm:col-span-7 bg-slate-200/80 h-3.5 rounded-full overflow-hidden flex">
                   ${wCurr > 0 ? `<div style="width:${wCurr.toFixed(1)}%" class="bg-emerald-500 h-full" title="Curricular Externa: ${formatarMinutosLegiveis(a.minCurricular)}"></div>` : ''}
                   ${wNao > 0 ? `<div style="width:${wNao.toFixed(1)}%" class="bg-amber-500 h-full" title="Não Curricular: ${formatarMinutosLegiveis(a.minNaoCurricular)}"></div>` : ''}
+                  ${wAnt > 0 ? `<div style="width:${wAnt.toFixed(1)}%" class="bg-indigo-600 h-full" title="Saída Antecipada (Pais): ${formatarMinutosLegiveis(a.minSaidaAntecipada)}"></div>` : ''}
                   ${wBanh > 0 ? `<div style="width:${wBanh.toFixed(1)}%" class="bg-rose-500 h-full" title="Banheiro/Água: ${formatarMinutosLegiveis(a.minBanheiro)}"></div>` : ''}
                   ${wEnf > 0 ? `<div style="width:${wEnf.toFixed(1)}%" class="bg-sky-500 h-full" title="Enfermaria: ${formatarMinutosLegiveis(a.minEnfermaria)}"></div>` : ''}
                 </div>
@@ -21954,7 +22189,10 @@ Instruções do Sistema:
             <td class="py-2.5 px-2.5 text-center font-bold text-slate-700">${a.qtdSaidas}×</td>
             <td class="py-2.5 px-2.5 text-center font-mono ${a.minBanheiro >= 30 ? 'font-extrabold text-rose-700' : 'text-slate-600'}">${a.minBanheiro > 0 ? formatarMinutosLegiveis(a.minBanheiro) : '—'}</td>
             <td class="py-2.5 px-2.5 text-center font-mono text-emerald-700 font-semibold">${a.minCurricular > 0 ? formatarMinutosLegiveis(a.minCurricular) : '—'}</td>
-            <td class="py-2.5 px-2.5 text-center font-mono text-amber-800 font-semibold">${a.minNaoCurricular > 0 ? formatarMinutosLegiveis(a.minNaoCurricular) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center font-mono text-amber-800 font-semibold">
+              ${a.minNaoCurricular > 0 ? formatarMinutosLegiveis(a.minNaoCurricular) : (a.minSaidaAntecipada > 0 ? '' : '—')}
+              ${a.minSaidaAntecipada > 0 ? `<span class="block text-[10px] font-extrabold text-indigo-700">🚪 ${formatarMinutosLegiveis(a.minSaidaAntecipada)} (Pais)</span>` : ''}
+            </td>
             <td class="py-2.5 px-2.5 text-center font-mono text-sky-700 font-semibold">${a.minEnfermaria > 0 ? formatarMinutosLegiveis(a.minEnfermaria) : '—'}</td>
             <td class="py-2.5 px-3 text-right">
               <span class="inline-block px-2 py-0.5 rounded-lg font-mono font-extrabold ${alertaTempo}">${formatarMinutosLegiveis(a.totalMin)}</span>
@@ -21968,7 +22206,7 @@ Instruções do Sistema:
     function montarConsolidadoPorResponsavel(todasSaidas, escopo = 'externas') {
       const filtradas = escopo === 'todas'
         ? todasSaidas
-        : todasSaidas.filter(s => s.categoria === 'atividade_uc' || s.categoria === 'atividade_sesi' || (s.categoria === 'enfermaria' && (s.responsavelSaida || '').trim()));
+        : todasSaidas.filter(s => s.categoria === 'atividade_uc' || s.categoria === 'atividade_sesi' || s.categoria === 'saida_antecipada' || (s.categoria === 'enfermaria' && (s.responsavelSaida || '').trim()));
 
       const mapa = new Map();
       filtradas.forEach(s => {
@@ -22054,6 +22292,7 @@ Instruções do Sistema:
       const badgeMap = {
         atividade_uc: '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">Curricular (UC)</span>',
         atividade_sesi: '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">Não Curricular</span>',
+        saida_antecipada: '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-extrabold text-[10px]">🚪 Saída Antecipada (Pais)</span>',
         enfermaria: '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-extrabold text-[10px]">Enfermaria</span>',
         banheiro: '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-extrabold text-[10px]">Banheiro/Água</span>'
       };
@@ -22121,10 +22360,10 @@ Instruções do Sistema:
       const cls = getActiveClass();
       const todasSaidas = obterSaidasTurmaAtiva();
       const lista = montarConsolidadoHorasPorAluno(todasSaidas).sort((a, b) => b.totalMin - a.totalMin);
-      let csv = '\uFEFFEstudante;Qtd_Saidas;Min_Banheiro_Agua;Min_Curricular_Externa;Min_Nao_Curricular_Externa;Min_Enfermaria;Total_Minutos_Fora;Total_Formatado;Responsaveis_Solicitantes\n';
+      let csv = '\uFEFFEstudante;Qtd_Saidas;Min_Banheiro_Agua;Min_Curricular_Externa;Min_Nao_Curricular_Externa;Min_Saida_Antecipada_Pais;Min_Enfermaria;Total_Minutos_Fora;Total_Formatado;Responsaveis_Solicitantes\n';
       lista.forEach(a => {
         const resps = Array.from(a.responsaveis).join(' | ').replace(/"/g, '""');
-        csv += `"${a.alunoNome.replace(/"/g, '""')}";${a.qtdSaidas};${a.minBanheiro};${a.minCurricular};${a.minNaoCurricular};${a.minEnfermaria};${a.totalMin};"${formatarMinutosLegiveis(a.totalMin)}";"${resps}"\n`;
+        csv += `"${a.alunoNome.replace(/"/g, '""')}";${a.qtdSaidas};${a.minBanheiro};${a.minCurricular};${a.minNaoCurricular};${a.minSaidaAntecipada};${a.minEnfermaria};${a.totalMin};"${formatarMinutosLegiveis(a.totalMin)}";"${resps}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -22141,7 +22380,7 @@ Instruções do Sistema:
       const grupos = montarConsolidadoPorResponsavel(todasSaidas, escopo);
       let csv = '\uFEFFResponsavel_Solicitante;Natureza;Ambientes_Externos;Qtd_Saidas_Solicitadas;Qtd_Estudantes_Distintos;Total_Minutos_Fora;Total_Horas_Formatado;Detalhamento_Estudantes\n';
       grupos.forEach(g => {
-        const nat = Array.from(g.categorias).map(c => c === 'atividade_uc' ? 'Curricular (UC)' : (c === 'atividade_sesi' ? 'Nao Curricular' : (c === 'enfermaria' ? 'Enfermaria' : 'Banheiro/Agua'))).join(' / ');
+        const nat = Array.from(g.categorias).map(c => c === 'atividade_uc' ? 'Curricular (UC)' : (c === 'atividade_sesi' ? 'Nao Curricular' : (c === 'saida_antecipada' ? 'Saida Antecipada (Pais)' : (c === 'enfermaria' ? 'Enfermaria' : 'Banheiro/Agua')))).join(' / ');
         const ambs = Array.from(g.ambientes).join(' | ').replace(/"/g, '""');
         const alunos = Array.from(g.alunosMap.values()).sort((a, b) => b.min - a.min).map(al => `${al.nome} (${formatarMinutosLegiveis(al.min)}, ${al.qtd}x)`).join(' | ').replace(/"/g, '""');
         csv += `"${g.nome.replace(/"/g, '""')}";"${nat}";"${ambs}";${g.qtdSaidas};${g.alunosMap.size};${g.totalMin};"${formatarMinutosLegiveis(g.totalMin)}";"${alunos}"\n`;
@@ -22261,7 +22500,8 @@ Instruções do Sistema:
         }
       }
 
-      // 3. Dashboard de Horas Fora da Sala por Estudante + Relatório por Responsável Solicitante
+      // 3. Solicitações de Pais + Dashboard de Horas Fora por Estudante + Relatório por Responsável
+      renderizarPainelSaidasAntecipadasPais();
       renderizarDashboardHorasForaPorAluno(todasSaidas);
       renderizarRelatorioPorResponsavel(todasSaidas);
 
@@ -22291,6 +22531,7 @@ Instruções do Sistema:
         banheiro: '🚻 Banheiro / Água',
         atividade_uc: '🛠️ Curricular Externa',
         atividade_sesi: '🏛️ Não Curricular / Externa',
+        saida_antecipada: '🚪 Saída Antecipada (Pais)',
         enfermaria: '🩺 Enfermaria / Atend.'
       };
 
@@ -22309,7 +22550,7 @@ Instruções do Sistema:
               <tr class="hover:bg-slate-50/80 transition">
                 <td class="px-3 py-2.5 font-mono text-slate-600">${dataHoraSaida.toLocaleDateString('pt-BR')}</td>
                 <td class="px-3 py-2.5 font-bold text-slate-900">${escaparHtmlSaida(s.alunoNome)}</td>
-                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${s.categoria === 'atividade_uc' ? 'bg-emerald-100 text-emerald-800' : (s.categoria === 'atividade_sesi' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700')}">${labelsCat[s.categoria] || s.categoria}</span></td>
+                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${s.categoria === 'atividade_uc' ? 'bg-emerald-100 text-emerald-800' : (s.categoria === 'atividade_sesi' ? 'bg-amber-100 text-amber-900' : (s.categoria === 'saida_antecipada' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700'))}">${labelsCat[s.categoria] || s.categoria}</span></td>
                 <td class="px-3 py-2.5 font-semibold text-indigo-900">${escaparHtmlSaida(respTexto)}</td>
                 <td class="px-3 py-2.5 text-slate-600">${escaparHtmlSaida(detalhesTexto)}</td>
                 <td class="px-3 py-2.5 font-mono text-slate-700">${dataHoraSaida.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
@@ -22334,7 +22575,7 @@ Instruções do Sistema:
       const todasSaidas = obterSaidasTurmaAtiva();
       let csv = '\uFEFFEstudante;Categoria;Responsavel_Saida;Ambiente_Externo;Data_Hora_Saida;Data_Hora_Retorno;Duracao_Minutos;Origem;Observacoes\n';
       todasSaidas.forEach(s => {
-        const catLabel = s.categoria === 'atividade_uc' ? 'Atividade Curricular Externa' : (s.categoria === 'atividade_sesi' ? 'Atividade Nao Curricular / Externa' : (s.categoria === 'enfermaria' ? 'Enfermaria / Atendimento' : 'Banheiro / Agua'));
+        const catLabel = s.categoria === 'atividade_uc' ? 'Atividade Curricular Externa' : (s.categoria === 'atividade_sesi' ? 'Atividade Nao Curricular / Externa' : (s.categoria === 'saida_antecipada' ? 'Saida Antecipada (Responsavel Legal)' : (s.categoria === 'enfermaria' ? 'Enfermaria / Atendimento' : 'Banheiro / Agua')));
         csv += `"${(s.alunoNome || '').replace(/"/g, '""')}";"${catLabel}";"${(s.responsavelSaida || '').replace(/"/g, '""')}";"${(s.ambienteExterno || '').replace(/"/g, '""')}";"${s.saida}";"${s.retorno || ''}";${obterDuracaoMinutosSaida(s)};"${s.origem}";"${(s.observacoes || '').replace(/"/g, '""')}"\n`;
       });
 
@@ -22382,6 +22623,430 @@ Instruções do Sistema:
       }).catch(() => {
         prompt('Copie o parecer abaixo:', texto);
       });
+    }
+
+    // =========================================================================
+    // PORTAL DO RESPONSÁVEL LEGAL — SAÍDA ANTECIPADA DE MENOR DE IDADE (SENAI)
+    // =========================================================================
+    async function abrirPortalResponsavelSaidaAntecipada(abaInicial = 'nova') {
+      const modal = document.getElementById('modalPortalResponsavelSaidaAntecipada');
+      if (!modal) return;
+
+      const selTurma = document.getElementById('respClassId');
+      if (selTurma) {
+        let turmas = [];
+        try {
+          const r = await fetch('/api/saidas-antecipadas/turmas');
+          if (r.ok) turmas = await r.json();
+        } catch (_) {}
+        if (!Array.isArray(turmas) || turmas.length === 0) {
+          turmas = Object.values((appData && appData.classes) || {}).map(c => ({
+            id: String(c.id),
+            name: c.name || c.uc || 'Turma SENAI',
+            uc: c.uc || '',
+            course: c.course || ''
+          }));
+        }
+        if (turmas.length === 0) {
+          selTurma.innerHTML = '<option value="turma_geral">Turma SENAI (Geral)</option>';
+        } else {
+          selTurma.innerHTML = turmas.map(t => {
+            const label = t.uc && t.name && !t.name.includes(t.uc) ? `${t.name} — ${t.uc}` : (t.uc || t.name);
+            return `<option value="${escaparHtmlSaida(t.id)}" ${String(t.id) === String(appData?.activeClassId) ? 'selected' : ''}>${escaparHtmlSaida(label)}</option>`;
+          }).join('');
+        }
+      }
+
+      const hojeISO = new Date().toISOString().slice(0, 10);
+      const daqui15 = new Date(Date.now() + 15 * 60000);
+      const horaPadrao = `${String(daqui15.getHours()).padStart(2, '0')}:${String(daqui15.getMinutes()).padStart(2, '0')}`;
+      const inpData = document.getElementById('respDataSaida');
+      const inpHora = document.getElementById('respHorarioPrevisto');
+      if (inpData && !inpData.value) inpData.value = hojeISO;
+      if (inpHora && !inpHora.value) inpHora.value = horaPadrao;
+
+      const form = document.getElementById('formSaidaAntecipadaResponsavel');
+      const comp = document.getElementById('respComprovanteSucesso');
+      if (form) form.classList.remove('hidden');
+      if (comp) comp.classList.add('hidden');
+
+      alternarAbaPortalResponsavel(abaInicial);
+      modal.classList.remove('hidden');
+    }
+
+    function fecharPortalResponsavelSaidaAntecipada() {
+      const modal = document.getElementById('modalPortalResponsavelSaidaAntecipada');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function alternarAbaPortalResponsavel(aba = 'nova') {
+      const boxNova = document.getElementById('respAbaNovaContainer');
+      const boxConsulta = document.getElementById('respAbaConsultaContainer');
+      const btnNova = document.getElementById('btnRespAbaNova');
+      const btnConsulta = document.getElementById('btnRespAbaConsulta');
+
+      const ehNova = aba === 'nova';
+      if (boxNova) boxNova.classList.toggle('hidden', !ehNova);
+      if (boxConsulta) boxConsulta.classList.toggle('hidden', ehNova);
+      if (btnNova) btnNova.className = ehNova
+        ? 'px-4 py-2 rounded-t-xl text-xs font-extrabold border-b-2 border-emerald-600 text-emerald-800 bg-white cursor-pointer'
+        : 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer';
+      if (btnConsulta) btnConsulta.className = !ehNova
+        ? 'px-4 py-2 rounded-t-xl text-xs font-extrabold border-b-2 border-emerald-600 text-emerald-800 bg-white cursor-pointer'
+        : 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer';
+    }
+
+    function alternarCampoTerceiroResponsavel() {
+      const forma = document.getElementById('respFormaRetirada')?.value || '';
+      const box = document.getElementById('respBoxTerceiro');
+      const input = document.getElementById('respTerceiroAutorizado');
+      const mostrar = forma === 'Terceiro autorizado';
+      if (box) box.classList.toggle('hidden', !mostrar);
+      if (input) input.required = mostrar;
+    }
+
+    function copiarLinkPortalResponsavel() {
+      const url = `${window.location.origin}${window.location.pathname}?portal=responsavel`;
+      navigator.clipboard.writeText(url).then(() => {
+        alert(`🔗 Link do Portal do Responsável Legal copiado!\n\nEnvie para os pais/responsáveis solicitarem saída antecipada de menores:\n${url}`);
+      }).catch(() => {
+        prompt('Copie o link abaixo para enviar aos pais/responsáveis:', url);
+      });
+    }
+
+    async function enviarSolicitacaoSaidaAntecipada(event) {
+      if (event) event.preventDefault();
+      const selTurma = document.getElementById('respClassId');
+      const payload = {
+        classId: selTurma ? selTurma.value : '',
+        turmaLabel: selTurma && selTurma.selectedOptions[0] ? selTurma.selectedOptions[0].textContent : 'Turma SENAI',
+        alunoNome: (document.getElementById('respAlunoNome')?.value || '').trim(),
+        responsavelNome: (document.getElementById('respNomeResponsavel')?.value || '').trim(),
+        parentesco: document.getElementById('respParentesco')?.value || 'Responsável Legal',
+        documentoResponsavel: (document.getElementById('respDocumento')?.value || '').trim(),
+        telefoneResponsavel: (document.getElementById('respTelefone')?.value || '').trim(),
+        dataSaida: document.getElementById('respDataSaida')?.value || new Date().toISOString().slice(0, 10),
+        horarioPrevisto: document.getElementById('respHorarioPrevisto')?.value || '',
+        minutosAntecipados: Number(document.getElementById('respMinutosAntecipados')?.value || 90),
+        formaRetirada: document.getElementById('respFormaRetirada')?.value || '',
+        terceiroAutorizado: (document.getElementById('respTerceiroAutorizado')?.value || '').trim(),
+        motivoCategoria: document.getElementById('respMotivoCategoria')?.value || 'Outro Motivo',
+        motivoDetalhes: (document.getElementById('respMotivoDetalhes')?.value || '').trim(),
+        aceiteTermo: Boolean(document.getElementById('respAceiteTermo')?.checked)
+      };
+
+      const btn = document.getElementById('btnEnviarSaidaAntecipada');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando solicitação...'; }
+
+      try {
+        let registro = null;
+        try {
+          const res = await fetch('/api/saidas-antecipadas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Falha ao enviar solicitação');
+          registro = data;
+        } catch (errApi) {
+          // Fallback local caso offline
+          const rand4 = Math.floor(1000 + Math.random() * 9000);
+          registro = {
+            ...payload,
+            id: `SANT-${Date.now()}-${rand4}`,
+            protocolo: `SA-${new Date().getFullYear()}-${rand4}`,
+            menorDeIdade: true,
+            status: 'pendente',
+            criadoEm: new Date().toISOString(),
+            hashAuditoria: 'LOCAL-' + rand4
+          };
+        }
+
+        if (!Array.isArray(appData.saidasAntecipadas)) appData.saidasAntecipadas = [];
+        appData.saidasAntecipadas = [registro, ...appData.saidasAntecipadas.filter(x => x.id !== registro.id)];
+        saveStateToStorage();
+
+        const form = document.getElementById('formSaidaAntecipadaResponsavel');
+        const comp = document.getElementById('respComprovanteSucesso');
+        if (form) { form.reset(); form.classList.add('hidden'); }
+        if (comp) {
+          comp.classList.remove('hidden');
+          comp.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl flex-shrink-0">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div>
+                <span class="text-[10px] font-extrabold uppercase text-emerald-700 block">Solicitação Registrada com Sucesso</span>
+                <h4 class="font-display font-black text-emerald-950 text-base">Protocolo: <span class="font-mono select-all">${escaparHtmlSaida(registro.protocolo)}</span></h4>
+              </div>
+            </div>
+            <div class="bg-white border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1 text-slate-700">
+              <div><strong>Estudante (Menor):</strong> ${escaparHtmlSaida(registro.alunoNome)}</div>
+              <div><strong>Responsável Legal:</strong> ${escaparHtmlSaida(registro.responsavelNome)} (${escaparHtmlSaida(registro.parentesco)})</div>
+              <div><strong>Data / Horário Previsto:</strong> ${escaparHtmlSaida(registro.dataSaida.split('-').reverse().join('/'))} às ${escaparHtmlSaida(registro.horarioPrevisto)} (${formatarMinutosLegiveis(registro.minutosAntecipados)})</div>
+              <div><strong>Retirada:</strong> ${escaparHtmlSaida(registro.formaRetirada)}${registro.terceiroAutorizado ? ` — ${escaparHtmlSaida(registro.terceiroAutorizado)}` : ''}</div>
+              <div><strong>Motivo:</strong> ${escaparHtmlSaida(registro.motivoCategoria)} — ${escaparHtmlSaida(registro.motivoDetalhes)}</div>
+              <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100"><strong>Status:</strong> ⏳ Aguardando análise da Coordenação/Docente • <strong>Hash Auditoria:</strong> <span class="font-mono">${escaparHtmlSaida(registro.hashAuditoria || 'OK')}</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="navigator.clipboard.writeText('${escaparHtmlSaida(registro.protocolo)}').then(() => alert('Protocolo ${escaparHtmlSaida(registro.protocolo)} copiado!'))" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">
+                <i class="fa-solid fa-copy mr-1"></i> Copiar Protocolo
+              </button>
+              <button type="button" onclick="document.getElementById('respBuscaProtocolo').value='${escaparHtmlSaida(registro.protocolo)}'; alternarAbaPortalResponsavel('consulta'); consultarProtocoloSaidaAntecipada();" class="bg-slate-900 hover:bg-black text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">
+                <i class="fa-solid fa-magnifying-glass mr-1"></i> Acompanhar Status
+              </button>
+              <button type="button" onclick="abrirPortalResponsavelSaidaAntecipada('nova')" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">
+                Nova Solicitação
+              </button>
+            </div>
+          `;
+        }
+
+        renderizarPainelSaidasAntecipadasPais();
+      } catch (e) {
+        alert('Erro ao enviar solicitação: ' + e.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Solicitação de Saída Antecipada'; }
+      }
+    }
+
+    async function consultarProtocoloSaidaAntecipada() {
+      const code = (document.getElementById('respBuscaProtocolo')?.value || '').trim().toUpperCase();
+      const box = document.getElementById('respResultadoConsultaProtocolo');
+      if (!box) return;
+      if (!code) {
+        box.innerHTML = '<span class="text-rose-600 font-bold">Digite o número do protocolo (Ex: SA-2026-4821).</span>';
+        return;
+      }
+
+      box.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Consultando protocolo...';
+      let item = null;
+      try {
+        const r = await fetch(`/api/saidas-antecipadas?protocolo=${encodeURIComponent(code)}`);
+        if (r.ok) item = await r.json();
+      } catch (_) {}
+
+      if (!item && Array.isArray(appData.saidasAntecipadas)) {
+        item = appData.saidasAntecipadas.find(x => String(x.protocolo || '').toUpperCase() === code) || null;
+      }
+
+      if (!item) {
+        box.innerHTML = `<div class="text-rose-700 font-bold">Protocolo <span class="font-mono">${escaparHtmlSaida(code)}</span> não encontrado. Confira o código e tente novamente.</div>`;
+        return;
+      }
+
+      const statusConfig = {
+        pendente: { cls: 'bg-amber-100 text-amber-900 border-amber-300', texto: '⏳ Aguardando Análise da Escola' },
+        autorizada: { cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', texto: '✅ Autorizada pela Escola (Pronto p/ Liberação)' },
+        liberada: { cls: 'bg-indigo-100 text-indigo-900 border-indigo-300', texto: '🚪 Saída Antecipada Liberada' },
+        recusada: { cls: 'bg-rose-100 text-rose-900 border-rose-300', texto: '❌ Solicitação Recusada' }
+      }[item.status] || { cls: 'bg-slate-100 text-slate-800 border-slate-200', texto: item.status };
+
+      box.innerHTML = `
+        <div class="text-left space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono font-black text-slate-900 text-sm">${escaparHtmlSaida(item.protocolo)}</span>
+            <span class="px-2.5 py-1 rounded-full border font-extrabold text-[11px] ${statusConfig.cls}">${statusConfig.texto}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+            <div><strong>Estudante:</strong> ${escaparHtmlSaida(item.alunoNome)}</div>
+            <div><strong>Responsável:</strong> ${escaparHtmlSaida(item.responsavelNome)} (${escaparHtmlSaida(item.parentesco)})</div>
+            <div><strong>Data / Horário:</strong> ${escaparHtmlSaida((item.dataSaida || '').split('-').reverse().join('/'))} às ${escaparHtmlSaida(item.horarioPrevisto)}</div>
+            <div><strong>Retirada:</strong> ${escaparHtmlSaida(item.formaRetirada)}</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
+            <strong>Motivo informado:</strong> ${escaparHtmlSaida(item.motivoCategoria)} — ${escaparHtmlSaida(item.motivoDetalhes)}
+          </div>
+          ${item.avaliadoPor ? `<div class="text-[11px] text-slate-600"><strong>Avaliado por:</strong> ${escaparHtmlSaida(item.avaliadoPor)}${item.avaliadoEm ? ` em ${new Date(item.avaliadoEm).toLocaleString('pt-BR')}` : ''}${item.observacaoEscola ? `<br><strong>Observação da Escola:</strong> ${escaparHtmlSaida(item.observacaoEscola)}` : ''}</div>` : ''}
+        </div>
+      `;
+    }
+
+    async function carregarSaidasAntecipadasServidor(mostrarFeedback = false) {
+      try {
+        const r = await fetch('/api/saidas-antecipadas');
+        if (r.ok) {
+          const lista = await r.json();
+          if (Array.isArray(lista)) {
+            appData.saidasAntecipadas = lista;
+          }
+        }
+      } catch (_) {}
+      renderizarPainelSaidasAntecipadasPais();
+      if (mostrarFeedback) {
+        const qtd = (appData.saidasAntecipadas || []).filter(x => x.status === 'pendente').length;
+        alert(`🔄 Solicitações atualizadas! ${qtd} solicitação(ões) pendente(s) de análise.`);
+      }
+    }
+
+    function renderizarPainelSaidasAntecipadasPais() {
+      const container = document.getElementById('listaSaidasAntecipadasContainer');
+      const badge = document.getElementById('badgeSaidasAntecipadasPendentes');
+      const listaBruta = Array.isArray(appData.saidasAntecipadas) ? appData.saidasAntecipadas : [];
+
+      const ehGestaoOuAdmin = currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'GESTAO');
+      const listaEscopo = ehGestaoOuAdmin
+        ? listaBruta
+        : listaBruta.filter(item => !item.classId || !appData.activeClassId || String(item.classId) === String(appData.activeClassId));
+
+      const pendentes = listaEscopo.filter(x => x.status === 'pendente').length;
+      if (badge) {
+        badge.textContent = String(pendentes);
+        badge.classList.toggle('hidden', pendentes === 0);
+      }
+
+      if (!container) return;
+      const filtroStatus = document.getElementById('filtroSaidasAntecipadasStatus')?.value || 'todas';
+      const filtradas = filtroStatus === 'todas' ? listaEscopo : listaEscopo.filter(x => x.status === filtroStatus);
+
+      if (filtradas.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 text-center text-xs text-slate-500">
+            <i class="fa-solid fa-user-shield text-emerald-500 text-xl mb-1.5 block"></i>
+            Nenhuma solicitação de saída antecipada de pais/responsáveis ${filtroStatus !== 'todas' ? 'com este status' : 'registrada ainda'}.
+            <span class="block text-[11px] text-slate-400 mt-1">Compartilhe o botão <strong>Link p/ Pais</strong> para que responsáveis legais solicitem saída antecipada de menores com motivo e protocolo.</span>
+          </div>
+        `;
+        return;
+      }
+
+      const badgesStatus = {
+        pendente: '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[10px]">⏳ Pendente</span>',
+        autorizada: '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-[10px]">✅ Autorizada</span>',
+        liberada: '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-300 font-extrabold text-[10px]">🚪 Saída Liberada</span>',
+        recusada: '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-extrabold text-[10px]">❌ Recusada</span>'
+      };
+
+      container.innerHTML = filtradas.map(item => {
+        const idJs = String(item.id).replace(/'/g, "\\'");
+        const dataFmt = item.dataSaida ? item.dataSaida.split('-').reverse().join('/') : '—';
+        const borda = item.status === 'pendente' ? 'border-amber-300 bg-amber-50/30' : (item.status === 'liberada' ? 'border-indigo-200 bg-indigo-50/20' : 'border-slate-200 bg-white');
+        return `
+          <div class="border ${borda} rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 text-xs flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono font-black text-slate-900 bg-slate-100 px-2 py-0.5 rounded">${escaparHtmlSaida(item.protocolo)}</span>
+                ${badgesStatus[item.status] || item.status}
+                <span class="font-extrabold text-slate-900 text-sm">${escaparHtmlSaida(item.alunoNome)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Menor de Idade</span>
+              </div>
+              <div class="text-slate-700 flex flex-wrap gap-x-4 gap-y-1">
+                <span><i class="fa-solid fa-user-tie text-emerald-700 mr-1"></i><strong>Responsável:</strong> ${escaparHtmlSaida(item.responsavelNome)} (${escaparHtmlSaida(item.parentesco)})</span>
+                <span><i class="fa-solid fa-id-card text-slate-500 mr-1"></i><strong>Doc:</strong> <span class="font-mono">${escaparHtmlSaida(item.documentoResponsavel)}</span></span>
+                <span><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i><span class="font-mono">${escaparHtmlSaida(item.telefoneResponsavel)}</span></span>
+              </div>
+              <div class="text-slate-700 flex flex-wrap gap-x-4 gap-y-1">
+                <span><i class="fa-solid fa-clock text-indigo-600 mr-1"></i><strong>Saída prevista:</strong> ${dataFmt} às <strong>${escaparHtmlSaida(item.horarioPrevisto)}</strong> (${formatarMinutosLegiveis(item.minutosAntecipados || 90)} de aula restantes)</span>
+                <span><i class="fa-solid fa-door-open text-amber-700 mr-1"></i><strong>Retirada:</strong> ${escaparHtmlSaida(item.formaRetirada)}${item.terceiroAutorizado ? ` — ${escaparHtmlSaida(item.terceiroAutorizado)}` : ''}</span>
+              </div>
+              <div class="bg-white border border-slate-200/90 rounded-lg px-3 py-2 text-slate-700">
+                <strong class="text-slate-900">Motivo (${escaparHtmlSaida(item.motivoCategoria)}):</strong> ${escaparHtmlSaida(item.motivoDetalhes)}
+              </div>
+              ${item.avaliadoPor ? `<div class="text-[10px] text-slate-500">Avaliado por <strong>${escaparHtmlSaida(item.avaliadoPor)}</strong>${item.observacaoEscola ? ` • Obs.: ${escaparHtmlSaida(item.observacaoEscola)}` : ''} • Hash: <span class="font-mono">${escaparHtmlSaida(item.hashAuditoria || 'OK')}</span></div>` : `<div class="text-[10px] text-slate-400">Termo legal aceito em ${new Date(item.criadoEm).toLocaleString('pt-BR')} • Hash Auditoria: <span class="font-mono">${escaparHtmlSaida(item.hashAuditoria || 'OK')}</span></div>`}
+            </div>
+            <div class="no-print flex flex-wrap lg:flex-col items-stretch gap-2 flex-shrink-0">
+              ${item.status === 'pendente' ? `
+                <button type="button" onclick="decidirSaidaAntecipada('${idJs}', 'autorizada')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-check"></i> Autorizar
+                </button>
+              ` : ''}
+              ${(item.status === 'pendente' || item.status === 'autorizada') ? `
+                <button type="button" onclick="decidirSaidaAntecipada('${idJs}', 'liberada')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs cursor-pointer transition flex items-center justify-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-door-open"></i> Liberar Saída Agora
+                </button>
+                <button type="button" onclick="decidirSaidaAntecipada('${idJs}', 'recusada')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-3.5 py-1.5 rounded-xl text-xs cursor-pointer transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-xmark"></i> Recusar
+                </button>
+              ` : ''}
+              ${item.status === 'liberada' ? `
+                <span class="text-[10px] font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-center">
+                  <i class="fa-solid fa-chart-column mr-1"></i> Lançado no Dashboard &<br>Relatório por Responsável
+                </span>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function decidirSaidaAntecipada(id, novoStatus) {
+      const lista = Array.isArray(appData.saidasAntecipadas) ? appData.saidasAntecipadas : [];
+      const idx = lista.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+      const item = lista[idx];
+
+      let observacaoEscola = '';
+      if (novoStatus === 'recusada') {
+        const motivoRecusa = prompt('Informe a justificativa da recusa (visível ao pai/responsável no protocolo):', 'Aguardando confirmação documental na secretaria.');
+        if (motivoRecusa === null) return;
+        observacaoEscola = motivoRecusa.trim();
+      }
+
+      const avaliador = (currentUser && currentUser.name) || 'Coordenação / Docente SENAI';
+      let saidaSalaId = item.saidaSalaId || null;
+
+      // Ao liberar a saída antecipada, registra automaticamente no Controle de Saídas (alimentando Dashboard + Relatório por Responsável!)
+      if (novoStatus === 'liberada' && !saidaSalaId) {
+        if (!Array.isArray(appData.saidasSala)) appData.saidasSala = [];
+        const students = getActiveStudents();
+        const nomeNorm = (item.alunoNome || '').trim().toLowerCase();
+        const alunoMatch = students.find(st => st.name.toLowerCase() === nomeNorm)
+          || students.find(st => st.name.toLowerCase().includes(nomeNorm) || nomeNorm.includes(st.name.toLowerCase().split(' ')[0]));
+
+        const duracaoMin = Math.max(15, Number(item.minutosAntecipados) || 90);
+        const dtSaida = new Date();
+        const dtRetorno = new Date(dtSaida.getTime() + duracaoMin * 60000);
+        saidaSalaId = `SANT-SAIDA-${Date.now()}`;
+
+        appData.saidasSala.push({
+          id: saidaSalaId,
+          classId: item.classId || appData.activeClassId,
+          alunoId: alunoMatch ? alunoMatch.id : null,
+          alunoNome: alunoMatch ? alunoMatch.name : item.alunoNome,
+          categoria: 'saida_antecipada',
+          responsavelSaida: `${item.responsavelNome} (${item.parentesco})`,
+          ambienteExterno: `Saída Antecipada (Menor) — ${item.formaRetirada}${item.terceiroAutorizado ? ` • ${item.terceiroAutorizado}` : ''}`,
+          saida: dtSaida.toISOString(),
+          retorno: dtRetorno.toISOString(),
+          duracaoMinutos: duracaoMin,
+          origem: 'portal_responsavel',
+          observacoes: `Prot. ${item.protocolo} • ${item.motivoCategoria}: ${item.motivoDetalhes}`
+        });
+      }
+
+      try {
+        const res = await fetch('/api/saidas-antecipadas/decisao', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: item.id,
+            status: novoStatus,
+            avaliadoPor: avaliador,
+            observacaoEscola,
+            saidaSalaId
+          })
+        });
+        if (res.ok) {
+          lista[idx] = await res.json();
+        } else {
+          lista[idx] = { ...item, status: novoStatus, avaliadoPor: avaliador, avaliadoEm: new Date().toISOString(), observacaoEscola, saidaSalaId };
+        }
+      } catch (_) {
+        lista[idx] = { ...item, status: novoStatus, avaliadoPor: avaliador, avaliadoEm: new Date().toISOString(), observacaoEscola, saidaSalaId };
+      }
+
+      saveStateToStorage();
+      try {
+        await fetch('/api/app-state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appData) });
+      } catch (_) {}
+
+      renderizarPainelSaidasSala();
+      const msgStatus = novoStatus === 'liberada'
+        ? `🚪 Saída antecipada de ${item.alunoNome} liberada e contabilizada no Dashboard de Horas Fora e no Relatório por Responsável (${item.responsavelNome})!`
+        : (novoStatus === 'autorizada' ? `✅ Solicitação ${item.protocolo} autorizada! Pronto para liberação na portaria/sala.` : `❌ Solicitação ${item.protocolo} marcada como recusada.`);
+      alert(msgStatus);
     }
 
     // =========================================================================
@@ -23715,6 +24380,12 @@ Instruções do Sistema:
       try { renderizarRelatorioOficialTelas(); } catch(e) { console.error("renderizarRelatorioOficialTelas:", e); }
       try { initGoogleIdentityServices(); } catch(e) { console.error("initGoogleIdentityServices:", e); }
       try { initSupabaseRealtime(); } catch(e) { console.error("initSupabaseRealtime:", e); }
+      try { carregarSaidasAntecipadasServidor(); } catch(e) { console.error("carregarSaidasAntecipadasServidor:", e); }
+      try {
+        if (new URLSearchParams(window.location.search).get('portal') === 'responsavel') {
+          abrirPortalResponsavelSaidaAntecipada('nova');
+        }
+      } catch(e) { console.error("portalResponsavelQuery:", e); }
       try {
         setInterval(atualizarCronometrosAoVivo, 1000);
       } catch(e) { console.error("atualizarCronometrosAoVivo:", e); }
