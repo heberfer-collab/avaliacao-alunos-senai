@@ -22,19 +22,72 @@
         extend: {
           colors: {
             senai: {
-              red: '#e30613',
-              darkRed: '#b0040e',
-              lightRed: '#ff3b47',
-              bg: '#f8fafc',
-              card: '#ffffff',
-              elevated: '#f1f5f9',
-              border: '#e2e8f0',
-              textMuted: '#64748b'
+              red: '#E30613',
+              darkRed: '#B5050F',
+              deepRed: '#8A030B',
+              lightRed: '#FF3B47',
+              blue: '#004789',
+              navy: '#002F5F',
+              blueLight: '#1A65AB',
+              blueSoft: '#EBF3FA',
+              bg: '#F4F6F9',
+              card: '#FFFFFF',
+              elevated: '#EEF2F7',
+              border: '#D8E0EA',
+              textMuted: '#5A6776'
+            },
+            sesi: {
+              red: '#E30613',
+              crimson: '#C4001A',
+              charcoal: '#1E2630',
+              slate: '#333F48',
+              bg: '#F4F6F9',
+              border: '#D8E0EA'
+            },
+            /* Remapeamento institucional SESI-SP / SENAI-SP (elimina roxo/índigo genérico) */
+            indigo: {
+              50: '#EBF3FA',
+              100: '#D6E6F5',
+              200: '#ADCBEB',
+              300: '#7DAEE0',
+              400: '#478BD1',
+              500: '#1A65AB',
+              600: '#004789',
+              700: '#003A70',
+              800: '#002F5F',
+              900: '#00244A',
+              950: '#001A36'
+            },
+            purple: {
+              50: '#FFF1F2',
+              100: '#FFE0E2',
+              200: '#FFC2C7',
+              300: '#FF949C',
+              400: '#F4515E',
+              500: '#E30613',
+              600: '#C4001A',
+              700: '#9E0015',
+              800: '#7D0011',
+              900: '#59000C',
+              950: '#380007'
+            },
+            violet: {
+              50: '#EBF3FA',
+              100: '#D6E6F5',
+              200: '#ADCBEB',
+              300: '#7DAEE0',
+              400: '#478BD1',
+              500: '#1A65AB',
+              600: '#004789',
+              700: '#003A70',
+              800: '#002F5F',
+              900: '#00244A',
+              950: '#001A36'
             },
             status: {
-              s: '#10b981', // Emerald 500
-              r: '#f59e0b', // Amber 500
-              n: '#f43f5e'  // Rose 500
+              s: '#0F7B4D', // Verde Institucional MSEP [C]
+              r: '#C87A00', // Âmbar Técnico Atenção
+              n: '#E30613'  // Vermelho SESI/SENAI-SP [R]
             }
           },
           fontFamily: {
@@ -68,6 +121,20 @@
   <script src="https://apis.google.com/js/api.js" async defer></script>
   
   <style>
+    :root {
+      --sesi-senai-red: #E30613;
+      --sesi-senai-red-dark: #B5050F;
+      --senai-sp-blue: #004789;
+      --senai-sp-navy: #002F5F;
+      --sesi-sp-charcoal: #1E2630;
+      --sesi-sp-bg: #F4F6F9;
+      --sesi-sp-border: #D8E0EA;
+    }
+
+    .sesi-senai-top-bar {
+      background: linear-gradient(90deg, #E30613 0%, #E30613 55%, #004789 55%, #004789 100%);
+    }
+
     /* Custom scrollbars & sticky columns for table */
     ::-webkit-scrollbar {
       width: 8px;
@@ -463,20 +530,22 @@
     }
   </style>
 </head>
-<body class="bg-slate-50/60 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-[#F4F6F9] text-[#1E2630] font-sans antialiased min-h-screen flex flex-col">
 
   <!-- ========================================== -->
-  <!-- LOGIN OVERLAY / SELEÇÃO DE PERFIL -->
+  <!-- LOGIN OVERLAY / SELEÇÃO DE PERFIL (SESI / SENAI-SP) -->
   <!-- ========================================== -->
-  <div id="loginOverlay" class="fixed inset-0 z-[100] bg-slate-900 flex items-center justify-center p-4 overflow-y-auto transition-opacity duration-300">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 sm:p-8 space-y-5 text-center relative overflow-hidden my-auto">
-      <div class="absolute top-0 left-0 w-full h-2 bg-senai-red"></div>
+  <div id="loginOverlay" class="fixed inset-0 z-[100] bg-gradient-to-br from-[#1E2630] via-[#00244A] to-[#1E2630] flex items-center justify-center p-4 overflow-y-auto transition-opacity duration-300">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 sm:p-8 space-y-5 text-center relative overflow-hidden my-auto border border-slate-200/80">
+      <div class="absolute top-0 left-0 w-full h-2 sesi-senai-top-bar"></div>
       
       <div>
-        <div class="bg-senai-red text-white font-display font-extrabold px-4 py-2 rounded-lg text-2xl tracking-wider inline-block mb-3 shadow-md shadow-red-500/20">
-          SENAI
+        <div class="inline-flex items-center gap-1.5 mb-3">
+          <span class="bg-[#1E2630] text-white font-display font-extrabold px-3 py-1.5 rounded-lg text-lg tracking-wider shadow-sm">SESI</span>
+          <span class="bg-[#E30613] text-white font-display font-extrabold px-3.5 py-1.5 rounded-lg text-lg tracking-wider shadow-md shadow-red-600/20">SENAI</span>
+          <span class="bg-[#004789] text-white font-display font-extrabold px-2 py-1.5 rounded-lg text-xs tracking-wider shadow-sm">SP</span>
         </div>
-        <h2 class="font-display font-bold text-slate-900 text-2xl">Bem-vindo</h2>
+        <h2 class="font-display font-bold text-[#1E2630] text-2xl">Portal Educacional</h2>
         <p class="text-slate-500 text-xs mt-1">Acesse com sua conta Google institucional ou usuário e senha.</p>
       </div>
 
@@ -529,10 +598,10 @@
         <div class="pt-3 border-t border-slate-200/80 space-y-2">
           <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider text-center">Ou acesse com 1 clique (Fluxo de 4 Perfis):</p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="loginRapido('admin')" class="bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold py-2.5 px-2 rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer" title="Cadastra a Gestão Escolar e supervisiona o sistema">
+            <button type="button" onclick="loginRapido('admin')" class="bg-[#002F5F] hover:bg-[#004789] text-white text-[11px] font-bold py-2.5 px-2 rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer" title="Cadastra a Gestão Escolar e supervisiona o sistema">
               <i class="fa-solid fa-shield-halved"></i> Coordenador
             </button>
-            <button type="button" onclick="loginRapido('gestao')" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-2.5 px-2 rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer" title="Cria Turmas, matricula Alunos e aloca Professores">
+            <button type="button" onclick="loginRapido('gestao')" class="bg-[#1E2630] hover:bg-[#333F48] text-white text-[11px] font-bold py-2.5 px-2 rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer" title="Cria Turmas, matricula Alunos e aloca Professores">
               <i class="fa-solid fa-building-user"></i> Gestão Escolar
             </button>
           </div>
@@ -559,17 +628,17 @@
 
       <!-- Acesso Público Seguro para Pai / Mãe / Responsável Legal (Saída Antecipada de Menor) -->
       <div class="pt-3 border-t border-slate-200">
-        <button type="button" onclick="abrirPortalResponsavelSaidaAntecipada()" class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-950 rounded-xl p-3 transition flex items-center justify-between gap-3 text-left cursor-pointer shadow-2xs">
+        <button type="button" onclick="abrirPortalResponsavelSaidaAntecipada()" class="w-full bg-[#EBF3FA] hover:bg-[#D6E6F5] border-2 border-[#004789]/40 text-[#002F5F] rounded-xl p-3 transition flex items-center justify-between gap-3 text-left cursor-pointer shadow-2xs">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+            <div class="w-9 h-9 rounded-lg bg-[#004789] text-white flex items-center justify-center flex-shrink-0">
               <i class="fa-solid fa-user-shield text-sm"></i>
             </div>
             <div class="min-w-0">
-              <span class="block font-extrabold text-xs text-emerald-950 leading-tight">Portal do Responsável Legal (Pais)</span>
-              <span class="block text-[10px] text-emerald-800 font-medium leading-tight mt-0.5">Solicitar saída antecipada de filho menor de idade ou consultar protocolo</span>
+              <span class="block font-extrabold text-xs text-[#002F5F] leading-tight">Portal do Responsável Legal (Pais)</span>
+              <span class="block text-[10px] text-[#004789] font-medium leading-tight mt-0.5">Solicitar saída antecipada de filho menor de idade ou consultar protocolo</span>
             </div>
           </div>
-          <i class="fa-solid fa-chevron-right text-emerald-700 text-xs flex-shrink-0"></i>
+          <i class="fa-solid fa-chevron-right text-[#004789] text-xs flex-shrink-0"></i>
         </button>
       </div>
     </div>
@@ -581,13 +650,14 @@
   <div id="modalPortalResponsavelSaidaAntecipada" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[120] flex items-center justify-center hidden p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
       <!-- Header -->
-      <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3 flex-shrink-0">
+      <div class="h-1.5 w-full sesi-senai-top-bar flex-shrink-0"></div>
+      <div class="bg-gradient-to-r from-[#1E2630] via-[#002F5F] to-[#1E2630] text-white px-5 py-4 flex items-center justify-between gap-3 flex-shrink-0">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-lg flex-shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-[#E30613] text-white flex items-center justify-center text-lg flex-shrink-0 shadow-sm">
             <i class="fa-solid fa-user-shield"></i>
           </div>
           <div>
-            <span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-300 block">Rede SENAI • Atendimento às Famílias</span>
+            <span class="text-[10px] uppercase tracking-wider font-extrabold text-sky-200 block">SESI-SP • SENAI-SP • Atendimento às Famílias</span>
             <h3 class="font-display font-extrabold text-base leading-tight">Solicitação de Saída Antecipada — Menor de Idade</h3>
           </div>
         </div>
@@ -850,14 +920,17 @@
     </div>
   </div>
 
-  <!-- TOP HEADER / NAVBAR (CLEAN UI — 1 LINHA COMPACTA) -->
-  <header class="no-print bg-white border-b border-slate-200 relative z-40">
+  <!-- TOP HEADER / NAVBAR (IDENTIDADE OFICIAL SESI-SP / SENAI-SP — 1 LINHA COMPACTA) -->
+  <header class="no-print bg-white border-b border-[#D8E0EA] relative z-40 shadow-2xs">
+    <div class="h-1 w-full sesi-senai-top-bar"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
       <div class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
-        <!-- Logo, Título & Seletor de UC -->
+        <!-- Logo Oficial Dupla SESI / SENAI-SP, Título & Seletor de UC -->
         <div class="flex flex-wrap lg:flex-nowrap items-center gap-2 min-w-0">
-          <div class="bg-senai-red text-white font-display font-extrabold px-2.5 py-1 rounded-lg text-base tracking-wider flex-shrink-0">
-            SENAI
+          <div class="inline-flex items-center gap-1 flex-shrink-0">
+            <span class="bg-[#1E2630] text-white font-display font-extrabold px-2 py-1 rounded-md text-xs tracking-wider">SESI</span>
+            <span class="bg-[#E30613] text-white font-display font-extrabold px-2.5 py-1 rounded-md text-sm tracking-wider">SENAI</span>
+            <span class="bg-[#004789] text-white font-display font-extrabold px-1.5 py-1 rounded-md text-[10px] tracking-wider">SP</span>
           </div>
           <div class="hidden 2xl:block min-w-0 pr-1 border-r border-slate-200">
             <h1 class="font-display font-bold text-sm text-slate-900 leading-tight whitespace-nowrap">Gestão Pedagógica MSEP</h1>
@@ -4962,8 +5035,8 @@
   <!-- BOTÃO FLUTUANTE GLOBAL: GOOGLE AI STUDIO & GEMINI (@docentes.senai.br + CLASSROOM) -->
   <!-- ========================================== -->
   <div class="no-print fixed bottom-5 right-5 z-40 flex items-center gap-2">
-    <button type="button" onclick="abrirCopilotoIA('plano_ensino')" class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-700 hover:from-blue-500 hover:to-indigo-500 text-white font-display font-extrabold px-4 py-3 rounded-2xl shadow-2xl border border-sky-300/50 flex items-center gap-2.5 text-xs transition transform hover:scale-105 cursor-pointer">
-      <span class="w-7 h-7 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 text-base">
+    <button type="button" onclick="abrirCopilotoIA('plano_ensino')" class="bg-gradient-to-r from-[#002F5F] to-[#004789] hover:from-[#00244A] hover:to-[#003A70] text-white font-display font-extrabold px-4 py-2.5 rounded-2xl shadow-xl border-l-4 border-[#E30613] flex items-center gap-2.5 text-xs transition transform hover:scale-105 cursor-pointer">
+      <span class="w-7 h-7 rounded-xl bg-white/15 flex items-center justify-center text-white text-sm">
         <i class="fa-brands fa-google"></i>
       </span>
       <div class="text-left leading-tight">
@@ -8632,7 +8705,8 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
             datasets: [{
               label: 'Atingimento [C] (%)',
               data: projAverages,
-              backgroundColor: '#e30613',
+              backgroundColor: '#E30613',
+              hoverBackgroundColor: '#004789',
               borderRadius: 6
             }]
           },
@@ -8656,7 +8730,7 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
             labels: ['[C] Realizou', '[R] Não Realizou / Recup.', '[—] Pendente'],
             datasets: [{
               data: [countC, countR, countPendente],
-              backgroundColor: ['#10b981', '#f43f5e', '#cbd5e1'],
+              backgroundColor: ['#0F7B4D', '#E30613', '#CBD5E1'],
               borderWidth: 0
             }]
           },
