@@ -3315,6 +3315,9 @@
             <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Aplica início, término, feriados, dias a compensar e sábados de compensação diretamente no Cronograma FR 93 da turma ativa">
               <i class="fa-solid fa-link text-amber-300"></i> Aplicar no Cronograma FR 93 & Diário
             </button>
+            <button type="button" onclick="gerarPlanejamentoMultimidia2027TurmasAeB()" class="bg-[#004789] hover:bg-[#002F5F] text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Gera automaticamente as turmas e cronogramas FR 93 de 2027 do 1º Termo A (Seg/Sex) e 1º Termo B (Ter/Qui) — Técnico em Multimídia Fernandópolis (CFP 8.50)">
+              <i class="fa-solid fa-layer-group text-amber-200"></i> 1º Termo A & B (2027)
+            </button>
             <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Selecione quais UCs gerar e salvar automaticamente para 2027 (FDD, FTDI, PRAA1 ou outras UCs cadastradas)">
               <i class="fa-solid fa-list-check text-amber-200"></i> Gerar por UCs (2027)
             </button>
@@ -3450,6 +3453,9 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="gerarPlanejamentoMultimidia2027TurmasAeB()" class="bg-[#004789] hover:bg-[#002F5F] text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Gera os 6 cronogramas oficiais FR 93 de 2027: 1º Termo A (Seg/Sex) e 1º Termo B (Ter/Qui) — Multimídia Fernandópolis">
+              <i class="fa-solid fa-layer-group text-amber-200"></i> 1º Termo A & B (2027)
+            </button>
             <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-list-check text-senai-red"></i> Gerar por UCs
             </button>
@@ -23982,7 +23988,281 @@ Instruções do Sistema:
 
     function construirCronogramaMultimidia2027PorId(turmaId) {
       const pacote = construirCronogramasMultimidia2027();
-      return pacote[turmaId] || null;
+      if (pacote[turmaId]) return pacote[turmaId];
+      const pacoteAB = construirCronogramasMultimidia2027TurmasAeB();
+      return pacoteAB[turmaId] || null;
+    }
+
+    // =========================================================================
+    // PLANEJAMENTO OFICIAL 2027 — 1º TERMO A (2ºA EM — SEG/SEX) E 1º TERMO B (2ºB EM — TER/QUI)
+    // Curso Técnico em Multimídia • SENAI Fernandópolis (CFP 8.50) • 10 aulas/dia (45 min)
+    // =========================================================================
+    function montarPacoteTurmaMultimidia2027(cfg, feriadosSet, feriadosListaBr, elaborador, perfil, agora) {
+      const encontrosAno = listarEncontrosPorFaixas([
+        { inicio: '2027-01-25', fim: '2027-06-23', diasSemana: cfg.diasSemana, qa: 10 },
+        { inicio: '2027-07-26', fim: '2027-12-17', diasSemana: cfg.diasSemana, qa: 10 }
+      ], feriadosSet);
+
+      const diasFdd = encontrosAno.slice(0, 50).map(d => ({ ...d, qa: 10 }));
+      const diasFtdi = encontrosAno.slice(50, 70).map(d => ({ ...d, qa: 5 }));
+      const diasPraa1F1 = encontrosAno.slice(50, 70).map(d => ({ ...d, qa: 5 }));
+      const diasPraa1F2 = encontrosAno.slice(70, 80).map(d => ({ ...d, qa: 10 }));
+      const diasPraa1 = [...diasPraa1F1, ...diasPraa1F2];
+
+      const fddIni = diasFdd[0].dataISO;
+      const fddFim = diasFdd[diasFdd.length - 1].dataISO;
+      const ftdiIni = diasFtdi[0].dataISO;
+      const ftdiFim = diasFtdi[diasFtdi.length - 1].dataISO;
+      const praa1Ini = diasPraa1[0].dataISO;
+      const praa1Fim = diasPraa1[diasPraa1.length - 1].dataISO;
+      const praa1F2Ini = diasPraa1F2[0] ? diasPraa1F2[0].dataISO : ftdiFim;
+
+      const assuntosFdd = preencherMatrizGanttPorQa(diasFdd, [
+        { id: `${cfg.prefix}-fdd-a1`, nome: '1. Acolhimento, Design Digital, Briefing & Pesquisas (SP)', qa_total: 80, tipo: 'PREVISTO' },
+        { id: `${cfg.prefix}-fdd-a2`, nome: '2. Composição Visual, Gestalt, Tipografia & Cores (SP/EC)', qa_total: 90, tipo: 'PREVISTO' },
+        { id: `${cfg.prefix}-fdd-a3`, nome: '3. SA1 — Projeto Flixer: Revitalização de Marca & Prototipagem', qa_total: 90, tipo: 'FORMATIVA' },
+        { id: `${cfg.prefix}-fdd-a4`, nome: '4. SA2 — Projeto ConnectHub: Protótipo Interativo & Pitch', qa_total: 100, tipo: 'FORMATIVA' },
+        { id: `${cfg.prefix}-fdd-a5`, nome: '5. Front-End: HTML5 Semântico, CSS3 Grid/Flexbox & JS DOM', qa_total: 80, tipo: 'PREVISTO' },
+        { id: `${cfg.prefix}-fdd-a6`, nome: '6. SA3 (Somativa) — Web App Funcional, Git/GitHub & Fechamento FDD', qa_total: 60, tipo: 'SOMATIVA' }
+      ], [fddFim]);
+
+      const assuntosFtdi = preencherMatrizGanttPorQa(diasFtdi, [
+        { id: `${cfg.prefix}-ftdi-a1`, nome: '1. Legislações (Direito de Imagem/Autoral) & Formação da Imagem Digital', qa_total: 20, tipo: 'PREVISTO' },
+        { id: `${cfg.prefix}-ftdi-a2`, nome: '2. Câmera Digital: Triângulo de Exposição (ISO, Obturador, Diafragma)', qa_total: 25, tipo: 'PREVISTO' },
+        { id: `${cfg.prefix}-ftdi-a3`, nome: '3. Iluminação Externa/Estúdio, Linguagem & Composição (SA Formativa)', qa_total: 30, tipo: 'FORMATIVA' },
+        { id: `${cfg.prefix}-ftdi-a4`, nome: '4. SA Somativa — Ensaio Editorial, Tratamento RAW/JPEG & Fechamento FTDI', qa_total: 25, tipo: 'SOMATIVA' }
+      ], [ftdiFim]);
+
+      const assuntosPraa1 = preencherMatrizGanttPorQa(diasPraa1, [
+        { id: `${cfg.prefix}-praa1-a1`, nome: '1. Pré-Produção: Tipos de Projetos AV, Roteiro Técnico & Storyboard (5a/dia)', qa_total: 35, tipo: 'PREVISTO' },
+        { id: `${cfg.prefix}-praa1-a2`, nome: '2. Orçamento, Direção de Fotografia & Captação de Imagem e Som (5a/dia)', qa_total: 45, tipo: 'FORMATIVA' },
+        { id: `${cfg.prefix}-praa1-a3`, nome: '3. Laboratório de Captação Áudio/Vídeo & Decupagem (Fim Fase 5a/dia)', qa_total: 20, tipo: 'FORMATIVA' },
+        { id: `${cfg.prefix}-praa1-a4`, nome: '4. Edição, Corte, Cor, Trilha Sonora & Animação 2D / Motion (10a/dia)', qa_total: 60, tipo: 'FORMATIVA' },
+        { id: `${cfg.prefix}-praa1-a5`, nome: '5. SA Somativa — Finalização Comercial, Publicação & Mostra PRAA1 (10a/dia)', qa_total: 40, tipo: 'SOMATIVA' }
+      ], [praa1Fim]);
+
+      const idFdd = `${cfg.prefix}_fdd`;
+      const idFtdi = `${cfg.prefix}_ftdi`;
+      const idPraa1 = `${cfg.prefix}_praa1`;
+
+      const criarCrono = (id, ucTitulo, regime, semLabel, qaDia, ini, fim, qaTotal, dias, assuntos, planos) => ({
+        id: `crono-${id}`,
+        id_turma: id,
+        id_uc: ucTitulo,
+        regime,
+        semestre: `${semLabel} • ${cfg.turmaCurta} (${cfg.diasTexto}) — CFP 8.50 Fernandópolis`,
+        docente_titular: cfg.docentes,
+        elaborado_por: elaborador,
+        perfil_elaborador: perfil,
+        homologado_coordenacao: false,
+        dias_semana: cfg.diasSemana.join(','),
+        feriados: feriadosListaBr,
+        qa_por_dia: qaDia,
+        data_inicio: ini,
+        data_fim: fim,
+        qa_total: qaTotal,
+        planos_aula: planos,
+        matriz_aulas: {
+          dias,
+          assuntos,
+          planos_aula: planos,
+          meta: { regime, feriados: feriadosListaBr, qa_por_dia: qaDia, pacote: 'MULTIMIDIA_2027_AB', turma: cfg.turmaCurta }
+        },
+        niveis_desempenho: [],
+        atualizado_por: elaborador,
+        atualizado_em: agora
+      });
+
+      const planosFdd = {
+        [fddIni]: {
+          qa: 10, funcaoAval: 'DIAGNOSTICA', instrumento: 'Acolhimento + Diagnóstico Técnico Multimídia',
+          capacidades: 'Identificar tipos de projetos e produtos de design digital; Interpretar briefing',
+          conhecimentos: `Abertura ${cfg.turmaCurta} (${cfg.diasTexto}) — FDD 375h/500a, contrato pedagógico MSEP`,
+          estrategias: 'Acolhimento institucional SESI/SENAI Fernandópolis e sondagem diagnóstica prática.',
+          recursos: 'Laboratório de Multimídia CFP 8.50, Portal SESI/SENAI-SP MSEP e Google Classroom.',
+          criterios: 'Compreensão do fluxo MSEP e participação ativa nas atividades iniciais.',
+          referencias: 'Plano de Curso Técnico em Multimídia — SENAI-SP (CFP 8.50 Fernandópolis).'
+        },
+        [fddFim]: {
+          qa: 10, funcaoAval: 'SOMATIVA', instrumento: 'Banca Web App SA3 + Registro Individual MSEP',
+          capacidades: 'Publicar site e app; Apresentar produtos e ideias utilizando recursos diversos',
+          conhecimentos: 'Fechamento dos 50 encontros (500 aulas / 375h) de FDD e devolutiva Níveis 1–6',
+          estrategias: 'Apresentação prática, autoavaliação C/R e encerramento da UC FDD.',
+          recursos: 'Estações de trabalho, GitHub e Instrumento Oficial MSEP.',
+          criterios: 'Atendimento integral dos critérios críticos da UC FDD.',
+          referencias: 'Plano de Ensino FDD 375h — SENAI-SP CFP 8.50.'
+        }
+      };
+
+      const planosFtdi = {
+        [ftdiIni]: {
+          qa: 5, funcaoAval: 'DIAGNOSTICA', instrumento: 'Estudo de Caso + Diagnóstico Fotográfico (5a/dia)',
+          capacidades: 'Identificar legislações relacionadas à captação de imagens e áudios',
+          conhecimentos: `Início simultâneo FTDI (5a) + PRAA1 (5a) — ${cfg.turmaCurta} (${cfg.diasTexto})`,
+          estrategias: 'Exposição dialogada e análise de casos reais de direito de imagem e sensores digitais.',
+          recursos: 'Estúdio fotográfico CFP 8.50, câmeras DSLR/Mirrorless e projetor.',
+          criterios: 'Identificação correta das exigências legais e fundamentos da imagem digital.',
+          referencias: 'Plano de Curso Técnico em Multimídia — UC FTDI (75h).'
+        },
+        [ftdiFim]: {
+          qa: 5, funcaoAval: 'SOMATIVA', instrumento: 'Portfólio Editorial RAW/JPEG + Rubrica MSEP',
+          capacidades: 'Realizar tratamento de imagens para meios digitais; Exportar projetos para múltiplas plataformas',
+          conhecimentos: 'Encerramento FTDI (20 encontros × 5a = 100 aulas / 75h)',
+          estrategias: 'Curadoria comentada e avaliação somativa individual.',
+          recursos: 'Estações Lightroom/Photoshop e Portal MSEP.',
+          criterios: 'Domínio de exposição, enquadramento, tratamento digital e exportação.',
+          referencias: 'Plano de Ensino FTDI 75h — SENAI-SP CFP 8.50.'
+        }
+      };
+
+      const planosPraa1 = {
+        [praa1Ini]: {
+          qa: 5, funcaoAval: 'DIAGNOSTICA', instrumento: 'Briefing Audiovisual & Mapa de Referências (5a/dia)',
+          capacidades: 'Identificar tipos de projetos e produtos de áudio e vídeo; Elaborar roteiro técnico',
+          conhecimentos: `Fase 1 PRAA1 (5a/dia junto com FTDI) — ${cfg.turmaCurta} (${cfg.diasTexto})`,
+          estrategias: 'Oficina criativa em equipes para concepção do produto audiovisual.',
+          recursos: 'Estúdio audiovisual CFP 8.50, templates de roteiro/storyboard.',
+          criterios: 'Coerência narrativa e estrutura técnica do roteiro.',
+          referencias: 'Plano de Curso Técnico em Multimídia — UC PRAA1 (150h).'
+        },
+        [praa1F2Ini]: {
+          qa: 10, funcaoAval: 'FORMATIVA', instrumento: 'Checklist de Edição, Som & Motion (10a/dia)',
+          capacidades: 'Editar áudio e vídeo; Finalizar áudio e vídeo',
+          conhecimentos: 'Transição para turno integral PRAA1 (10 aulas/dia após encerramento de FTDI)',
+          estrategias: 'Prática intensiva em ilhas de edição com sprints formativas.',
+          recursos: 'Estações Premiere/After Effects/DaVinci Resolve.',
+          criterios: 'Sincronismo audiovisual, ritmo de corte e identidade visual.',
+          referencias: 'Plano de Ensino PRAA1 150h — SENAI-SP CFP 8.50.'
+        },
+        [praa1Fim]: {
+          qa: 10, funcaoAval: 'SOMATIVA', instrumento: 'Mostra Audiovisual PRAA1 + Registro Individual MSEP',
+          capacidades: 'Publicar áudio e vídeo; Analisar resultados',
+          conhecimentos: 'Encerramento PRAA1 (200 aulas / 150h) e fechamento do 1º Termo 2027',
+          estrategias: 'Mostra técnica comentada, autoavaliação C/R e parecer final.',
+          recursos: 'Auditório/Laboratório CFP 8.50 e Portal SESI/SENAI-SP MSEP.',
+          criterios: 'Qualidade de captação, edição, mixagem sonora e entrega final.',
+          referencias: 'Plano de Ensino PRAA1 150h — SENAI-SP CFP 8.50.'
+        }
+      };
+
+      return {
+        [idFdd]: criarCrono(idFdd, `${cfg.turmaCurta} • FDD — Fundamentos de Design Digital (375h)`, 'anual', '1º e 2º SEM/2027', 10, fddIni, fddFim, 500, diasFdd, assuntosFdd, planosFdd),
+        [idFtdi]: criarCrono(idFtdi, `${cfg.turmaCurta} • FTDI — Fotografia Digital (75h)`, 'semestral', '2º SEM/2027', 5, ftdiIni, ftdiFim, 100, diasFtdi, assuntosFtdi, planosFtdi),
+        [idPraa1]: criarCrono(idPraa1, `${cfg.turmaCurta} • PRAA1 — Projetos de Áudio e Vídeo 1 (150h)`, 'semestral', '2º SEM/2027 (5a→10a)', 5, praa1Ini, praa1Fim, 200, diasPraa1, assuntosPraa1, planosPraa1)
+      };
+    }
+
+    function construirCronogramasMultimidia2027TurmasAeB() {
+      const feriadosSet = obterFeriadosOficiais2027Set();
+      const feriadosListaBr = Array.from(feriadosSet).sort().map(formatarDataBr).join(', ');
+      const elaborador = (currentUser && currentUser.name) || 'Heber Roberto Ferreira';
+      const perfil = (currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'admin' || currentUser.role === 'coordenador')) ? 'Coordenador' : 'Docente';
+      const agora = new Date().toISOString();
+
+      const turmaA = montarPacoteTurmaMultimidia2027({
+        prefix: 'multimidia_1a',
+        turmaCurta: '1º Termo A (2ºA EM)',
+        diasSemana: [1, 5],
+        diasTexto: 'Seg e Sex',
+        docentes: 'Heber Roberto Ferreira / Rafael Forti Scalfi'
+      }, feriadosSet, feriadosListaBr, elaborador, perfil, agora);
+
+      const turmaB = montarPacoteTurmaMultimidia2027({
+        prefix: 'multimidia_1b',
+        turmaCurta: '1º Termo B (2ºB EM)',
+        diasSemana: [2, 4],
+        diasTexto: 'Ter e Qui',
+        docentes: 'Heber Roberto Ferreira / Rafael Forti Scalfi'
+      }, feriadosSet, feriadosListaBr, elaborador, perfil, agora);
+
+      return { ...turmaA, ...turmaB };
+    }
+
+    function garantirTurmasMultimidia2027AeBNoAppData() {
+      if (!appData.classes) appData.classes = {};
+      const clonar = obj => JSON.parse(JSON.stringify(obj || {}));
+      const baseFdd = appData.classes.fdd375 || (typeof PRESET_FDD !== 'undefined' ? PRESET_FDD : {});
+      const baseFtdi = appData.classes.foto75 || (typeof PRESET_FOTO !== 'undefined' ? PRESET_FOTO : {});
+      const basePraa1 = appData.classes.audiovideo300 || (typeof PRESET_AUDIOVIDEO !== 'undefined' ? PRESET_AUDIOVIDEO : {});
+
+      const definicoes = [
+        { id: 'multimidia_1a_fdd', base: baseFdd, sigla: '1ºA-FDD', uc: '1ºA • Fundamentos de Design Digital (FDD)', chUC: '375 horas (500 aulas)', turmaNome: '1º Termo A (2ºA EM — Seg/Sex)', dias: 'Segunda e Sexta (10a/dia)' },
+        { id: 'multimidia_1a_ftdi', base: baseFtdi, sigla: '1ºA-FTDI', uc: '1ºA • Fotografia Digital (FTDI)', chUC: '75 horas (100 aulas)', turmaNome: '1º Termo A (2ºA EM — Seg/Sex)', dias: 'Segunda e Sexta (5a/dia)' },
+        { id: 'multimidia_1a_praa1', base: basePraa1, sigla: '1ºA-PRAA1', uc: '1ºA • Projetos de Áudio e Vídeo 1 (PRAA1)', chUC: '150 horas (200 aulas)', turmaNome: '1º Termo A (2ºA EM — Seg/Sex)', dias: 'Segunda e Sexta (5a→10a/dia)' },
+        { id: 'multimidia_1b_fdd', base: baseFdd, sigla: '1ºB-FDD', uc: '1ºB • Fundamentos de Design Digital (FDD)', chUC: '375 horas (500 aulas)', turmaNome: '1º Termo B (2ºB EM — Ter/Qui)', dias: 'Terça e Quinta (10a/dia)' },
+        { id: 'multimidia_1b_ftdi', base: baseFtdi, sigla: '1ºB-FTDI', uc: '1ºB • Fotografia Digital (FTDI)', chUC: '75 horas (100 aulas)', turmaNome: '1º Termo B (2ºB EM — Ter/Qui)', dias: 'Terça e Quinta (5a/dia)' },
+        { id: 'multimidia_1b_praa1', base: basePraa1, sigla: '1ºB-PRAA1', uc: '1ºB • Projetos de Áudio e Vídeo 1 (PRAA1)', chUC: '150 horas (200 aulas)', turmaNome: '1º Termo B (2ºB EM — Ter/Qui)', dias: 'Terça e Quinta (5a→10a/dia)' }
+      ];
+
+      definicoes.forEach(def => {
+        if (!appData.classes[def.id]) {
+          const nova = clonar(def.base);
+          nova.id = def.id;
+          nova.sigla = def.sigla;
+          nova.name = def.uc;
+          nova.uc = def.uc;
+          nova.curso = 'Técnico em Multimídia';
+          nova.course = 'Técnico em Multimídia — SENAI Fernandópolis (CFP 8.50)';
+          nova.setor = 'TI';
+          nova.chUC = def.chUC;
+          nova.turmaCodigo = def.turmaNome;
+          nova.horarioSenai = def.dias;
+          nova.docentes = nova.docentes || 'Heber Roberto Ferreira / Rafael Forti Scalfi';
+          appData.classes[def.id] = nova;
+        }
+      });
+    }
+
+    async function gerarPlanejamentoMultimidia2027TurmasAeB(mostrarAlerta = true) {
+      if (mostrarAlerta) {
+        const ok = confirm(
+          'Gerar Planejamento Oficial 2027 — 1º Termo A e 1º Termo B (Técnico em Multimídia — SENAI Fernandópolis CFP 8.50)?\n\n' +
+          '📌 1º TERMO A (2ºA EM — Segunda e Sexta | 81 encontros = 607,5h):\n' +
+          '  • FDD (375h / 500a): 25/01 a 27/08/2027 (10a/dia)\n' +
+          '  • FTDI (75h / 100a): 30/08 a 05/11/2027 (5a/dia)\n' +
+          '  • PRAA1 (150h / 200a): 30/08 a 13/12/2027 (5a até 05/11 → 10a até 13/12)\n\n' +
+          '📌 1º TERMO B (2ºB EM — Terça e Quinta | 80 encontros = 600h):\n' +
+          '  • FDD (375h / 500a): 26/01 a 24/08/2027 (10a/dia)\n' +
+          '  • FTDI (75h / 100a): 26/08 a 11/11/2027 (5a/dia)\n' +
+          '  • PRAA1 (150h / 200a): 26/08 a 16/12/2027 (5a até 11/11 → 10a até 16/12)\n\n' +
+          'As 6 turmas-UC e seus 6 Cronogramas FR 93 serão salvos e sincronizados com o Diário!'
+        );
+        if (!ok) return;
+      }
+
+      garantirCalendariosEscolares();
+      garantirTurmasMultimidia2027AeBNoAppData();
+      const pacoteAB = construirCronogramasMultimidia2027TurmasAeB();
+      if (!appData.cronogramas) appData.cronogramas = {};
+
+      for (const [turmaId, crono] of Object.entries(pacoteAB)) {
+        appData.cronogramas[turmaId] = crono;
+        try { localStorage.setItem(`senai_cronograma_${turmaId}`, JSON.stringify(crono)); } catch (_) {}
+        try {
+          await fetch('/api/cronogramas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(crono)
+          });
+        } catch (_) {}
+      }
+
+      appData.activeClassId = 'multimidia_1a_fdd';
+      saveStateToStorage();
+      if (typeof populateClassSelector === 'function') populateClassSelector();
+      cronoDadosTurma = pacoteAB.multimidia_1a_fdd;
+      await carregarCronogramaTurma();
+      renderCalendarioEscolar();
+      switchModule('planejamento');
+      switchTab('cronograma');
+
+      if (mostrarAlerta) {
+        alert(
+          '✅ Planejamento 2027 do 1º Termo A (Seg/Sex) e 1º Termo B (Ter/Qui) gerado com sucesso!\n\n' +
+          '• 6 turmas-UC criadas no seletor superior (1ºA-FDD, 1ºA-FTDI, 1ºA-PRAA1, 1ºB-FDD, 1ºB-FTDI, 1ºB-PRAA1)\n' +
+          '• 6 Cronogramas Oficiais FR 93 sincronizados com o Calendário Mod. 370 (CFP 8.50 Fernandópolis) e o Diário Sequencial!'
+        );
+      }
     }
 
     async function gerarCronogramasMultimidia2027(mostrarAlerta = true) {
@@ -24165,7 +24445,7 @@ Instruções do Sistema:
       }
 
       garantirCalendariosEscolares();
-      const pacoteOficial = construirCronogramasMultimidia2027();
+      const pacoteOficial = { ...construirCronogramasMultimidia2027(), ...construirCronogramasMultimidia2027TurmasAeB() };
       const feriadosSet = obterFeriadosOficiais2027Set();
       const feriadosListaBr = Array.from(feriadosSet).sort().map(formatarDataBr).join(', ');
       const elaborador = (currentUser && currentUser.name) || 'Heber Roberto Ferreira';
