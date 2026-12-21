@@ -3529,8 +3529,8 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="gerarPlanejamentoMultimidia2027TurmasAeB()" class="bg-[#004789] hover:bg-[#002F5F] text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Gera os 6 cronogramas oficiais FR 93 de 2027: 1º Termo A (Seg/Sex) e 1º Termo B (Ter/Qui) — Multimídia Fernandópolis">
-              <i class="fa-solid fa-layer-group text-amber-200"></i> 1º Termo A & B (2027)
+            <button type="button" onclick="abrirModalPlanejamentoMultiUc()" class="bg-[#004789] hover:bg-[#002F5F] text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Monte um único planejamento FR 93 juntando várias UCs da turma (ex: FDD + FTDI + PRAA1)">
+              <i class="fa-solid fa-layer-group text-amber-200"></i> + Planejamento Multi-UC
             </button>
             <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-list-check text-senai-red"></i> Gerar por UCs
@@ -3546,7 +3546,10 @@
               <button type="button" onclick="toggleMenuMaisCrono(event)" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer">
                 <span>Mais</span> <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
               </button>
-              <div id="menuMaisCronoDropdown" class="hidden absolute right-0 mt-1.5 w-60 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-40 text-xs space-y-0.5">
+              <div id="menuMaisCronoDropdown" class="hidden absolute right-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-40 text-xs space-y-0.5">
+                <button type="button" onclick="fecharMenusHeader(); gerarPlanejamentoMultimidia2027TurmasAeB()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-bold text-[#004789] cursor-pointer">
+                  <i class="fa-solid fa-wand-magic-sparkles text-[#004789] w-4 text-center"></i> Gerar 1º Termo A & B (2027)
+                </button>
                 <button type="button" onclick="fecharMenusHeader(); homologarCronogramaCoordenacao()" id="btnHomologarCronograma" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
                   <i class="fa-solid fa-stamp text-amber-600 w-4 text-center"></i> Homologar (Coordenação)
                 </button>
@@ -3565,32 +3568,42 @@
                 <button type="button" onclick="fecharMenusHeader(); abrirCopilotoIA('cronograma')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
                   <i class="fa-solid fa-robot text-purple-600 w-4 text-center"></i> Copiloto IA MSEP
                 </button>
+                <div class="border-t border-slate-100 my-1"></div>
+                <button type="button" onclick="fecharMenusHeader(); excluirPlanejamentoCronogramaAtivo()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-rose-50 flex items-center gap-2 font-bold text-rose-700 cursor-pointer">
+                  <i class="fa-solid fa-trash-can text-rose-600 w-4 text-center"></i> Excluir Planejamento Atual
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Linha 2: Contexto Hierárquico Limpo (Setor → Curso → UCs → Professores) -->
+        <!-- Linha 2: Contexto Hierárquico Enxuto (Setor → Curso → Turma → Planejamento/UC) -->
         <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <select id="cronoFiltroSetorSelect" onchange="selecionarSetorNoCronograma(this.value)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-1 focus:ring-senai-red focus:outline-none cursor-pointer" title="Filtrar por Setor Tecnológico SENAI">
                 <!-- Populado dinamicamente com os setores do docente -->
               </select>
-              <select id="cronoFiltroCursoSelect" onchange="selecionarCursoNoCronograma(this.value)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-slate-900 focus:ring-1 focus:ring-senai-red focus:outline-none cursor-pointer min-w-[220px]">
+              <select id="cronoFiltroCursoSelect" onchange="selecionarCursoNoCronograma(this.value)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-slate-900 focus:ring-1 focus:ring-senai-red focus:outline-none cursor-pointer min-w-[200px]">
                 <!-- Populado dinamicamente -->
               </select>
-              <span id="cronoCursoRegimeBadge" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-extrabold uppercase">Técnico</span>
+              <select id="cronoFiltroTurmaSelect" onchange="selecionarTurmaNoCronograma(this.value)" class="bg-white border border-[#004789]/40 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#002F5F] focus:ring-1 focus:ring-[#004789] focus:outline-none cursor-pointer min-w-[180px]" title="Filtrar planejamentos por Turma / Grupo">
+                <!-- Populado dinamicamente -->
+              </select>
+              <span id="cronoCursoRegimeBadge" class="hidden xl:inline-block px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-extrabold uppercase">Técnico</span>
             </div>
             <div class="flex items-center gap-1.5 text-[11px]">
               <button type="button" onclick="abrirModalNovoCursoCronograma()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">+ Curso</button>
               <button type="button" onclick="abrirModalCadastrarUcRapida()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">+ UC</button>
               <button type="button" onclick="abrirModalCadastrarProfessorRapido()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded-lg font-bold cursor-pointer">+ Prof.</button>
+              <button type="button" onclick="excluirPlanejamentoCronogramaAtivo()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-1 rounded-lg font-bold cursor-pointer flex items-center gap-1" title="Excluir o planejamento/cronograma da UC atualmente aberta">
+                <i class="fa-solid fa-trash-can text-[10px]"></i> Excluir
+              </button>
             </div>
           </div>
 
           <div id="cronoSeletorUcsBar" class="flex flex-wrap items-center gap-1.5">
-            <!-- Populado dinamicamente via renderSeletorUcsCronograma() -->
+            <!-- Populado dinamicamente (chips compactos quando <= 5 ou dropdown limpo agrupado por turma quando > 5) -->
           </div>
 
           <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
@@ -3845,6 +3858,96 @@
       </div>
 
     </section>
+
+    <!-- MODAL: MONTAR PLANEJAMENTO CONSOLIDADO MULTI-UC (VÁRIAS UCs EM 1 ÚNICO FR 93) -->
+    <div id="modalPlanejamentoMultiUc" class="no-print hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="h-1.5 w-full sesi-senai-top-bar flex-shrink-0"></div>
+        <div class="bg-gradient-to-r from-[#1E2630] via-[#002F5F] to-[#1E2630] text-white px-5 py-4 flex items-center justify-between gap-3 flex-shrink-0">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-200">Planejamento Integrado • SESI / SENAI-SP</div>
+            <h3 class="font-display font-bold text-base">Montar Planejamento com Várias UCs (Cronograma Único FR 93)</h3>
+          </div>
+          <button type="button" onclick="fecharModalPlanejamentoMultiUc()" class="text-slate-300 hover:text-white text-lg px-2 py-1 cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Nome do Planejamento Consolidado *</label>
+              <input type="text" id="multiUcNomePlano" placeholder="Ex: 1º Termo A — Anual Completo 2027 (FDD + FTDI + PRAA1)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#004789]">
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Turma / Grupo (para organização no filtro)</label>
+              <input type="text" id="multiUcTurmaGrupo" placeholder="Ex: 1º Termo A (2ºA EM — Seg/Sex)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#004789]">
+            </div>
+          </div>
+
+          <!-- Modo de Montagem -->
+          <div class="bg-[#EBF3FA] border border-[#004789]/30 rounded-xl p-3 space-y-2.5">
+            <div class="font-extrabold text-[#002F5F] text-[11px] uppercase">Como deseja montar o planejamento Multi-UC?</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-start gap-2 bg-white border border-slate-300 rounded-lg p-2.5 cursor-pointer">
+                <input type="radio" name="multiUcModo" value="consolidar" checked onchange="alternarModoMultiUc()" class="mt-0.5 accent-[#004789]">
+                <div>
+                  <span class="font-extrabold text-slate-900 block">Unir Cronogramas Existentes</span>
+                  <span class="text-[10px] text-slate-500">Junta datas, paralelos (ex: 5a+5a=10a) e assuntos de várias UCs em 1 único FR 93.</span>
+                </div>
+              </label>
+              <label class="flex items-start gap-2 bg-white border border-slate-300 rounded-lg p-2.5 cursor-pointer">
+                <input type="radio" name="multiUcModo" value="sequencial" onchange="alternarModoMultiUc()" class="mt-0.5 accent-[#004789]">
+                <div>
+                  <span class="font-extrabold text-slate-900 block">Encadear UCs em Sequência (Novo)</span>
+                  <span class="text-[10px] text-slate-500">Define início, dias da semana e aulas/dia; encaixa uma UC após a outra pulando feriados.</span>
+                </div>
+              </label>
+            </div>
+
+            <div id="multiUcBoxSequencial" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#004789]/20">
+              <div>
+                <label class="font-bold text-slate-700 block mb-0.5 text-[11px]">Data de Início</label>
+                <input type="date" id="multiUcDataInicio" value="2027-01-25" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-0.5 text-[11px]">Dias (1=Seg..6=Sáb)</label>
+                <input type="text" id="multiUcDiasSemana" value="1,5" placeholder="Ex: 1,5 ou 2,4" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold">
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-0.5 text-[11px]">QA por Dia (45 min)</label>
+                <input type="number" id="multiUcQaDia" value="10" min="1" max="12" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+              </div>
+            </div>
+          </div>
+
+          <!-- Atalhos + Lista de UCs para Marcar -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-800 uppercase text-[11px]">Selecione as UCs que entrarão juntas neste planejamento:</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="marcarGrupoMultiUc('1a')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[#002F5F] font-bold text-[10px] cursor-pointer">Marcar 1ºA (FDD+FTDI+PRAA1)</button>
+                <button type="button" onclick="marcarGrupoMultiUc('1b')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[#002F5F] font-bold text-[10px] cursor-pointer">Marcar 1ºB (FDD+FTDI+PRAA1)</button>
+                <button type="button" onclick="marcarGrupoMultiUc('nenhum')" class="px-2 py-1 rounded-md bg-white border border-slate-300 text-slate-600 font-bold text-[10px] cursor-pointer">Limpar</button>
+              </div>
+            </div>
+            <div id="listaUcsModalMultiUc" class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              <!-- Populado dinamicamente -->
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-between gap-3 flex-shrink-0">
+          <span id="resumoModalMultiUc" class="text-xs font-bold text-slate-600">0 UCs selecionadas</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="fecharModalPlanejamentoMultiUc()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
+            <button type="button" onclick="criarPlanejamentoMultiUc()" class="px-4 py-2 rounded-xl bg-[#004789] hover:bg-[#002F5F] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-layer-group"></i> Criar Planejamento Multi-UC
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- MODAL: GERAR CRONOGRAMA FR 93 POR UCs SELECIONADAS (2027) -->
     <div id="modalGerarCronogramaUcs2027" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -16658,11 +16761,25 @@ Instruções do Sistema:
       alert(`✅ Curso "${nome}" (${tipo} — Regime ${regime.toUpperCase()}) criado e filtrado no Cronograma FR 93!`);
     }
 
+    let cronoTurmaFiltroAtivo = 'TODAS';
+
+    function obterGrupoTurmaClasse(id, cls) {
+      if (cls && cls.isMultiUc) return 'Planejamentos Multi-UC';
+      if (cls && cls.turmaCodigo) return cls.turmaCodigo;
+      if (String(id).startsWith('multimidia_1a_')) return '1º Termo A (2ºA EM — Seg/Sex)';
+      if (String(id).startsWith('multimidia_1b_')) return '1º Termo B (2ºB EM — Ter/Qui)';
+      return 'UCs Base / Modelo do Curso';
+    }
+
+    function selecionarTurmaNoCronograma(valor) {
+      cronoTurmaFiltroAtivo = valor || 'TODAS';
+      renderSeletorUcsCronograma();
+    }
+
     function renderSeletorUcsCronograma() {
       const container = document.getElementById('cronoSeletorUcsBar');
       if (!container || !appData || !appData.classes) return;
       const activeId = appData.activeClassId;
-      const activeClass = appData.classes[activeId];
 
       // Popula seletor de Setor (somente os setores em que o docente atua)
       const setoresUsuario = obterSetoresPermitidosUsuarioAtual();
@@ -16698,9 +16815,9 @@ Instruções do Sistema:
       if (badgeReg) {
         const cursoSel = cursos.find(c => c.nome.toLowerCase() === cronoCursoFiltroAtivo.toLowerCase());
         if (cronoCursoFiltroAtivo === 'TODOS' || !cursoSel) {
-          badgeReg.textContent = 'Todos os Regimes (Mensal / Semestral / Anual)';
+          badgeReg.textContent = 'Todos os Regimes';
         } else {
-          const rTxt = cursoSel.regime === 'mensal' ? 'Regime Mensal' : (cursoSel.regime === 'anual' ? 'Regime Anual / Semestral' : 'Regime Semestral');
+          const rTxt = cursoSel.regime === 'mensal' ? 'Mensal' : (cursoSel.regime === 'anual' ? 'Anual' : 'Semestral');
           badgeReg.textContent = `${cursoSel.tipo} • ${rTxt}`;
         }
       }
@@ -16715,7 +16832,7 @@ Instruções do Sistema:
       };
 
       const setoresPermitidosSet = new Set(obterSetoresPermitidosUsuarioAtual());
-      const entriesFiltradas = Object.entries(appData.classes).filter(([, cls]) => {
+      const entriesPorCurso = Object.entries(appData.classes).filter(([, cls]) => {
         const setorCls = inferirSetorPorTexto(`${cls.curso || ''} ${cls.uc || ''}`, cls.setor);
         if (!setoresPermitidosSet.has(setorCls)) return false;
         if (cronoSetorFiltroAtivo && cronoSetorFiltroAtivo !== 'MEUS_SETORES' && cronoSetorFiltroAtivo !== 'TODOS' && setorCls !== cronoSetorFiltroAtivo) {
@@ -16725,29 +16842,396 @@ Instruções do Sistema:
         return (cls.curso || '').trim().toLowerCase() === cronoCursoFiltroAtivo.toLowerCase();
       });
 
-      container.innerHTML = entriesFiltradas.length === 0
-        ? `<div class="text-xs text-slate-500 italic py-1">Nenhuma UC vinculada a "${cronoCursoFiltroAtivo}". Clique em <strong>+ Nova UC</strong> para cadastrar.</div>`
-        : entriesFiltradas.map(([id, cls]) => {
-            const isAtiva = id === activeId;
-            const cronoUc = (appData.cronogramas && appData.cronogramas[id]) || null;
-            const diasUc = cronoUc?.matriz_aulas?.dias || [];
-            const qaUc = diasUc.reduce((s, d) => s + (d?.qa || 0), 0);
-            const sigla = cls.sigla || siglasPadrao[id] || id.toUpperCase().slice(0, 8);
-            const badgeStatus = qaUc > 0
-              ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isAtiva ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}">${qaUc}a • ${(qaUc * 0.75).toFixed(0)}h</span>`
-              : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isAtiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${cls.chUC || 'Configurar'}</span>`;
-            const btnCls = isAtiva
-              ? 'bg-senai-red text-white border-senai-red shadow-sm ring-2 ring-red-200'
-              : 'bg-white hover:bg-red-50 text-slate-800 border-slate-300 hover:border-senai-red';
-            return `
-              <button type="button" onclick="selecionarUcNoCronograma('${id}')" class="px-3 py-1.5 rounded-xl border text-left transition flex items-center gap-2 cursor-pointer ${btnCls}">
+      // Popula filtro por Turma / Grupo (evita misturar 1ºA, 1ºB, Multi-UC e UCs Base!)
+      const gruposMap = new Map();
+      entriesPorCurso.forEach(([id, cls]) => {
+        const grp = obterGrupoTurmaClasse(id, cls);
+        gruposMap.set(grp, (gruposMap.get(grp) || 0) + 1);
+      });
+      const selTurma = document.getElementById('cronoFiltroTurmaSelect');
+      if (selTurma) {
+        if (cronoTurmaFiltroAtivo !== 'TODAS' && !gruposMap.has(cronoTurmaFiltroAtivo)) {
+          cronoTurmaFiltroAtivo = 'TODAS';
+        }
+        selTurma.innerHTML = `<option value="TODAS" ${cronoTurmaFiltroAtivo === 'TODAS' ? 'selected' : ''}>Todas as Turmas (${entriesPorCurso.length})</option>` +
+          Array.from(gruposMap.entries()).map(([grp, qtd]) =>
+            `<option value="${grp.replace(/"/g, '&quot;')}" ${cronoTurmaFiltroAtivo === grp ? 'selected' : ''}>${grp} (${qtd})</option>`
+          ).join('');
+      }
+
+      const entriesFiltradas = cronoTurmaFiltroAtivo === 'TODAS'
+        ? entriesPorCurso
+        : entriesPorCurso.filter(([id, cls]) => obterGrupoTurmaClasse(id, cls) === cronoTurmaFiltroAtivo);
+
+      if (entriesFiltradas.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 italic py-1">Nenhum planejamento encontrado neste filtro. Clique em <strong>+ UC</strong> ou <strong>+ Planejamento Multi-UC</strong>.</div>`;
+      } else if (entriesFiltradas.length <= 5) {
+        // Até 5 itens: 1 única linha limpa de chips compactos com botão × discreto de exclusão
+        container.innerHTML = entriesFiltradas.map(([id, cls]) => {
+          const isAtiva = id === activeId;
+          const cronoUc = (appData.cronogramas && appData.cronogramas[id]) || null;
+          const diasUc = cronoUc?.matriz_aulas?.dias || [];
+          const qaUc = diasUc.reduce((s, d) => s + (d?.qa || 0), 0);
+          const sigla = cls.sigla || siglasPadrao[id] || id.toUpperCase().slice(0, 8);
+          const badgeStatus = qaUc > 0
+            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isAtiva ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}">${qaUc}a • ${(qaUc * 0.75).toFixed(0)}h</span>`
+            : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isAtiva ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${cls.chUC || 'Novo'}</span>`;
+          const btnCls = isAtiva
+            ? (cls.isMultiUc ? 'bg-[#004789] text-white border-[#002F5F] shadow-sm' : 'bg-senai-red text-white border-senai-red shadow-sm')
+            : 'bg-white hover:bg-red-50 text-slate-800 border-slate-300 hover:border-senai-red';
+          const idJs = id.replace(/'/g, "\\'");
+          return `
+            <div class="inline-flex items-center rounded-xl border transition ${btnCls}">
+              <button type="button" onclick="selecionarUcNoCronograma('${idJs}')" class="px-2.5 py-1.5 text-left flex items-center gap-1.5 cursor-pointer">
                 <span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${isAtiva ? 'bg-black/20 text-white' : 'bg-slate-100 text-slate-700'}">${sigla}</span>
-                <span class="text-xs font-bold truncate max-w-[190px]" title="${cls.uc}">${cls.uc}</span>
+                <span class="text-xs font-bold truncate max-w-[180px]" title="${cls.uc}">${cls.uc}</span>
                 ${badgeStatus}
               </button>
-            `;
-          }).join('');
+              <button type="button" onclick="event.stopPropagation(); excluirPlanejamentoCronogramaAtivo('${idJs}')" class="pr-2 pl-0.5 py-1.5 text-[11px] opacity-60 hover:opacity-100 cursor-pointer" title="Excluir este planejamento">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        // Mais de 5 itens: Dropdown limpo agrupado por Turma (zero paredão de pills!)
+        const agrupado = new Map();
+        entriesFiltradas.forEach(([id, cls]) => {
+          const grp = obterGrupoTurmaClasse(id, cls);
+          if (!agrupado.has(grp)) agrupado.set(grp, []);
+          agrupado.get(grp).push([id, cls]);
+        });
+        const optgroupsHtml = Array.from(agrupado.entries()).map(([grp, itens]) => `
+          <optgroup label="${grp.replace(/"/g, '&quot;')}">
+            ${itens.map(([id, cls]) => {
+              const cronoUc = (appData.cronogramas && appData.cronogramas[id]) || null;
+              const qaUc = (cronoUc?.matriz_aulas?.dias || []).reduce((s, d) => s + (d?.qa || 0), 0);
+              const sigla = cls.sigla || siglasPadrao[id] || id.toUpperCase().slice(0, 8);
+              const info = qaUc > 0 ? `${qaUc}a • ${(qaUc * 0.75).toFixed(0)}h` : (cls.chUC || 'Sem datas');
+              return `<option value="${id}" ${id === activeId ? 'selected' : ''}>[${sigla}] ${cls.uc} (${info})</option>`;
+            }).join('')}
+          </optgroup>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="w-full flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold text-slate-600 uppercase whitespace-nowrap">Planejamento ativo:</span>
+            <select id="cronoSelectPlanejamentoCompacto" onchange="selecionarUcNoCronograma(this.value)" class="flex-1 min-w-[260px] bg-white border-2 border-[#E30613]/40 rounded-xl px-3 py-1.5 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-senai-red cursor-pointer">
+              ${optgroupsHtml}
+            </select>
+            <span class="text-[11px] text-slate-500 font-semibold whitespace-nowrap">
+              ${entriesFiltradas.length} planejamentos • <em>Use o filtro de Turma acima para focar</em>
+            </span>
+          </div>
+        `;
+      }
       renderSeletorProfessoresCronograma();
+    }
+
+    async function excluirPlanejamentoCronogramaAtivo(targetId) {
+      const id = targetId || appData.activeClassId;
+      if (!id || !appData.classes || !appData.classes[id]) return;
+      const cls = appData.classes[id];
+      const temCrono = Boolean(appData.cronogramas && appData.cronogramas[id]);
+      const podeRemoverDaLista = Object.keys(appData.classes).length > 1;
+      const ehCustomOuTurma = Boolean(cls.isMultiUc || /^multimidia_1[ab]_|^uc_|^multi_uc_|^turma_/.test(id));
+
+      const msg = ehCustomOuTurma && podeRemoverDaLista
+        ? `Deseja EXCLUIR o planejamento "${cls.uc}"?\n\nIsso removerá o cronograma FR 93 salvo e retirará este item da lista de planejamentos.`
+        : `Deseja EXCLUIR o cronograma FR 93 salvo de "${cls.uc}"?\n\n(Você poderá gerar novamente ou criar outro quando quiser.)`;
+
+      if (!confirm(msg)) return;
+
+      const cronoIdBanco = (appData.cronogramas && appData.cronogramas[id] && appData.cronogramas[id].id) || `crono-${id}`;
+      if (appData.cronogramas) delete appData.cronogramas[id];
+      try { localStorage.removeItem(`senai_cronograma_${id}`); } catch (_) {}
+
+      try {
+        await fetch(`/api/cronogramas/${encodeURIComponent(cronoIdBanco)}`, { method: 'DELETE' });
+        await fetch(`/api/cronogramas/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch (_) {}
+
+      let removeuClasse = false;
+      if (podeRemoverDaLista && (ehCustomOuTurma || (!temCrono && confirm(`Deseja também remover a UC "${cls.uc}" da lista de turmas?`)))) {
+        delete appData.classes[id];
+        removeuClasse = true;
+      }
+
+      if (removeuClasse && appData.activeClassId === id) {
+        const proximoId = Object.keys(appData.classes)[0];
+        appData.activeClassId = proximoId;
+      }
+
+      saveStateToStorage();
+      try {
+        await fetch('/api/app-state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appData) });
+      } catch (_) {}
+
+      if (typeof populateClassSelector === 'function') populateClassSelector();
+      cronoUltimaTurmaInputsSinc = null;
+      await carregarCronogramaTurma();
+      renderCronogramaMsep();
+      alert(`🗑️ Planejamento "${cls.uc}" excluído com sucesso!`);
+    }
+
+    // =========================================================================
+    // CONSTRUTOR DE PLANEJAMENTO MULTI-UC (VÁRIAS UCs EM 1 ÚNICO FR 93)
+    // =========================================================================
+    function abrirModalPlanejamentoMultiUc() {
+      const modal = document.getElementById('modalPlanejamentoMultiUc');
+      const lista = document.getElementById('listaUcsModalMultiUc');
+      if (!modal || !lista) return;
+
+      const cursoAtual = cronoCursoFiltroAtivo && cronoCursoFiltroAtivo !== 'TODOS' ? cronoCursoFiltroAtivo : 'Técnico em Multimídia';
+      const inpNome = document.getElementById('multiUcNomePlano');
+      const inpTurma = document.getElementById('multiUcTurmaGrupo');
+      if (inpNome) inpNome.value = `${cursoAtual} — Planejamento Integrado Multi-UC 2027`;
+      if (inpTurma) inpTurma.value = cronoTurmaFiltroAtivo !== 'TODAS' ? cronoTurmaFiltroAtivo : 'Planejamentos Multi-UC';
+
+      const entries = Object.entries(appData.classes || {}).filter(([, c]) => !c.isMultiUc);
+      lista.innerHTML = entries.map(([id, cls]) => {
+        const cronoUc = appData.cronogramas && appData.cronogramas[id];
+        const diasUc = cronoUc?.matriz_aulas?.dias || [];
+        const qaUc = diasUc.reduce((s, d) => s + (d?.qa || 0), 0);
+        const chNum = parseInt(String(cls.chUC || '100').replace(/\D/g, ''), 10) || 75;
+        const qaSugerido = qaUc > 0 ? qaUc : Math.max(10, Math.round((chNum * 60) / 45));
+        const grp = obterGrupoTurmaClasse(id, cls);
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50/70">
+            <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" class="cb-multi-uc accent-[#004789] w-4 h-4 cursor-pointer" value="${id}" onchange="atualizarResumoMultiUc()">
+              <div class="min-w-0">
+                <span class="font-extrabold text-slate-900 text-xs block truncate">${cls.uc}</span>
+                <span class="text-[10px] text-slate-500">${grp} • ${qaUc > 0 ? `Cronograma pronto: ${diasUc.length} enc (${qaUc}a / ${(qaUc * 0.75).toFixed(0)}h)` : (cls.chUC || 'Configurar aulas')}</span>
+              </div>
+            </label>
+            <div class="flex items-center gap-1 text-[10px] font-bold text-slate-600">
+              <span>Aulas:</span>
+              <input type="number" id="multiUcQa-${id}" value="${qaSugerido}" min="5" max="800" class="w-16 bg-white border border-slate-300 rounded px-1.5 py-1 text-center font-mono font-bold text-slate-900">
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      alternarModoMultiUc();
+      atualizarResumoMultiUc();
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalPlanejamentoMultiUc() {
+      document.getElementById('modalPlanejamentoMultiUc')?.classList.add('hidden');
+    }
+
+    function alternarModoMultiUc() {
+      const modo = document.querySelector('input[name="multiUcModo"]:checked')?.value || 'consolidar';
+      const boxSeq = document.getElementById('multiUcBoxSequencial');
+      if (boxSeq) boxSeq.classList.toggle('hidden', modo !== 'sequencial');
+    }
+
+    function marcarGrupoMultiUc(grupo) {
+      const cbs = Array.from(document.querySelectorAll('.cb-multi-uc'));
+      cbs.forEach(cb => {
+        if (grupo === 'nenhum') cb.checked = false;
+        else if (grupo === '1a') cb.checked = cb.value.startsWith('multimidia_1a_');
+        else if (grupo === '1b') cb.checked = cb.value.startsWith('multimidia_1b_');
+      });
+      const inpNome = document.getElementById('multiUcNomePlano');
+      const inpTurma = document.getElementById('multiUcTurmaGrupo');
+      if (grupo === '1a') {
+        if (inpNome) inpNome.value = '1º Termo A (2ºA EM) — Planejamento Anual Completo 2027 (FDD + FTDI + PRAA1)';
+        if (inpTurma) inpTurma.value = '1º Termo A (2ºA EM — Seg/Sex)';
+        document.getElementById('multiUcDiasSemana').value = '1,5';
+      } else if (grupo === '1b') {
+        if (inpNome) inpNome.value = '1º Termo B (2ºB EM) — Planejamento Anual Completo 2027 (FDD + FTDI + PRAA1)';
+        if (inpTurma) inpTurma.value = '1º Termo B (2ºB EM — Ter/Qui)';
+        document.getElementById('multiUcDiasSemana').value = '2,4';
+      }
+      atualizarResumoMultiUc();
+    }
+
+    function atualizarResumoMultiUc() {
+      const cbs = Array.from(document.querySelectorAll('.cb-multi-uc:checked'));
+      const totalQa = cbs.reduce((acc, cb) => acc + (parseInt(document.getElementById(`multiUcQa-${cb.value}`)?.value, 10) || 0), 0);
+      const el = document.getElementById('resumoModalMultiUc');
+      if (el) {
+        el.textContent = cbs.length === 0
+          ? 'Selecione 2 ou mais UCs para montar o planejamento integrado'
+          : `${cbs.length} UC(s) selecionada(s) • Total previsto: ${totalQa} aulas (${(totalQa * 0.75).toFixed(1).replace('.0', '')}h)`;
+      }
+    }
+
+    async function criarPlanejamentoMultiUc() {
+      const ids = Array.from(document.querySelectorAll('.cb-multi-uc:checked')).map(cb => cb.value);
+      if (ids.length < 2) {
+        alert('Selecione pelo menos 2 UCs para montar um Planejamento Multi-UC.');
+        return;
+      }
+
+      const nomePlano = (document.getElementById('multiUcNomePlano')?.value || '').trim() || 'Planejamento Integrado Multi-UC';
+      const turmaGrupo = (document.getElementById('multiUcTurmaGrupo')?.value || '').trim() || 'Planejamentos Multi-UC';
+      const modo = document.querySelector('input[name="multiUcModo"]:checked')?.value || 'consolidar';
+
+      garantirCalendariosEscolares();
+      const feriadosSet = obterFeriadosOficiais2027Set();
+      const feriadosListaBr = Array.from(feriadosSet).sort().map(formatarDataBr).join(', ');
+      const elaborador = (currentUser && currentUser.name) || 'Heber Roberto Ferreira';
+      const perfil = (currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'admin')) ? 'Coordenador' : 'Docente';
+
+      let diasUnificados = [];
+      let assuntosUnificados = [];
+      let planosUnificados = {};
+      let diasSemanaStr = '1,5';
+      const docentesSet = new Set();
+
+      if (modo === 'consolidar') {
+        const diasMap = new Map();
+        const diasSemanaSet = new Set();
+
+        ids.forEach(id => {
+          const cls = appData.classes[id] || { uc: id };
+          const sigla = cls.sigla || id.toUpperCase().slice(0, 8);
+          let cronoUc = (appData.cronogramas && appData.cronogramas[id]) || construirCronogramaMultimidia2027PorId(id);
+          if (!cronoUc || !cronoUc.matriz_aulas || !cronoUc.matriz_aulas.dias || cronoUc.matriz_aulas.dias.length === 0) return;
+
+          if (cronoUc.docente_titular) cronoUc.docente_titular.split('/').forEach(p => { if (p.trim()) docentesSet.add(p.trim()); });
+          if (cronoUc.dias_semana) String(cronoUc.dias_semana).split(',').forEach(d => { if (d.trim()) diasSemanaSet.add(d.trim()); });
+
+          cronoUc.matriz_aulas.dias.forEach(d => {
+            if (!d || !d.dataISO) return;
+            if (!diasMap.has(d.dataISO)) {
+              diasMap.set(d.dataISO, { ...d });
+            } else {
+              diasMap.get(d.dataISO).qa = (diasMap.get(d.dataISO).qa || 0) + (d.qa || 0);
+            }
+          });
+
+          (cronoUc.matriz_aulas.assuntos || []).forEach(a => {
+            assuntosUnificados.push({
+              ...JSON.parse(JSON.stringify(a)),
+              id: `m-${id}-${a.id}`,
+              nome: `[${sigla}] ${a.nome}`
+            });
+          });
+
+          if (cronoUc.planos_aula) {
+            Object.entries(cronoUc.planos_aula).forEach(([dt, p]) => {
+              if (!planosUnificados[dt]) planosUnificados[dt] = { ...p };
+            });
+          }
+        });
+
+        diasUnificados = Array.from(diasMap.values()).sort((a, b) => a.dataISO.localeCompare(b.dataISO));
+        if (diasSemanaSet.size > 0) diasSemanaStr = Array.from(diasSemanaSet).sort().join(',');
+      }
+
+      // Se escolheu modo sequencial OU se as UCs escolhidas ainda não tinham datas geradas: gera encadeado automaticamente!
+      if (modo === 'sequencial' || diasUnificados.length === 0) {
+        const dtIni = document.getElementById('multiUcDataInicio')?.value || '2027-01-25';
+        const diasStr = (document.getElementById('multiUcDiasSemana')?.value || '1,5').trim();
+        const diasArr = diasStr.split(',').map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n >= 1 && n <= 6);
+        const qaDia = Math.max(1, parseInt(document.getElementById('multiUcQaDia')?.value, 10) || 10);
+        diasSemanaStr = (diasArr.length ? diasArr : [1, 5]).join(',');
+
+        const blocosUc = ids.map(id => {
+          const cls = appData.classes[id] || { uc: id };
+          const sigla = cls.sigla || id.toUpperCase().slice(0, 8);
+          if (cls.docentes) cls.docentes.split('/').forEach(p => { if (p.trim()) docentesSet.add(p.trim()); });
+          const qaUc = Math.max(qaDia, parseInt(document.getElementById(`multiUcQa-${id}`)?.value, 10) || 100);
+          return { id, sigla, nome: `[${sigla}] ${cls.uc}`, qa_total: qaUc, tipo: 'PREVISTO' };
+        });
+
+        const totalQaNecessario = blocosUc.reduce((s, b) => s + b.qa_total, 0);
+        const encontrosNecessarios = Math.ceil(totalQaNecessario / qaDia);
+        const todosCandidatos = listarEncontrosPorFaixas([
+          { inicio: dtIni, fim: '2027-06-23', diasSemana: diasArr.length ? diasArr : [1, 5], qa: qaDia },
+          { inicio: '2027-07-26', fim: '2027-12-17', diasSemana: diasArr.length ? diasArr : [1, 5], qa: qaDia }
+        ], feriadosSet);
+        diasUnificados = todosCandidatos.slice(0, encontrosNecessarios);
+        assuntosUnificados = preencherMatrizGanttPorQa(diasUnificados, blocosUc.map((b, i) => ({
+          id: `seq-${b.id}`,
+          nome: `${i + 1}. ${b.nome}`,
+          qa_total: b.qa_total,
+          tipo: i === blocosUc.length - 1 ? 'SOMATIVA' : (i === 0 ? 'PREVISTO' : 'FORMATIVA')
+        })), diasUnificados.length ? [diasUnificados[diasUnificados.length - 1].dataISO] : []);
+      }
+
+      if (diasUnificados.length === 0) {
+        alert('Não foi possível gerar datas para as UCs selecionadas. Verifique as datas e dias da semana.');
+        return;
+      }
+
+      const totalQaFinal = diasUnificados.reduce((s, d) => s + (d.qa || 0), 0);
+      const totalHorasFinal = (totalQaFinal * 0.75).toFixed(1).replace('.0', '');
+      const novoId = `multi_uc_${Date.now()}`;
+      const primeiraCls = appData.classes[ids[0]] || {};
+      const docentesFinal = Array.from(docentesSet).join(' / ') || elaborador;
+
+      appData.classes[novoId] = {
+        id: novoId,
+        sigla: 'MULTI-UC',
+        name: nomePlano,
+        uc: nomePlano,
+        curso: primeiraCls.curso || 'Técnico em Multimídia',
+        course: primeiraCls.course || 'Técnico em Multimídia — SENAI',
+        setor: primeiraCls.setor || 'TI',
+        chUC: `${totalHorasFinal}h (${totalQaFinal}a)`,
+        turmaCodigo: turmaGrupo,
+        isMultiUc: true,
+        ucsConsolidadas: ids,
+        docentes: docentesFinal,
+        projetos: [],
+        capacidadesTecnicas: [],
+        capacidadesSocio: [],
+        conhecimentos: []
+      };
+
+      const novoCrono = {
+        id: `crono-${novoId}`,
+        id_turma: novoId,
+        id_uc: nomePlano,
+        regime: diasUnificados.length > 35 ? 'anual' : 'semestral',
+        semestre: `${turmaGrupo} • Consolidado (${ids.length} UCs)`,
+        docente_titular: docentesFinal,
+        elaborado_por: elaborador,
+        perfil_elaborador: perfil,
+        homologado_coordenacao: false,
+        dias_semana: diasSemanaStr,
+        feriados: feriadosListaBr,
+        qa_por_dia: diasUnificados[0]?.qa || 10,
+        data_inicio: diasUnificados[0].dataISO,
+        data_fim: diasUnificados[diasUnificados.length - 1].dataISO,
+        qa_total: totalQaFinal,
+        planos_aula: planosUnificados,
+        matriz_aulas: {
+          dias: diasUnificados,
+          assuntos: assuntosUnificados,
+          planos_aula: planosUnificados,
+          meta: { regime: 'anual', feriados: feriadosListaBr, multiUc: true, ucs: ids }
+        },
+        niveis_desempenho: [],
+        atualizado_por: elaborador,
+        atualizado_em: new Date().toISOString()
+      };
+
+      if (!appData.cronogramas) appData.cronogramas = {};
+      appData.cronogramas[novoId] = novoCrono;
+      appData.activeClassId = novoId;
+      cronoTurmaFiltroAtivo = 'Planejamentos Multi-UC';
+
+      try { localStorage.setItem(`senai_cronograma_${novoId}`, JSON.stringify(novoCrono)); } catch (_) {}
+      saveStateToStorage();
+      try {
+        await fetch('/api/cronogramas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(novoCrono) });
+        await fetch('/api/app-state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appData) });
+      } catch (_) {}
+
+      fecharModalPlanejamentoMultiUc();
+      if (typeof populateClassSelector === 'function') populateClassSelector();
+      cronoUltimaTurmaInputsSinc = null;
+      cronoDadosTurma = novoCrono;
+      cronoFiltroSemestreAtual = 'todos';
+      renderCronogramaMsep();
+      alert(`✅ Planejamento Multi-UC criado com sucesso!\n\n• ${ids.length} UCs consolidadas em 1 único Cronograma FR 93\n• ${diasUnificados.length} encontros (${totalQaFinal} aulas / ${totalHorasFinal}h)\n• Período: ${formatarDataBr(novoCrono.data_inicio)} a ${formatarDataBr(novoCrono.data_fim)}`);
     }
 
     function renderSeletorProfessoresCronograma() {

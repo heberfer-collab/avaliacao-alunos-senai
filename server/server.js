@@ -1165,9 +1165,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (urlPath.startsWith('/api/cronogramas/') && req.method === 'DELETE') {
-      const id = urlPath.split('/')[3];
+      const id = decodeURIComponent(urlPath.split('/')[3] || '');
       try {
-        await db.execute('DELETE FROM cronogramas WHERE id = ?', [id]);
+        await db.execute('DELETE FROM cronogramas WHERE id = ? OR id_turma = ?', [id, id]);
         const allCrono = await db.query('SELECT * FROM cronogramas ORDER BY updated_at DESC');
         syncJsonFile('cronogramas_data.json', allCrono);
 
