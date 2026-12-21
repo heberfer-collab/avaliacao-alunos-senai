@@ -2536,39 +2536,44 @@
         </div>
       </div>
 
-      <!-- Barra de Navegação Mensal + Busca de Aluno (Elimina scroll horizontal gigante!) -->
+      <!-- Barra de Navegação Anual + Salto Rápido por Mês + Toggle Escopo -->
       <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10px] font-extrabold uppercase text-slate-500 mr-1"><i class="fa-solid fa-calendar-week text-senai-red mr-1"></i>Mês:</span>
-            <button type="button" onclick="navegarMesDiario(-1)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Mês anterior">◀</button>
+            <span class="text-[10px] font-extrabold uppercase text-slate-500 mr-0.5"><i class="fa-solid fa-calendar-days text-senai-red mr-1"></i>Ir p/ Mês:</span>
+            <button type="button" onclick="rolarDiarioHorizontal(-420)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar para a esquerda">◀</button>
             <div id="diarioBarraMesesChips" class="flex flex-wrap items-center gap-1"></div>
-            <button type="button" onclick="navegarMesDiario(1)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Próximo mês">▶</button>
+            <button type="button" onclick="rolarDiarioHorizontal(420)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar para a direita">▶</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="diarioBuscaAluno" oninput="renderDiario()" placeholder="Filtrar estudante..." class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#004789] w-48">
-            <span id="diarioInfoFiltroMes" class="text-[11px] font-bold text-[#002F5F] bg-[#EBF3FA] px-2.5 py-1 rounded-lg whitespace-nowrap">Exibindo mês</span>
+            <div class="inline-flex rounded-lg border border-slate-300 bg-white overflow-hidden">
+              <button type="button" id="btnDiarioEscopoAnual" onclick="setEscopoAnualDiario(true)" class="px-2.5 py-1 text-[10px] font-extrabold bg-[#004789] text-white cursor-pointer" title="Mostra o ano letivo inteiro da turma juntando todas as UCs (FDD, FTDI, PRAA1...)">Ano Inteiro (Todas UCs)</button>
+              <button type="button" id="btnDiarioEscopoUc" onclick="setEscopoAnualDiario(false)" class="px-2.5 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer" title="Mostra somente as datas da UC atualmente selecionada">Só esta UC</button>
+            </div>
+            <input type="text" id="diarioBuscaAluno" oninput="renderDiario()" placeholder="Filtrar estudante..." class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#004789] w-40">
+            <span id="diarioInfoFiltroMes" class="text-[11px] font-bold text-[#002F5F] bg-[#EBF3FA] px-2.5 py-1 rounded-lg whitespace-nowrap">Ano inteiro</span>
           </div>
         </div>
 
-        <!-- Tabela do Diário: Cabeçalho alinhado (rowspan=2, ZERO buraco branco) + Rolagem limpa -->
-        <div class="overflow-x-auto max-h-[65vh] overflow-y-auto">
-          <table class="w-full text-left text-xs border-collapse">
+        <!-- Tabela do Diário Anual: Faixa 1 = Mês | Faixa 2 = Unidade Curricular da Aula | Faixa 3 = Dia/QA -->
+        <div id="diarioScrollContainer" class="overflow-x-auto max-h-[66vh] overflow-y-auto">
+          <table class="w-max min-w-full text-left text-xs border-collapse">
             <thead class="sticky top-0 z-30 shadow-2xs">
-              <tr class="bg-slate-100 border-b border-slate-300 text-slate-700 font-bold text-[10px]">
-                <th rowspan="2" class="sticky left-0 z-40 py-2.5 px-2 w-[38px] min-w-[38px] text-center bg-slate-100 border-r border-slate-300">Nº</th>
-                <th rowspan="2" class="sticky left-[38px] z-40 py-2.5 px-3 w-[210px] min-w-[200px] max-w-[220px] bg-slate-100 border-r-2 border-slate-300">Estudante</th>
-                <th rowspan="2" class="py-2 px-1.5 text-center bg-emerald-700 text-white border-r border-emerald-800/40 w-[56px]" title="Total de aulas (QA) frequentadas na UC">PRES.<br><span class="text-[8.5px] font-normal">QA</span></th>
-                <th rowspan="2" class="py-2 px-1.5 text-center bg-[#E30613] text-white border-r border-red-800/40 w-[56px]" title="Total de aulas (QA) faltadas na UC">FALT.<br><span class="text-[8.5px] font-normal">QA</span></th>
-                <th rowspan="2" class="py-2 px-1.5 text-center bg-slate-600 text-white border-r border-slate-700/40 w-[50px]" title="Atestados (QA)">ATEST.<br><span class="text-[8.5px] font-normal">QA</span></th>
-                <th rowspan="2" class="py-2 px-1.5 text-center bg-[#004789] text-white border-r border-[#002F5F] w-[58px]" title="Frequência Regimental Geral (mínimo 75%)">FREQ.<br><span class="text-[8.5px] font-normal">(%)</span></th>
-                <th rowspan="2" class="py-2 px-1.5 text-center bg-teal-700 text-white border-r-2 border-slate-300 w-[60px]" title="Aproveitamento real em sala + atividade UC">DEDIC.<br><span class="text-[8.5px] font-normal">(%)</span></th>
-                <th id="diario-dates-header" class="py-1.5 px-3 text-center bg-[#1E2630] text-white font-extrabold tracking-wider text-[10px]">
-                  DIÁRIO SEQUENCIAL INTEGRADO AO CRONOGRAMA FR 93 (CLIQUE NA DATA P/ PLANO DE AULA)
-                </th>
+              <tr id="diario-months-row" class="bg-[#1E2630] border-b border-slate-600 text-white font-extrabold text-[10px]">
+                <th rowspan="3" class="sticky left-0 z-40 py-2.5 px-2 w-[38px] min-w-[38px] text-center bg-slate-100 text-slate-800 border-r border-slate-300">Nº</th>
+                <th rowspan="3" class="sticky left-[38px] z-40 py-2.5 px-3 w-[210px] min-w-[205px] max-w-[220px] bg-slate-100 text-slate-900 border-r-2 border-slate-300">Estudante</th>
+                <th rowspan="3" class="py-2 px-1.5 text-center bg-emerald-700 text-white border-r border-emerald-800/40 w-[52px]" title="Total de aulas (QA) frequentadas">PRES.<br><span class="text-[8.5px] font-normal">QA</span></th>
+                <th rowspan="3" class="py-2 px-1.5 text-center bg-[#E30613] text-white border-r border-red-800/40 w-[52px]" title="Total de aulas (QA) faltadas">FALT.<br><span class="text-[8.5px] font-normal">QA</span></th>
+                <th rowspan="3" class="py-2 px-1.5 text-center bg-slate-600 text-white border-r border-slate-700/40 w-[48px]" title="Atestados (QA)">ATEST.<br><span class="text-[8.5px] font-normal">QA</span></th>
+                <th rowspan="3" class="py-2 px-1.5 text-center bg-[#004789] text-white border-r border-[#002F5F] w-[54px]" title="Frequência Regimental (mínimo 75%)">FREQ.<br><span class="text-[8.5px] font-normal">(%)</span></th>
+                <th rowspan="3" class="py-2 px-1.5 text-center bg-teal-700 text-white border-r-2 border-slate-300 w-[56px]" title="Aproveitamento real em sala + atividade UC">DEDIC.<br><span class="text-[8.5px] font-normal">(%)</span></th>
+                <!-- Faixas de Mês (Jan..Dez) injetadas dinamicamente via JS -->
+              </tr>
+              <tr id="diario-ucs-row" class="border-b border-slate-300 text-[10px] font-extrabold uppercase tracking-wide">
+                <!-- Faixas de Unidade Curricular (EM CIMA DE CADA DIA) injetadas via JS -->
               </tr>
               <tr id="diario-subheaders-row" class="bg-slate-50 border-b-2 border-slate-300 text-[10px] text-slate-600 font-mono">
-                <!-- Datas do mês selecionado renderizadas via JS (sem colspan fantasma!) -->
+                <!-- Datas do ano inteiro injetadas via JS -->
               </tr>
             </thead>
             <tbody id="diarioTableBody" class="divide-y divide-slate-100 bg-white">
@@ -12605,37 +12610,162 @@ Instruções do Sistema:
 
     const MINUTOS_POR_AULA_SENAI = 45;
 
+    let diarioEscopoAnual = true; // Padrão: exibe o ano inteiro da turma com todas as UCs identificadas em cima de cada dia!
+    let diarioMesDestaqueScroll = null;
+
+    function extrairSiglaCurtaUc(id, cls) {
+      const mapa = { fdd375: 'FDD', foto75: 'FTDI', audiovideo300: 'PRAA1', praa2_150: 'PRAA2', gamificacao195: 'GAMIF', gestao255: 'GESTÃO' };
+      if (mapa[id]) return mapa[id];
+      const rawSigla = (cls && cls.sigla) ? String(cls.sigla) : '';
+      if (rawSigla) {
+        const limpa = rawSigla.replace(/^1º[AB]-/i, '').trim();
+        if (limpa) return limpa;
+      }
+      const ucTxt = (cls && cls.uc) ? String(cls.uc) : String(id || 'UC');
+      const m = /\b(FDD|FTDI|PRAA1|PRAA2|GAMIF|GESTÃO)\b/i.exec(ucTxt);
+      if (m) return m[1].toUpperCase();
+      return ucTxt.slice(0, 10).toUpperCase();
+    }
+
+    function obterEstiloBadgeUcDiario(ucLabel) {
+      const u = String(ucLabel || '').toUpperCase();
+      if (u.includes('+')) return 'bg-[#B45309] text-white border-amber-700'; // 2 UCs no mesmo dia (ex: FTDI + PRAA1)
+      if (u.includes('FDD')) return 'bg-[#004789] text-white border-[#002F5F]'; // Azul SENAI-SP
+      if (u.includes('FTDI')) return 'bg-[#0F7B4D] text-white border-emerald-800'; // Verde Institucional
+      if (u.includes('PRAA1')) return 'bg-[#E30613] text-white border-[#B5050F]'; // Vermelho SESI/SENAI-SP
+      if (u.includes('PRAA2')) return 'bg-[#1E2630] text-white border-slate-900'; // Grafite SESI-SP
+      return 'bg-[#333F48] text-white border-slate-700';
+    }
+
+    function obterAssuntoDeCronogramaNaData(crono, dataISO) {
+      if (!crono || !crono.matriz_aulas || !Array.isArray(crono.matriz_aulas.assuntos)) return { nome: '', status: '', executado: false };
+      for (const a of crono.matriz_aulas.assuntos) {
+        const st = a.celulas && a.celulas[dataISO];
+        if (st && st !== 'LIMPAR') {
+          return { nome: a.nome || '', status: st, executado: Boolean(a.executado && a.executado[dataISO]) };
+        }
+      }
+      return { nome: '', status: '', executado: false };
+    }
+
     function getDiarioDatesForActiveClass() {
-      const crono = typeof getCronogramaDaTurmaAtiva === 'function' ? getCronogramaDaTurmaAtiva() : null;
-      if (crono && crono.matriz_aulas && Array.isArray(crono.matriz_aulas.dias) && crono.matriz_aulas.dias.length > 0) {
-        return crono.matriz_aulas.dias.map((d, idx) => {
+      const activeId = appData.activeClassId;
+      const activeClass = getActiveClass();
+
+      // Identifica quais UCs compõem o Ano Inteiro desta turma no Diário
+      let idsFonte = [activeId];
+      if (diarioEscopoAnual && appData && appData.classes) {
+        if (activeClass && activeClass.isMultiUc && Array.isArray(activeClass.ucsConsolidadas) && activeClass.ucsConsolidadas.length > 0) {
+          idsFonte = activeClass.ucsConsolidadas.filter(uid => appData.classes[uid]);
+        } else if (typeof obterGrupoTurmaClasse === 'function') {
+          const grupoAtivo = obterGrupoTurmaClasse(activeId, activeClass);
+          const irmas = Object.entries(appData.classes)
+            .filter(([uid, cls]) => {
+              if (!cls || cls.isMultiUc) return false;
+              if (grupoAtivo === 'UCs Base / Modelo do Curso') {
+                return ['fdd375', 'foto75', 'audiovideo300'].includes(uid) && ['fdd375', 'foto75', 'audiovideo300'].includes(activeId);
+              }
+              return obterGrupoTurmaClasse(uid, cls) === grupoAtivo;
+            })
+            .map(([uid]) => uid);
+          if (irmas.length > 1) idsFonte = irmas;
+        }
+      }
+
+      const mapaPorData = new Map();
+      idsFonte.forEach(uid => {
+        const cls = (appData.classes && appData.classes[uid]) || activeClass;
+        const sigla = extrairSiglaCurtaUc(uid, cls);
+        const crono = (appData.cronogramas && appData.cronogramas[uid])
+          || (uid === activeId && typeof getCronogramaDaTurmaAtiva === 'function' ? getCronogramaDaTurmaAtiva() : null)
+          || (typeof construirCronogramaMultimidia2027PorId === 'function' ? construirCronogramaMultimidia2027PorId(uid) : null);
+
+        if (!crono || !crono.matriz_aulas || !Array.isArray(crono.matriz_aulas.dias)) return;
+        crono.matriz_aulas.dias.forEach(d => {
+          if (!d || !d.dataISO) return;
           const dt = new Date(d.dataISO + 'T00:00:00');
           const dd = String(dt.getDate()).padStart(2, '0');
           const mm = String(dt.getMonth() + 1).padStart(2, '0');
-          const infoAssunto = typeof obterAssuntoPrevistoParaData === 'function' ? obterAssuntoPrevistoParaData(d.dataISO) : null;
+          const qa = parseInt(d.qa, 10) || 5;
+          const infoAssunto = obterAssuntoDeCronogramaNaData(crono, d.dataISO);
+
+          if (!mapaPorData.has(d.dataISO)) {
+            mapaPorData.set(d.dataISO, {
+              key: d.dataISO,
+              dataISO: d.dataISO,
+              dateStr: `${dd}/${mm}`,
+              day: d.diaSemana || (typeof NOMES_DIAS_SEMANA_CURTO !== 'undefined' ? NOMES_DIAS_SEMANA_CURTO[dt.getDay()] : ''),
+              qa: 0,
+              ucsNoDia: [],
+              ucsDetalhe: [],
+              assuntosNoDia: [],
+              assuntoTipo: infoAssunto.status || '',
+              executado: Boolean(infoAssunto.executado),
+              fromCronograma: true
+            });
+          }
+          const rec = mapaPorData.get(d.dataISO);
+          rec.qa += qa;
+          if (!rec.ucsNoDia.includes(sigla)) rec.ucsNoDia.push(sigla);
+          rec.ucsDetalhe.push(`${sigla} (${qa}a) — ${cls.uc || sigla}`);
+          if (infoAssunto.nome) rec.assuntosNoDia.push(infoAssunto.nome);
+          if (infoAssunto.executado) rec.executado = true;
+        });
+      });
+
+      const lista = Array.from(mapaPorData.values()).sort((a, b) => a.dataISO.localeCompare(b.dataISO));
+      if (lista.length > 0) {
+        return lista.map(rec => {
+          const ucLabel = rec.ucsNoDia.join(' + ');
           return {
-            key: d.dataISO,
-            dataISO: d.dataISO,
-            dateStr: `${dd}/${mm}`,
-            day: d.diaSemana || (typeof NOMES_DIAS_SEMANA_CURTO !== 'undefined' ? NOMES_DIAS_SEMANA_CURTO[dt.getDay()] : ''),
-            period: `${d.qa || 5}a`,
-            qa: parseInt(d.qa, 10) || 5,
-            assuntoNome: infoAssunto ? infoAssunto.assunto.nome : '',
-            assuntoTipo: infoAssunto ? infoAssunto.status : '',
-            executado: infoAssunto ? infoAssunto.executado : false,
-            fromCronograma: true
+            ...rec,
+            period: `${rec.qa}a`,
+            ucLabel,
+            ucResumoTooltip: rec.ucsDetalhe.join('\n'),
+            assuntoNome: rec.assuntosNoDia[0] || ''
           };
         });
       }
+
+      const siglaFallback = extrairSiglaCurtaUc(activeId, activeClass);
       return DEFAULT_DIARIO_DATES.map(d => ({
         ...d,
         dataISO: d.key,
         qa: 5,
+        ucLabel: siglaFallback,
+        ucResumoTooltip: activeClass.uc || siglaFallback,
         assuntoNome: '',
         assuntoTipo: '',
         executado: false,
         fromCronograma: false
       }));
+    }
+
+    function setEscopoAnualDiario(anual) {
+      diarioEscopoAnual = Boolean(anual);
+      renderDiario();
+    }
+
+    function rolarDiarioHorizontal(deltaPx) {
+      const box = document.getElementById('diarioScrollContainer');
+      if (box) box.scrollBy({ left: deltaPx, behavior: 'smooth' });
+    }
+
+    function irParaMesNoDiario(ym) {
+      diarioMesDestaqueScroll = ym;
+      const box = document.getElementById('diarioScrollContainer');
+      const alvo = document.querySelector(`#diario-months-row th[data-diario-mes="${ym}"]`);
+      if (box && alvo) {
+        // Compensa a largura das colunas fixas à esquerda (~250px) para posicionar o mês logo após o nome do aluno
+        const destino = Math.max(0, alvo.offsetLeft - 255);
+        box.scrollTo({ left: destino, behavior: 'smooth' });
+      }
+      document.querySelectorAll('#diarioBarraMesesChips button').forEach(btn => {
+        const ativo = btn.getAttribute('data-mes-chip') === ym;
+        btn.className = ativo
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-senai-red text-white shadow-2xs cursor-pointer'
+          : 'px-2 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:border-senai-red hover:text-senai-red cursor-pointer';
+      });
     }
 
     // Interpreta P (presença cheia), F (falta cheia), A (atestado), T (atraso = qa-1), ou parcial "3/5"
@@ -12744,9 +12874,11 @@ Instruções do Sistema:
       const buscaAluno = (document.getElementById('diarioBuscaAluno')?.value || '').toLowerCase().trim();
       const students = buscaAluno ? todosStudents.filter(s => (s.name || '').toLowerCase().includes(buscaAluno)) : todosStudents;
 
+      const grupoTurma = typeof obterGrupoTurmaClasse === 'function' ? obterGrupoTurmaClasse(appData.activeClassId, activeClass) : (activeClass.uc || 'TURMA');
       const tituloEl = document.getElementById("diario-titulo-principal");
       if (tituloEl) {
-        tituloEl.innerHTML = `<i class="fa-solid fa-clipboard-user"></i> DIÁRIO DE CLASSE — ${(activeClass.uc || 'UNIDADE CURRICULAR').toUpperCase()}`;
+        const subTit = diarioEscopoAnual ? `${grupoTurma} — ANO INTEIRO` : (activeClass.uc || 'UNIDADE CURRICULAR');
+        tituloEl.innerHTML = `<i class="fa-solid fa-clipboard-user"></i> DIÁRIO DE CLASSE — ${subTit.toUpperCase()}`;
       }
 
       const codeEl = document.getElementById("diario-classe-code");
@@ -12759,48 +12891,41 @@ Instruções do Sistema:
       const docEl = document.getElementById("diario-docentes-badge");
       if (docEl) docEl.innerHTML = `<i class="fa-solid fa-user-tie text-emerald-600"></i> Docentes: <strong>${titular}</strong>`;
 
-      const allDates = getDiarioDatesForActiveClass();
+      // Toggle visual do escopo (Ano Inteiro vs Só esta UC)
+      const btnAnual = document.getElementById('btnDiarioEscopoAnual');
+      const btnUc = document.getElementById('btnDiarioEscopoUc');
+      if (btnAnual) btnAnual.className = diarioEscopoAnual ? 'px-2.5 py-1 text-[10px] font-extrabold bg-[#004789] text-white cursor-pointer' : 'px-2.5 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer';
+      if (btnUc) btnUc.className = !diarioEscopoAnual ? 'px-2.5 py-1 text-[10px] font-extrabold bg-[#004789] text-white cursor-pointer' : 'px-2.5 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer';
 
-      // Agrupa meses disponíveis e define filtro mensal automático (exibe 1 mês limpo na tela sem scroll horizontal!)
-      const mesesMap = new Map();
+      const allDates = getDiarioDatesForActiveClass();
+      const datesVisiveis = allDates; // Sempre mostra o ano inteiro carregado!
+
+      // Agrupa meses em ordem para os chips de salto rápido e para a Faixa 1 do cabeçalho
+      const mesesAgrupados = [];
       allDates.forEach(d => {
         const ym = extrairChaveMesDiario(d);
-        mesesMap.set(ym, (mesesMap.get(ym) || 0) + 1);
+        const last = mesesAgrupados[mesesAgrupados.length - 1];
+        if (!last || last.ym !== ym) mesesAgrupados.push({ ym, count: 1 });
+        else last.count++;
       });
-      const mesesOrdenados = Array.from(mesesMap.keys()).sort();
-      diarioMesesDisponiveisCache = mesesOrdenados;
-
-      if (diarioUltimaTurmaMes !== appData.activeClassId || diarioMesFiltroAtivo === 'AUTO' || (diarioMesFiltroAtivo !== 'TODOS' && !mesesMap.has(diarioMesFiltroAtivo))) {
-        diarioUltimaTurmaMes = appData.activeClassId;
-        const mesAtualISO = new Date().toISOString().slice(0, 7);
-        if (mesesMap.has(mesAtualISO)) diarioMesFiltroAtivo = mesAtualISO;
-        else if (mesesOrdenados.length > 0) diarioMesFiltroAtivo = mesesOrdenados[0];
-        else diarioMesFiltroAtivo = 'TODOS';
-      }
+      diarioMesesDisponiveisCache = mesesAgrupados.map(m => m.ym);
 
       const chipsBox = document.getElementById('diarioBarraMesesChips');
       if (chipsBox) {
-        chipsBox.innerHTML = mesesOrdenados.map(ym => {
-          const ativo = diarioMesFiltroAtivo === ym;
+        chipsBox.innerHTML = mesesAgrupados.map((m, idx) => {
+          const ativo = diarioMesDestaqueScroll ? diarioMesDestaqueScroll === m.ym : idx === 0;
           const cls = ativo
             ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-senai-red text-white shadow-2xs cursor-pointer'
             : 'px-2 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:border-senai-red hover:text-senai-red cursor-pointer';
-          return `<button type="button" onclick="setFiltroMesDiario('${ym}')" class="${cls}">${formatarLabelMesDiario(ym)} (${mesesMap.get(ym)})</button>`;
-        }).join('') + (mesesOrdenados.length > 1 ? `
-          <button type="button" onclick="setFiltroMesDiario('TODOS')" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${diarioMesFiltroAtivo === 'TODOS' ? 'bg-[#004789] text-white' : 'bg-white border border-slate-300 text-slate-600 hover:bg-slate-100'}">Todos (${allDates.length})</button>
-        ` : '');
+          return `<button type="button" data-mes-chip="${m.ym}" onclick="irParaMesNoDiario('${m.ym}')" class="${cls}">${formatarLabelMesDiario(m.ym)} (${m.count})</button>`;
+        }).join('');
       }
 
-      const datesVisiveis = diarioMesFiltroAtivo === 'TODOS'
-        ? allDates
-        : allDates.filter(d => extrairChaveMesDiario(d) === diarioMesFiltroAtivo);
-
+      const totalQaDiario = allDates.reduce((acc, d) => acc + (d.qa || 5), 0);
+      const ucsUnicasAno = Array.from(new Set(allDates.flatMap(d => d.ucsNoDia || (d.ucLabel ? [d.ucLabel] : []))));
       const infoMesEl = document.getElementById('diarioInfoFiltroMes');
       if (infoMesEl) {
-        const qaMes = datesVisiveis.reduce((s, d) => s + (d.qa || 5), 0);
-        infoMesEl.textContent = diarioMesFiltroAtivo === 'TODOS'
-          ? `Todos: ${datesVisiveis.length} encontros (${qaMes}a)`
-          : `${formatarLabelMesDiario(diarioMesFiltroAtivo)}: ${datesVisiveis.length} encontros (${qaMes}a)`;
+        infoMesEl.textContent = `Ano inteiro: ${allDates.length} enc • ${totalQaDiario}a (${(totalQaDiario * 0.75).toFixed(0)}h)${ucsUnicasAno.length ? ` • ${ucsUnicasAno.join(', ')}` : ''}`;
       }
 
       if (!appData.attendance) appData.attendance = {};
@@ -12815,7 +12940,6 @@ Instruções do Sistema:
       }
 
       const classAtt = appData.attendance[appData.activeClassId] || {};
-      const totalQaDiario = allDates.reduce((acc, d) => acc + (d.qa || 5), 0);
       const totalBadge = document.getElementById("diario-total-aulas-badge");
       if (totalBadge) totalBadge.textContent = `${allDates.length} enc (${totalQaDiario}a • ${(totalQaDiario * MINUTOS_POR_AULA_SENAI / 60).toFixed(1).replace('.0','')}h)`;
 
@@ -12831,14 +12955,52 @@ Instruções do Sistema:
         }
       }
 
-      const datesHeader = document.getElementById("diario-dates-header");
-      if (datesHeader) {
-        datesHeader.colSpan = Math.max(1, datesVisiveis.length);
-        datesHeader.textContent = diarioMesFiltroAtivo === 'TODOS'
-          ? `DIÁRIO SEQUENCIAL COMPLETO (${datesVisiveis.length} ENCONTROS — CLIQUE NA DATA P/ PLANO DE AULA)`
-          : `CHAMADAS DE ${formatarLabelMesDiario(diarioMesFiltroAtivo).toUpperCase()} (${datesVisiveis.length} ENCONTROS — CLIQUE NA DATA P/ PLANO DE AULA)`;
+      // FAIXA 1 DO THEAD: Meses do Ano Inteiro (mantendo intactas as 7 colunas fixas com rowspan="3")
+      const monthsRow = document.getElementById("diario-months-row");
+      if (monthsRow) {
+        monthsRow.querySelectorAll('th[data-diario-mes-col="1"]').forEach(el => el.remove());
+        if (mesesAgrupados.length === 0) {
+          const th = document.createElement('th');
+          th.setAttribute('data-diario-mes-col', '1');
+          th.className = 'py-1.5 px-3 text-center';
+          th.textContent = 'SEM DATAS';
+          monthsRow.appendChild(th);
+        } else {
+          const nomesMesCheio = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+          mesesAgrupados.forEach(m => {
+            const th = document.createElement('th');
+            th.setAttribute('data-diario-mes-col', '1');
+            th.setAttribute('data-diario-mes', m.ym);
+            th.colSpan = m.count;
+            const parts = /^(\d{4})-(\d{2})$/.exec(m.ym);
+            const tituloMes = parts ? `${nomesMesCheio[Math.max(0, parseInt(parts[2], 10) - 1)]} / ${parts[1]}` : m.ym;
+            th.className = 'py-1.5 px-2 text-center border-r-2 border-slate-500 bg-[#1E2630] text-white tracking-wider whitespace-nowrap';
+            th.textContent = m.count <= 2 ? formatarLabelMesDiario(m.ym).toUpperCase() : tituloMes;
+            monthsRow.appendChild(th);
+          });
+        }
       }
 
+      // FAIXA 2 DO THEAD: UNIDADE CURRICULAR EM CIMA DE CADA DIA (sempre visível em qualquer ponto da rolagem!)
+      const ucsRow = document.getElementById("diario-ucs-row");
+      if (ucsRow) {
+        ucsRow.innerHTML = '';
+        if (datesVisiveis.length === 0) {
+          ucsRow.innerHTML = `<th class="py-1 px-2 text-center bg-slate-200 text-slate-600">—</th>`;
+        } else {
+          datesVisiveis.forEach(d => {
+            const th = document.createElement('th');
+            const labelUc = d.ucLabel || extrairSiglaCurtaUc(appData.activeClassId, activeClass);
+            const estiloUc = obterEstiloBadgeUcDiario(labelUc);
+            th.className = `py-1 px-1 text-center border-r text-[9px] font-black tracking-tight whitespace-nowrap ${estiloUc}`;
+            th.title = d.ucResumoTooltip || labelUc;
+            th.textContent = labelUc;
+            ucsRow.appendChild(th);
+          });
+        }
+      }
+
+      // FAIXA 3 DO THEAD: Cada Dia + QA + Assunto + Botão rápido ✓ Todos P
       const subheadersRow = document.getElementById("diario-subheaders-row");
       if (subheadersRow) {
         subheadersRow.innerHTML = '';
@@ -12847,16 +13009,16 @@ Instruções do Sistema:
         } else {
           datesVisiveis.forEach(d => {
             const th = document.createElement("th");
-            th.className = `py-1.5 px-1.5 text-center border-r border-slate-200 font-mono text-[10px] min-w-[78px] ${d.executado ? 'bg-sky-50/80' : 'bg-slate-50'}`;
+            th.className = `py-1.5 px-1 text-center border-r border-slate-200 font-mono text-[10px] min-w-[74px] w-[74px] ${d.executado ? 'bg-sky-50/80' : 'bg-slate-50'}`;
             const diaCurto = (d.day || '').replace('ª Feira', 'ª').replace('Sábado', 'Sáb');
-            const shortTag = d.assuntoNome ? d.assuntoNome.substring(0, 11) : '';
+            const shortTag = d.assuntoNome ? d.assuntoNome.substring(0, 10) : '';
             const keyJs = String(d.key).replace(/'/g, "\\'");
             const isoJs = String(d.dataISO || '').replace(/'/g, "\\'");
             th.innerHTML = `
-              <div onclick="if(typeof abrirModalPlanoDeAulaDia==='function' && ${Boolean(d.fromCronograma)}) abrirModalPlanoDeAulaDia('${isoJs}')" class="cursor-pointer hover:text-[#004789]" title="${d.dateStr} (${d.day}) • ${d.qa} aulas (${d.qa * MINUTOS_POR_AULA_SENAI} min)${d.assuntoNome ? `\nAssunto: ${d.assuntoNome}` : ''}\nClique para abrir o Plano de Aula">
+              <div onclick="if(typeof abrirModalPlanoDeAulaDia==='function' && ${Boolean(d.fromCronograma)}) abrirModalPlanoDeAulaDia('${isoJs}')" class="cursor-pointer hover:text-[#004789]" title="${d.dateStr} (${d.day}) • ${d.qa} aulas\nUC(s): ${d.ucResumoTooltip || d.ucLabel || ''}${d.assuntoNome ? `\nAssunto: ${d.assuntoNome}` : ''}\nClique para abrir o Plano de Aula">
                 <span class="block font-extrabold text-senai-red text-[11px] leading-tight">${d.dateStr || ''}</span>
                 <span class="block font-bold text-slate-700 text-[9px] leading-tight">${diaCurto} • ${d.qa}a</span>
-                ${shortTag ? `<span class="block text-[8.5px] px-1 rounded mt-0.5 truncate max-w-[72px] mx-auto ${d.executado ? 'bg-[#00B0F0] text-slate-950 font-black' : 'bg-slate-200 text-slate-700 font-bold'}">${d.executado ? '✓ ' : ''}${shortTag}</span>` : ''}
+                ${shortTag ? `<span class="block text-[8px] px-1 rounded mt-0.5 truncate max-w-[68px] mx-auto ${d.executado ? 'bg-[#00B0F0] text-slate-950 font-black' : 'bg-slate-200 text-slate-700 font-bold'}">${d.executado ? '✓ ' : ''}${shortTag}</span>` : ''}
               </div>
               <button type="button" onclick="event.stopPropagation(); marcarTodosPresentesDataDiario('${keyJs}', '${isoJs}', ${Boolean(d.fromCronograma)})" class="mt-1 px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 text-[8.5px] font-extrabold transition cursor-pointer" title="Marcar Presença Cheia (P) para toda a turma nesta data">
                 ✓ Todos P
