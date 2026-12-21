@@ -174,11 +174,15 @@
 
     @page table-landscape {
       size: A4 landscape;
-      margin: 8mm 10mm 8mm 10mm;
+      margin: 6mm 7mm 6mm 7mm;
     }
 
     body.print-landscape-mode {
       page: table-landscape;
+    }
+
+    .crono-print-sub-header {
+      display: none;
     }
 
     @media print {
@@ -233,6 +237,78 @@
         margin: 0 !important;
         padding: 0 !important;
         border-radius: 0 !important;
+      }
+
+      /* Cronograma MSEP (8.50 FR 93) — Impressão A4 Paisagem 100% sem corte */
+      body.print-only-cronograma .tab-content:not(#tab-cronograma),
+      body.print-only-cronograma #officialPlanDocument {
+        display: none !important;
+      }
+
+      body.print-only-cronograma #tab-cronograma > div:not(#folhaImpressaoCronograma) {
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      body.print-only-cronograma main,
+      body.print-only-cronograma #tab-cronograma,
+      body.print-only-cronograma #folhaImpressaoCronograma {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      body.print-only-cronograma #cronoBlocosContainer,
+      body.print-only-cronograma .crono-bloco-scroll {
+        overflow: visible !important;
+        width: 100% !important;
+      }
+
+      body.print-only-cronograma .crono-folha-bloco {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      body.print-only-cronograma .crono-folha-bloco + .crono-folha-bloco {
+        page-break-before: always !important;
+        break-before: page !important;
+        margin-top: 0 !important;
+      }
+
+      body.print-only-cronograma .crono-print-sub-header {
+        display: flex !important;
+      }
+
+      body.print-only-cronograma .crono-table-fit {
+        width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 9px !important;
+      }
+
+      body.print-only-cronograma .crono-table-fit th,
+      body.print-only-cronograma .crono-table-fit td {
+        position: static !important;
+        padding: 2px 1px !important;
+        font-size: 8.5px !important;
+      }
+
+      body.print-only-cronograma .crono-col-assunto {
+        width: 195px !important;
+        min-width: 195px !important;
+        max-width: 195px !important;
+        padding: 3px 5px !important;
+      }
+
+      body.print-only-cronograma .crono-col-qa {
+        width: 32px !important;
+        min-width: 32px !important;
+        max-width: 32px !important;
       }
 
       #officialPlanDocument > *:last-child {
@@ -3611,7 +3687,7 @@
       <!-- ========================================== -->
       <!-- FOLHA OFICIAL DO CRONOGRAMA (SENAI 8.50 FR 93) -->
       <!-- ========================================== -->
-      <div id="folhaImpressaoCronograma" class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+      <div id="folhaImpressaoCronograma" class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 mb-20 print:mb-0">
         
         <!-- Header Oficial 8.50 FR 93 -->
         <div class="border-2 border-black p-3 space-y-2">
@@ -3630,7 +3706,7 @@
               </div>
             </div>
             <div class="text-right text-xs font-bold text-slate-800 flex-shrink-0">
-              <span>Folha 1/1</span>
+              <span id="printCronoFolhaNumero">Folha 1/1</span>
               <div class="text-[10px] text-slate-500 font-mono mt-0.5">8.50 FR 93</div>
             </div>
           </div>
@@ -3673,20 +3749,28 @@
               <button type="button" onclick="setFiltroSemestreCrono('sem1')" id="btnCronoFiltro-sem1" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">1º Sem (Jan–Jun)</button>
               <button type="button" onclick="setFiltroSemestreCrono('sem2')" id="btnCronoFiltro-sem2" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">2º Sem (Jul–Dez)</button>
             </div>
-            <div class="flex items-center gap-2">
-              <span id="cronoIndicadorScroll" class="text-[11px] font-semibold text-slate-500">↔ Role horizontalmente para ver todas as datas</span>
-              <button type="button" onclick="rolarTabelaCronograma(-360)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar tabela para a esquerda">◀</button>
-              <button type="button" onclick="rolarTabelaCronograma(360)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar tabela para a direita">▶</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="cronoIndicadorScroll" class="text-[11px] font-semibold text-slate-500">Visualização paginada A4 sem corte</span>
+              <div class="inline-flex rounded-lg border border-slate-300 bg-white overflow-hidden">
+                <button type="button" onclick="setModoVisualizacaoCrono('blocos')" id="btnCronoModo-blocos" class="px-2.5 py-1 text-[10px] font-extrabold bg-[#004789] text-white cursor-pointer" title="Divide em folhas balanceadas de até 25 dias — 100% visível na tela e no PDF A4 Paisagem sem corte">Blocos A4 (Sem corte)</button>
+                <button type="button" onclick="setModoVisualizacaoCrono('continuo')" id="btnCronoModo-continuo" class="px-2.5 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer" title="Exibe todas as datas em uma única linha horizontal com rolagem">Linha Única</button>
+              </div>
+              <div id="cronoBotoesScrollContinuo" class="hidden items-center gap-1">
+                <button type="button" onclick="rolarTabelaCronograma(-360)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar tabela para a esquerda">◀</button>
+                <button type="button" onclick="rolarTabelaCronograma(360)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer" title="Rolar tabela para a direita">▶</button>
+              </div>
             </div>
           </div>
           <div id="cronoFiltroMesesChips" class="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-200/80"></div>
         </div>
 
-        <!-- Tabela Matriz do Cronograma (Estilo Folha SENAI com rolagem limpa e coluna Assuntos fixa) -->
-        <div id="cronoTabelaScrollWrapper" class="w-full overflow-x-auto border-2 border-black rounded-sm bg-white">
-          <table class="w-max min-w-full border-collapse text-center text-xs" id="tabelaCronogramaMsep">
-            <!-- Gerado dinamicamente via JS -->
-          </table>
+        <!-- Container Paginado da Matriz FR 93 (Cabe 100% na tela e na folha A4 Paisagem sem cortar) -->
+        <div id="cronoBlocosContainer" class="space-y-5">
+          <div id="cronoTabelaScrollWrapper" class="crono-bloco-scroll w-full overflow-x-auto border-2 border-black rounded-sm bg-white">
+            <table class="crono-table-fit w-full table-fixed border-collapse text-center text-xs" id="tabelaCronogramaMsep">
+              <!-- Gerado dinamicamente via JS -->
+            </table>
+          </div>
         </div>
 
         <!-- Legenda Inferior Oficial do Formulário FR 93 -->
@@ -17085,10 +17169,193 @@ Instruções do Sistema:
       if (wrap) wrap.scrollBy({ left: deltaPx, behavior: 'smooth' });
     }
 
+    let cronoModoVisualizacao = 'blocos'; // 'blocos' (A4 sem corte — padrão) | 'continuo' (linha única)
+
+    function setModoVisualizacaoCrono(modo = 'blocos') {
+      cronoModoVisualizacao = modo === 'continuo' ? 'continuo' : 'blocos';
+      renderCronogramaMsep();
+    }
+
+    function montarHtmlTabelaCronoBloco(blocoDias, idxBloco, totalBlocos, ctx) {
+      const { todosDias, assuntos, planos, regime, labelRegimeTotal, totalAulasVisiveis, activeClass, semestreVal, docenteVal, modoContinuo } = ctx;
+      const mesesBloco = [];
+      blocoDias.forEach(d => {
+        if (!d) return;
+        const mesChave = regime === 'anual' ? `${d.mesNome}/${String(d.ano || '').slice(-2)}` : (d.mesNome || 'Mês');
+        const last = mesesBloco[mesesBloco.length - 1];
+        if (!last || last.mesNome !== mesChave) mesesBloco.push({ mesNome: mesChave, count: 1 });
+        else last.count++;
+      });
+
+      const qaBloco = blocoDias.reduce((s, d) => s + (d.qa || 0), 0);
+      const qaBaseDia = blocoDias[0]?.qa || 5;
+      const dtIniBloco = blocoDias[0] ? formatarDataBr(blocoDias[0].dataISO) : '';
+      const dtFimBloco = blocoDias[blocoDias.length - 1] ? formatarDataBr(blocoDias[blocoDias.length - 1].dataISO) : '';
+
+      const tableClass = modoContinuo
+        ? 'w-max min-w-full border-collapse text-center text-xs'
+        : 'crono-table-fit w-full table-fixed border-collapse text-center text-xs';
+      const thAssuntoCls = modoContinuo
+        ? 'sticky left-0 z-20 bg-slate-100 border-r border-black p-2 text-left w-[250px] min-w-[250px] max-w-[250px]'
+        : 'crono-col-assunto bg-slate-100 border-r border-black px-2 py-1.5 text-left w-[215px]';
+      const thQaCls = modoContinuo
+        ? 'sticky left-[250px] z-20 bg-slate-200 border-r-2 border-black p-1 text-center w-[42px] min-w-[42px]'
+        : 'crono-col-qa bg-slate-200 border-r-2 border-black p-1 text-center w-[38px]';
+      const tdAssuntoCls = modoContinuo
+        ? 'sticky left-0 z-10 border-r border-b border-black p-2 text-left text-slate-900 font-bold align-middle bg-white w-[250px] min-w-[250px] max-w-[250px] group'
+        : 'crono-col-assunto border-r border-b border-black px-2 py-1.5 text-left text-slate-900 font-bold align-middle bg-white group';
+      const tdQaCls = modoContinuo
+        ? 'sticky left-[250px] z-10 border-r-2 border-b border-black p-1 text-center font-extrabold bg-slate-50 text-slate-900 align-middle w-[42px] min-w-[42px]'
+        : 'crono-col-qa border-r-2 border-b border-black p-1 text-center font-extrabold bg-slate-50 text-slate-900 align-middle';
+      const colDiaClass = modoContinuo ? 'min-w-[30px] w-[30px]' : '';
+
+      const subHeaderPrint = idxBloco > 0 ? `
+        <div class="crono-print-sub-header items-center justify-between border-2 border-black px-3 py-1.5 mb-2 bg-white text-[10px]">
+          <div class="flex items-center gap-2">
+            <span class="bg-senai-red text-white font-display font-extrabold px-2 py-0.5 rounded text-xs">SENAI</span>
+            <span class="font-extrabold uppercase text-black">CRONOGRAMA MSEP — ${activeClass.uc || ''}</span>
+            <span class="text-slate-600">(${semestreVal} • ${docenteVal})</span>
+          </div>
+          <div class="font-extrabold text-black">Folha ${idxBloco + 1}/${totalBlocos} • 8.50 FR 93</div>
+        </div>
+      ` : '';
+
+      const faixaTelaBloco = totalBlocos > 1 ? `
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-[#EBF3FA] border border-[#004789]/30 rounded-t-lg px-3 py-1.5 text-[11px]">
+          <span class="font-extrabold text-[#002F5F]">
+            <i class="fa-regular fa-file-lines text-[#E30613] mr-1"></i>
+            Folha ${idxBloco + 1} de ${totalBlocos} • ${dtIniBloco} a ${dtFimBloco}
+          </span>
+          <span class="font-bold text-[#004789]">${blocoDias.length} encontros • ${qaBloco} aulas (${(qaBloco * 0.75).toFixed(1).replace('.0', '')}h)</span>
+        </div>
+      ` : '';
+
+      return `
+        <div class="crono-folha-bloco">
+          ${subHeaderPrint}
+          ${faixaTelaBloco}
+          <div ${idxBloco === 0 ? 'id="cronoTabelaScrollWrapper"' : ''} class="crono-bloco-scroll w-full ${modoContinuo ? 'overflow-x-auto' : 'overflow-x-auto lg:overflow-x-visible'} border-2 border-black ${totalBlocos > 1 ? 'rounded-b-sm' : 'rounded-sm'} bg-white">
+            <table ${idxBloco === 0 ? 'id="tabelaCronogramaMsep"' : ''} class="${tableClass}">
+              ${!modoContinuo ? `
+                <colgroup>
+                  <col style="width: 215px;">
+                  <col style="width: 38px;">
+                  ${blocoDias.map(() => '<col>').join('')}
+                </colgroup>
+              ` : ''}
+              <thead>
+                <tr class="bg-slate-100 font-extrabold text-slate-900 border-b border-black text-[10px]">
+                  <th colspan="2" class="${modoContinuo ? 'sticky left-0 z-20 bg-slate-100 ' : 'bg-slate-100 '}border-r-2 border-black p-1 text-right uppercase tracking-wider">MESES &gt;&gt;&gt;</th>
+                  ${mesesBloco.map(m => {
+                    const labelMes = m.count === 1 ? (m.mesNome || '').slice(0, 3) : m.mesNome;
+                    return `
+                    <th colspan="${m.count}" class="border-r border-black px-0.5 py-1 text-center uppercase tracking-tight bg-slate-200 truncate" title="${m.mesNome}">
+                      ${labelMes}
+                    </th>
+                  `;
+                  }).join('')}
+                </tr>
+                <tr class="bg-rose-50/70 font-extrabold text-slate-900 border-b border-black text-[10px]">
+                  <th colspan="2" class="${modoContinuo ? 'sticky left-0 z-20 bg-white ' : 'bg-white '}border-r-2 border-black p-1 text-right uppercase tracking-wider">DIAS &gt;&gt;&gt;</th>
+                  ${blocoDias.map(d => {
+                    const temPlano = Boolean(planos[d.dataISO]);
+                    const diaSemCurto = (d.diaSemana || '').replace('ª Feira', 'ª').replace('Sábado', 'Sáb').slice(0, 3);
+                    return `
+                      <th onclick="abrirModalPlanoDeAulaDia('${d.dataISO}')" class="border-r border-black px-0 py-1 ${colDiaClass} text-center cursor-pointer hover:bg-indigo-100 transition ${temPlano ? 'bg-indigo-100 text-indigo-900' : ''}" title="Clique para abrir/editar o Plano de Aula de ${d.diaNum}/${d.mesNome} (${d.diaSemana || ''})">
+                        <span class="block leading-none font-black">${d.diaNum}</span>
+                        <span class="block text-[8px] font-semibold text-slate-500 leading-tight mt-0.5">${temPlano ? '📋' : diaSemCurto}</span>
+                      </th>
+                    `;
+                  }).join('')}
+                </tr>
+                <tr class="bg-slate-100 font-extrabold text-slate-900 border-b-2 border-black text-[10px]">
+                  <th class="${thAssuntoCls}">Assuntos / Situações de Aprendizagem</th>
+                  <th class="${thQaCls}" title="Quantidade de Aulas (45 min cada)">QA</th>
+                  ${blocoDias.map(d => `
+                    <th class="border-r border-black px-0 py-1 text-center font-extrabold text-[10px] ${d.qa !== qaBaseDia ? 'bg-amber-100 text-amber-950' : 'bg-white'}" title="${d.qa} aulas de 45 min (${(d.qa * 0.75).toFixed(2).replace('.00','')}h)">
+                      ${d.qa}
+                    </th>
+                  `).join('')}
+                </tr>
+              </thead>
+              <tbody class="font-semibold text-[11px]">
+                ${assuntos.map((assunto, aIdx) => {
+                  if (!assunto.celulas) assunto.celulas = {};
+                  if (!assunto.executado) assunto.executado = {};
+                  let qaAssunto = 0;
+                  let qaExec = 0;
+                  todosDias.forEach(d => {
+                    const status = assunto.celulas[d.dataISO];
+                    if (status && status !== 'LIMPAR') qaAssunto += d.qa;
+                    if (assunto.executado[d.dataISO]) qaExec += d.qa;
+                  });
+                  return `
+                    <tr class="border-t border-black hover:bg-slate-50/60 transition">
+                      <td rowspan="2" class="${tdAssuntoCls}">
+                        <div class="flex items-center justify-between gap-1">
+                          <div class="min-w-0">
+                            <span class="block whitespace-normal leading-tight text-[10.5px]" title="${assunto.nome}">${assunto.nome}</span>
+                            <span class="no-print text-[9px] font-semibold ${qaExec >= qaAssunto && qaAssunto > 0 ? 'text-emerald-700' : 'text-slate-500'}">
+                              Exec: ${qaExec}/${qaAssunto || assunto.qa_total || 0}a
+                            </span>
+                          </div>
+                          <div class="no-print opacity-0 group-hover:opacity-100 flex items-center gap-0.5 transition flex-shrink-0">
+                            <button type="button" onclick="renomearAssuntoCronograma(${aIdx})" class="text-slate-400 hover:text-blue-600 p-0.5 cursor-pointer" title="Renomear assunto"><i class="fa-solid fa-pen text-[9px]"></i></button>
+                            <button type="button" onclick="removerAssuntoCronograma(${aIdx})" class="text-slate-400 hover:text-rose-600 p-0.5 cursor-pointer" title="Remover linha"><i class="fa-solid fa-trash text-[9px]"></i></button>
+                          </div>
+                        </div>
+                      </td>
+                      <td rowspan="2" class="${tdQaCls}">${qaAssunto > 0 ? qaAssunto : (assunto.qa_total || '')}</td>
+                      ${blocoDias.map(d => {
+                        const status = assunto.celulas[d.dataISO];
+                        let bgStyle = 'background-color: #ffffff;';
+                        let textClass = 'text-slate-400';
+                        let cellContent = '&nbsp;';
+                        if (status === 'PREVISTO' || status === 'EXECUTADO') { bgStyle = 'background-color: #C4D79B;'; textClass = 'text-slate-900 font-extrabold'; cellContent = ''; }
+                        else if (status === 'FORMATIVA') { bgStyle = 'background-color: #B1A0C7;'; textClass = 'text-slate-950 font-extrabold'; cellContent = 'F'; }
+                        else if (status === 'SOMATIVA') { bgStyle = 'background-color: #002060;'; textClass = 'text-white font-extrabold'; cellContent = 'S'; }
+                        else if (status === 'RELATORIO') { bgStyle = 'background-color: #FF0000;'; textClass = 'text-white font-extrabold'; cellContent = 'R'; }
+                        return `
+                          <td onclick="clicarCelulaCronograma(${aIdx}, '${d.dataISO}', 'superior')" style="${bgStyle}" class="border-r border-b border-slate-300 h-5 p-0 cursor-pointer hover:opacity-80 transition select-none text-center text-[10px] leading-none ${textClass}" title="Faixa Prevista (${d.diaNum}/${d.mesNome}): ${status || 'Vazio'}">
+                            ${cellContent}
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                    <tr class="border-b border-black">
+                      ${blocoDias.map(d => {
+                        const isExec = Boolean(assunto.executado[d.dataISO] || assunto.celulas[d.dataISO] === 'EXECUTADO');
+                        return `
+                          <td onclick="clicarCelulaCronograma(${aIdx}, '${d.dataISO}', 'inferior')" style="background-color: ${isExec ? '#00B0F0' : '#f8fafc'};" class="border-r border-black h-4 p-0 cursor-pointer hover:opacity-80 transition select-none text-center text-[9px] font-black text-slate-950" title="Faixa Executada (${d.diaNum}/${d.mesNome}): ${isExec ? 'Executado (OK)' : 'Não executado'}">
+                            ${isExec ? '✓' : '&nbsp;'}
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `;
+                }).join('')}
+                <tr class="bg-slate-200 font-extrabold text-black border-t-2 border-black text-[10px]">
+                  <td class="${modoContinuo ? 'sticky left-0 z-10 bg-slate-200 ' : 'bg-slate-200 '}border-r border-black px-2 py-1.5 text-right uppercase tracking-tight">
+                    ${totalBlocos > 1 ? `Total folha ${idxBloco + 1}/${totalBlocos} (Geral: ${totalAulasVisiveis}a)` : `Total de aulas no ${labelRegimeTotal} >>>`}
+                  </td>
+                  <td class="${modoContinuo ? 'sticky left-[250px] z-10 ' : ''}border-r-2 border-black p-1 text-center bg-slate-300 font-black">${qaBloco}</td>
+                  ${blocoDias.map(d => `
+                    <td class="border-r border-black px-0 py-1 text-center font-black ${d.qa !== qaBaseDia ? 'bg-amber-100' : ''}">
+                      ${d.qa}
+                    </td>
+                  `).join('')}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
     function renderCronogramaMsep() {
       try {
-        const tabela = document.getElementById('tabelaCronogramaMsep');
-        if (!tabela) return;
+        const containerBlocos = document.getElementById('cronoBlocosContainer');
+        if (!containerBlocos) return;
 
         const activeClass = getActiveClass();
         const crono = getCronogramaDaTurmaAtiva();
@@ -17100,7 +17367,6 @@ Instruções do Sistema:
         const qtdSem1 = todosDias.filter(d => d && d.mesIdx <= 5).length;
         const qtdSem2 = todosDias.filter(d => d && d.mesIdx >= 6).length;
 
-        // Atualiza botões de filtro com contagens reais e estado ativo
         const labelsFiltro = {
           todos: `Todos os Meses (${todosDias.length})`,
           sem1: `1º Sem Jan–Jun (${qtdSem1})`,
@@ -17110,14 +17376,22 @@ Instruções do Sistema:
           const btn = document.getElementById(`btnCronoFiltro-${f}`);
           if (!btn) return;
           btn.textContent = labelsFiltro[f];
-          if (f === cronoFiltroSemestreAtual) {
-            btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white cursor-pointer shadow-xs';
-          } else {
-            btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer';
-          }
+          btn.className = f === cronoFiltroSemestreAtual
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white cursor-pointer shadow-xs'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer';
         });
 
-        // Chips de filtro rápido por mês existente no cronograma da UC
+        const btnBlocos = document.getElementById('btnCronoModo-blocos');
+        const btnContinuo = document.getElementById('btnCronoModo-continuo');
+        const boxScrollBtns = document.getElementById('cronoBotoesScrollContinuo');
+        const modoContinuo = cronoModoVisualizacao === 'continuo';
+        if (btnBlocos) btnBlocos.className = !modoContinuo ? 'px-2.5 py-1 text-[10px] font-extrabold bg-[#004789] text-white cursor-pointer' : 'px-2.5 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer';
+        if (btnContinuo) btnContinuo.className = modoContinuo ? 'px-2.5 py-1 text-[10px] font-extrabold bg-[#004789] text-white cursor-pointer' : 'px-2.5 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer';
+        if (boxScrollBtns) {
+          boxScrollBtns.classList.toggle('hidden', !modoContinuo);
+          boxScrollBtns.classList.toggle('flex', modoContinuo);
+        }
+
         const mesesChipsEl = document.getElementById('cronoFiltroMesesChips');
         if (mesesChipsEl) {
           const mesesMap = new Map();
@@ -17143,13 +17417,10 @@ Instruções do Sistema:
           }
         }
 
-        // Aplica o filtro de verdade (sem ignorar silenciosamente!)
         let dias = todosDias;
-        if (cronoFiltroSemestreAtual === 'sem1') {
-          dias = todosDias.filter(d => d && d.mesIdx <= 5);
-        } else if (cronoFiltroSemestreAtual === 'sem2') {
-          dias = todosDias.filter(d => d && d.mesIdx >= 6);
-        } else if (cronoFiltroSemestreAtual.startsWith('mes:')) {
+        if (cronoFiltroSemestreAtual === 'sem1') dias = todosDias.filter(d => d && d.mesIdx <= 5);
+        else if (cronoFiltroSemestreAtual === 'sem2') dias = todosDias.filter(d => d && d.mesIdx >= 6);
+        else if (cronoFiltroSemestreAtual.startsWith('mes:')) {
           const prefixo = cronoFiltroSemestreAtual.slice(4);
           dias = todosDias.filter(d => d && d.dataISO && d.dataISO.startsWith(prefixo));
         }
@@ -17159,7 +17430,6 @@ Instruções do Sistema:
         const regime = (crono && crono.regime) || document.getElementById('cronoRegimeCurso')?.value || 'semestral';
         const labelRegimeTotal = regime === 'mensal' ? 'mês' : (regime === 'anual' ? 'ano' : 'semestre');
 
-        // Sempre prioriza metadados reais do objeto crono da turma ativa (evita exibir datas da turma anterior)
         const semestreVal = (crono && crono.semestre) || document.getElementById('cronoSemestre')?.value || '1º Período / 2027';
         const inicioVal = (crono && crono.data_inicio) || (todosDias[0] && todosDias[0].dataISO) || document.getElementById('cronoDataInicio')?.value || '';
         const fimVal = (crono && crono.data_fim) || (todosDias[todosDias.length - 1] && todosDias[todosDias.length - 1].dataISO) || document.getElementById('cronoDataFim')?.value || '';
@@ -17167,211 +17437,66 @@ Instruções do Sistema:
 
         const elUC = document.getElementById('printCronoUC');
         if (elUC) elUC.textContent = activeClass.uc || '---';
-
         const elCurso = document.getElementById('printCronoCursoTurma');
-        if (elCurso) elCurso.textContent = `${activeClass.curso || 'SENAI'} | Turma: ${activeClass.id || appData.activeClassId} | Regime: ${regime.toUpperCase()}`;
-
+        if (elCurso) elCurso.textContent = `${activeClass.curso || 'SENAI'} | Turma: ${activeClass.turmaCodigo || activeClass.id || appData.activeClassId} | Regime: ${regime.toUpperCase()}`;
         const elSem = document.getElementById('printCronoSemestre');
         if (elSem) elSem.textContent = semestreVal;
-
         const elIni = document.getElementById('printCronoInicio');
         if (elIni) elIni.textContent = formatarDataBr(inicioVal);
-
         const elFim = document.getElementById('printCronoFim');
         if (elFim) elFim.textContent = formatarDataBr(fimVal);
-
         const elDiaSem = document.getElementById('printCronoDiaSemana');
-        if (elDiaSem) {
-          elDiaSem.textContent = formatarDiasSemanaTexto(crono ? crono.dias_semana : obterDiasSemanaCronogramaSelecionados().join(','));
-        }
-
+        if (elDiaSem) elDiaSem.textContent = formatarDiasSemanaTexto(crono ? crono.dias_semana : obterDiasSemanaCronogramaSelecionados().join(','));
         const elDoc = document.getElementById('printCronoDocente');
         if (elDoc) elDoc.textContent = docenteVal;
 
         atualizarBadgeGovernancaCronograma();
 
-        const mesesAgrupados = [];
-        dias.forEach(d => {
-          if (!d) return;
-          const mesChave = regime === 'anual' ? `${d.mesNome}/${String(d.ano || '').slice(-2)}` : (d.mesNome || 'Mês');
-          let last = mesesAgrupados[mesesAgrupados.length - 1];
-          if (!last || last.mesNome !== mesChave) {
-            mesesAgrupados.push({ mesNome: mesChave, count: 1 });
-          } else {
-            last.count++;
-          }
-        });
-
-        let totalAulasPeriodo = todosDias.reduce((acc, d) => acc + ((d && d.qa) ? d.qa : 0), 0);
-        let totalAulasVisiveis = dias.reduce((acc, d) => acc + ((d && d.qa) ? d.qa : 0), 0);
-        const totalMinutosPeriodo = totalAulasPeriodo * 45;
-        const totalHorasPeriodo = (totalMinutosPeriodo / 60).toFixed(1).replace('.0', '');
+        const totalAulasPeriodo = todosDias.reduce((acc, d) => acc + ((d && d.qa) ? d.qa : 0), 0);
+        const totalAulasVisiveis = dias.reduce((acc, d) => acc + ((d && d.qa) ? d.qa : 0), 0);
+        const totalHorasPeriodo = ((totalAulasPeriodo * 45) / 60).toFixed(1).replace('.0', '');
 
         const statusTot = document.getElementById('cronoStatusTotalAulas');
         if (statusTot) statusTot.textContent = `Total: ${totalAulasPeriodo} aulas (${totalHorasPeriodo}h) no ${labelRegimeTotal}`;
         const qaInfo = document.getElementById('printCronoQaInfo');
         if (qaInfo) qaInfo.textContent = `QA – nº de aulas previstas (45 min) | Total: ${totalAulasPeriodo} aulas (${totalHorasPeriodo}h)`;
-        const indScroll = document.getElementById('cronoIndicadorScroll');
-        if (indScroll) {
-          indScroll.textContent = dias.length === todosDias.length
-            ? `Exibindo ${dias.length} encontros (${totalAulasPeriodo} aulas / ${totalHorasPeriodo}h) • Coluna Assuntos fixa ao rolar`
-            : `Filtro ativo: ${dias.length} de ${todosDias.length} encontros (${totalAulasVisiveis} aulas exibidas)`;
-        }
 
         if (dias.length === 0) {
           const msgVazio = todosDias.length > 0
             ? `Nenhuma aula programada para o período filtrado nesta UC (${activeClass.uc}: ${formatarDataBr(inicioVal)} a ${formatarDataBr(fimVal)}).`
             : 'Nenhuma data de aula gerada ainda. Selecione o regime (Mensal / Semestral / Anual), os dias da semana acima e clique em "Gerar Aulas".';
-          tabela.innerHTML = `
-            <tr>
-              <td class="p-8 text-slate-600 font-bold bg-slate-50 space-y-3">
-                <div>${msgVazio}</div>
-                ${todosDias.length > 0 ? `<button type="button" onclick="setFiltroSemestreCrono('todos')" class="bg-slate-900 hover:bg-senai-red text-white px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">Mostrar Todos os Meses (${todosDias.length} encontros)</button>` : ''}
-              </td>
-            </tr>
+          containerBlocos.innerHTML = `
+            <div class="border-2 border-black rounded-sm p-8 text-center text-slate-600 font-bold bg-slate-50 space-y-3">
+              <div>${msgVazio}</div>
+              ${todosDias.length > 0 ? `<button type="button" onclick="setFiltroSemestreCrono('todos')" class="bg-slate-900 hover:bg-senai-red text-white px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">Mostrar Todos os Meses (${todosDias.length} encontros)</button>` : ''}
+            </div>
           `;
           return;
         }
 
-        const qaBaseDia = dias[0]?.qa || 5;
-        let html = `
-          <thead>
-            <!-- Linha 1: Meses -->
-            <tr class="bg-slate-100 font-extrabold text-slate-900 border-b border-black text-[11px]">
-              <th colspan="2" class="sticky left-0 z-20 bg-slate-100 border-r-2 border-black p-1.5 text-right uppercase tracking-wider w-[304px] min-w-[304px]">MÊSES &gt;&gt;&gt;&gt;&gt;</th>
-              ${mesesAgrupados.map(m => `
-                <th colspan="${m.count}" class="border-r border-black p-1.5 text-center uppercase tracking-wide bg-slate-200 whitespace-nowrap">
-                  ${m.mesNome}
-                </th>
-              `).join('')}
-            </tr>
+        // Divide em folhas balanceadas de no máximo 25 colunas (cabe 100% na tela e em A4 Paisagem sem cortar)
+        let blocos = [dias];
+        if (!modoContinuo && dias.length > 25) {
+          const numBlocos = Math.ceil(dias.length / 25);
+          const tamBloco = Math.ceil(dias.length / numBlocos);
+          blocos = [];
+          for (let i = 0; i < dias.length; i += tamBloco) {
+            blocos.push(dias.slice(i, i + tamBloco));
+          }
+        }
 
-            <!-- Linha 2: Dias (clicável para abrir Plano de Aula da data - Página 4 PDF) -->
-            <tr class="bg-rose-50/70 font-extrabold text-slate-900 border-b border-black text-[10px]">
-              <th colspan="2" class="sticky left-0 z-20 bg-white border-r-2 border-black p-1 text-right uppercase tracking-wider">DIAS &gt;&gt;&gt;&gt;&gt;</th>
-              ${dias.map(d => {
-                const temPlano = Boolean(planos[d.dataISO]);
-                const diaSemCurto = (d.diaSemana || '').replace('ª Feira', 'ª').replace('Sábado', 'Sáb').slice(0, 3);
-                return `
-                  <th onclick="abrirModalPlanoDeAulaDia('${d.dataISO}')" class="border-r border-black px-0.5 py-1 min-w-[30px] w-[30px] text-center cursor-pointer hover:bg-indigo-100 transition ${temPlano ? 'bg-indigo-100 text-indigo-900' : ''}" title="Clique para abrir/editar o Plano de Aula de ${d.diaNum}/${d.mesNome} (${d.diaSemana || ''})">
-                    <span class="block leading-none font-black">${d.diaNum}</span>
-                    <span class="block text-[8px] font-semibold text-slate-500 leading-tight mt-0.5">${temPlano ? '📋' : diaSemCurto}</span>
-                  </th>
-                `;
-              }).join('')}
-            </tr>
+        const elFolhaNum = document.getElementById('printCronoFolhaNumero');
+        if (elFolhaNum) elFolhaNum.textContent = `Folha 1/${blocos.length}`;
 
-            <!-- Linha 3: Assuntos + QA por Encontro -->
-            <tr class="bg-slate-100 font-extrabold text-slate-900 border-b-2 border-black text-[11px]">
-              <th class="sticky left-0 z-20 bg-slate-100 border-r border-black p-2 text-left w-[260px] min-w-[260px] max-w-[260px]">Assuntos / Situações de Aprendizagem</th>
-              <th class="sticky left-[260px] z-20 bg-slate-200 border-r-2 border-black p-1 text-center w-[44px] min-w-[44px]" title="Quantidade de Aulas (45 min cada)">QA</th>
-              ${dias.map(d => `
-                <th class="border-r border-black p-1 text-center font-extrabold text-[10px] ${d.qa !== qaBaseDia ? 'bg-amber-100 text-amber-950' : 'bg-white'}" title="${d.qa} aulas de 45 min (${(d.qa * 0.75).toFixed(2).replace('.00','')}h)">
-                  ${d.qa}
-                </th>
-              `).join('')}
-            </tr>
-          </thead>
+        const indScroll = document.getElementById('cronoIndicadorScroll');
+        if (indScroll) {
+          indScroll.textContent = !modoContinuo
+            ? `${dias.length} encontros (${totalAulasVisiveis} aulas) em ${blocos.length} folha${blocos.length > 1 ? 's' : ''} A4 sem corte`
+            : `Modo contínuo: ${dias.length} encontros (${totalAulasVisiveis} aulas) • Role horizontalmente`;
+        }
 
-          <tbody class="font-semibold text-[11px]">
-            ${assuntos.map((assunto, aIdx) => {
-              if (!assunto.celulas) assunto.celulas = {};
-              if (!assunto.executado) assunto.executado = {};
-
-              let qaAssunto = 0;
-              let qaExec = 0;
-              todosDias.forEach(d => {
-                const status = assunto.celulas[d.dataISO];
-                if (status && status !== 'LIMPAR') qaAssunto += d.qa;
-                if (assunto.executado[d.dataISO]) qaExec += d.qa;
-              });
-
-              return `
-                <!-- Faixa Superior: Previsto / Formativa / Somativa / Relatório -->
-                <tr class="border-t border-black hover:bg-slate-50/60 transition">
-                  <td rowspan="2" class="sticky left-0 z-10 border-r border-b border-black p-2 text-left text-slate-900 font-bold align-middle bg-white w-[260px] min-w-[260px] max-w-[260px] group">
-                    <div class="flex items-center justify-between gap-1.5">
-                      <div class="min-w-0">
-                        <span class="block whitespace-normal leading-snug text-[11px]" title="${assunto.nome}">${assunto.nome}</span>
-                        <span class="no-print text-[9px] font-semibold ${qaExec >= qaAssunto && qaAssunto > 0 ? 'text-emerald-700' : 'text-slate-500'}">
-                          Exec: ${qaExec}/${qaAssunto || assunto.qa_total || 0} aulas
-                        </span>
-                      </div>
-                      <div class="no-print opacity-0 group-hover:opacity-100 flex items-center gap-1 transition flex-shrink-0">
-                        <button type="button" onclick="renomearAssuntoCronograma(${aIdx})" class="text-slate-400 hover:text-blue-600 p-0.5 cursor-pointer" title="Renomear assunto">
-                          <i class="fa-solid fa-pen text-[9px]"></i>
-                        </button>
-                        <button type="button" onclick="removerAssuntoCronograma(${aIdx})" class="text-slate-400 hover:text-rose-600 p-0.5 cursor-pointer" title="Remover linha">
-                          <i class="fa-solid fa-trash text-[9px]"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </td>
-                  <td rowspan="2" class="sticky left-[260px] z-10 border-r-2 border-b border-black p-1 text-center font-extrabold bg-slate-50 text-slate-900 align-middle w-[44px] min-w-[44px]">
-                    ${qaAssunto > 0 ? qaAssunto : (assunto.qa_total || '')}
-                  </td>
-                  ${dias.map(d => {
-                    const status = assunto.celulas[d.dataISO];
-                    let bgStyle = 'background-color: #ffffff;';
-                    let textClass = 'text-slate-400';
-                    let cellContent = '&nbsp;';
-
-                    if (status === 'PREVISTO') {
-                      bgStyle = 'background-color: #C4D79B;';
-                      textClass = 'text-slate-900 font-extrabold';
-                      cellContent = '';
-                    } else if (status === 'FORMATIVA') {
-                      bgStyle = 'background-color: #B1A0C7;';
-                      textClass = 'text-slate-950 font-extrabold';
-                      cellContent = 'F';
-                    } else if (status === 'SOMATIVA') {
-                      bgStyle = 'background-color: #002060;';
-                      textClass = 'text-white font-extrabold';
-                      cellContent = 'S';
-                    } else if (status === 'RELATORIO') {
-                      bgStyle = 'background-color: #FF0000;';
-                      textClass = 'text-white font-extrabold';
-                      cellContent = 'R';
-                    } else if (status === 'EXECUTADO') {
-                      bgStyle = 'background-color: #C4D79B;';
-                      cellContent = '';
-                    }
-
-                    return `
-                      <td onclick="clicarCelulaCronograma(${aIdx}, '${d.dataISO}', 'superior')" style="${bgStyle}" class="border-r border-b border-slate-300 h-5 p-0 cursor-pointer hover:opacity-80 transition select-none text-center text-[10px] leading-none ${textClass}" title="Faixa Prevista (${d.diaNum}/${d.mesNome}): ${status || 'Vazio'} — Clique com pincel ativo">
-                        ${cellContent}
-                      </td>
-                    `;
-                  }).join('')}
-                </tr>
-                <!-- Faixa Inferior: Executado (Azul Ciano Oficial #00B0F0) -->
-                <tr class="border-b border-black">
-                  ${dias.map(d => {
-                    const isExec = Boolean(assunto.executado[d.dataISO] || assunto.celulas[d.dataISO] === 'EXECUTADO');
-                    return `
-                      <td onclick="clicarCelulaCronograma(${aIdx}, '${d.dataISO}', 'inferior')" style="background-color: ${isExec ? '#00B0F0' : '#f8fafc'};" class="border-r border-black h-4 p-0 cursor-pointer hover:opacity-80 transition select-none text-center text-[9px] font-black text-slate-950" title="Faixa Executada (${d.diaNum}/${d.mesNome}): ${isExec ? 'Executado (OK)' : 'Não executado'} — Clique para alternar ou lance chamada no Diário">
-                        ${isExec ? '✓' : '&nbsp;'}
-                      </td>
-                    `;
-                  }).join('')}
-                </tr>
-              `;
-            }).join('')}
-
-            <!-- Linha Inferior de Totais Oficiais -->
-            <tr class="bg-slate-200 font-extrabold text-black border-t-2 border-black text-[11px]">
-              <td class="sticky left-0 z-10 bg-slate-200 border-r border-black p-2 text-right uppercase tracking-wider">Total de aulas no ${labelRegimeTotal} &gt;&gt;&gt;&gt;&gt;</td>
-              <td class="sticky left-[260px] z-10 border-r-2 border-black p-1 text-center bg-slate-300 font-black">${totalAulasVisiveis}</td>
-              ${dias.map(d => `
-                <td class="border-r border-black p-1 text-center font-black ${d.qa !== qaBaseDia ? 'bg-amber-100' : ''}">
-                  ${d.qa}
-                </td>
-              `).join('')}
-            </tr>
-          </tbody>
-        `;
-
-        tabela.innerHTML = html;
+        const ctx = { todosDias, assuntos, planos, regime, labelRegimeTotal, totalAulasVisiveis, activeClass, semestreVal, docenteVal, modoContinuo };
+        containerBlocos.innerHTML = blocos.map((blocoDias, idx) => montarHtmlTabelaCronoBloco(blocoDias, idx, blocos.length, ctx)).join('');
       } catch (errCrono) {
         console.warn("[CRONOGRAMA] Falha silenciosa ao renderizar:", errCrono);
       }
@@ -17536,7 +17661,25 @@ Instruções do Sistema:
     }
 
     function imprimirCronogramaOficial() {
-      window.print();
+      const modoAnterior = cronoModoVisualizacao;
+      if (cronoModoVisualizacao !== 'blocos') {
+        cronoModoVisualizacao = 'blocos';
+        renderCronogramaMsep();
+      }
+      document.body.classList.add('print-landscape-mode', 'print-only-cronograma');
+      const limpar = () => {
+        document.body.classList.remove('print-landscape-mode', 'print-only-cronograma');
+        if (modoAnterior !== 'blocos') {
+          cronoModoVisualizacao = modoAnterior;
+          renderCronogramaMsep();
+        }
+        window.removeEventListener('afterprint', limpar);
+      };
+      window.addEventListener('afterprint', limpar);
+      setTimeout(() => {
+        window.print();
+        setTimeout(limpar, 1500);
+      }, 120);
     }
 
     // =========================================================================
