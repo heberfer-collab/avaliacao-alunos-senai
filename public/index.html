@@ -638,7 +638,7 @@
           </span>
           <div class="text-left leading-tight">
             <span class="block font-extrabold text-slate-900 text-xs">Entrar com a Conta Google</span>
-            <span class="block text-[10px] text-blue-600 font-bold">@docentes.senai.br • @aluno.senai.br</span>
+            <span class="block text-[10px] text-blue-600 font-bold">Docentes & Coordenação (@docentes.senai.br • Classroom)</span>
           </div>
         </button>
 
@@ -646,15 +646,15 @@
 
         <div class="relative flex py-1 items-center">
           <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink mx-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">ou acesse com usuário e senha</span>
+          <span class="flex-shrink mx-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Estudantes: E-mail Educacional e Senha</span>
           <div class="flex-grow border-t border-slate-200"></div>
         </div>
       </div>
 
       <form id="formUnifiedLogin" onsubmit="processUnifiedLogin(event)" class="space-y-4 text-left">
         <div>
-          <label class="text-sm font-semibold text-slate-700">Usuário</label>
-          <input type="text" id="loginCpf" required placeholder="Nome, NIF, Matrícula ou admin" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-senai-red transition mt-1 font-medium">
+          <label class="text-sm font-semibold text-slate-700">E-mail Educacional, Matrícula ou NIF</label>
+          <input type="text" id="loginCpf" required placeholder="nome.sobrenome@aluno.senai.br, NIF ou admin" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-senai-red transition mt-1 font-medium">
         </div>
         <div>
           <label class="text-sm font-semibold text-slate-700">Senha</label>
@@ -6190,34 +6190,24 @@
   <!-- ========================================================================= -->
   <!-- MODAL: MODO TOTEM KIOSK DE SALA (AUTOATENDIMENTO TOUCH ALUNO - SAÍDA/RETORNO) -->
   <!-- ========================================================================= -->
-  <div id="modalModoTotemSala" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex flex-col hidden select-none">
-    <!-- Topbar Kiosk -->
-    <div class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex items-center justify-between text-white flex-shrink-0">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
-          <i class="fa-solid fa-desktop text-white text-lg"></i>
+  <div id="modalModoTotemSala" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex flex-col hidden select-none overflow-x-hidden max-w-full">
+    <!-- Topbar Kiosk (padding superior protege contra o botão X do fullscreen nativo do navegador) -->
+    <div class="bg-slate-900 border-b border-slate-800 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-white flex-shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#004789] to-emerald-600 flex items-center justify-center shadow-lg flex-shrink-0">
+          <i class="fa-solid fa-desktop text-white text-base"></i>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="font-display font-black text-lg text-white tracking-wide">TOTEM DE SALA • SENAI</h2>
-            <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">Touch Ativo</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="font-display font-black text-base md:text-lg text-white tracking-wide truncate">TOTEM DE SALA • SENAI</h2>
+            <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase flex-shrink-0">Touch Ativo</span>
           </div>
-          <p class="text-xs text-slate-400" id="totemTurmaInfo">Turma / Unidade Curricular</p>
+          <p class="text-xs text-slate-400 truncate" id="totemTurmaInfo">Turma / Unidade Curricular</p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
-          <button type="button" id="totemTabBtn-checkin" onclick="totemAlternarModo('checkin')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#004789] text-white transition cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-fingerprint"></i> Check-in / Check-out
-          </button>
-          <button type="button" id="totemTabBtn-saidas" onclick="totemAlternarModo('saidas')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-person-walking-arrow-right"></i> Saídas Temporárias
-          </button>
-        </div>
-      </div>
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-3 flex-shrink-0">
         <div class="text-right">
-          <div id="totemHoraLive" class="font-mono text-2xl font-black text-amber-300 leading-tight">--:--:--</div>
+          <div id="totemHoraLive" class="font-mono text-xl md:text-2xl font-black text-amber-300 leading-tight">--:--:--</div>
           <div id="totemDataLive" class="text-[11px] text-slate-400 font-medium">--/--/----</div>
         </div>
         <button type="button" onclick="fecharModoTotemSala()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-700 cursor-pointer" title="Sair do modo totem (Apenas Professor)">
@@ -6226,16 +6216,29 @@
       </div>
     </div>
 
+    <!-- Barra Secundária de Alternância de Modo (Livre da zona central do botão X de tela cheia) -->
+    <div class="bg-slate-900/70 border-b border-slate-800 px-4 md:px-6 py-2 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+      <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+        <button type="button" id="totemTabBtn-checkin" onclick="totemAlternarModo('checkin')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#004789] text-white transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-fingerprint"></i> Check-in / Check-out
+        </button>
+        <button type="button" id="totemTabBtn-saidas" onclick="totemAlternarModo('saidas')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-person-walking-arrow-right"></i> Saídas Temporárias
+        </button>
+      </div>
+      <span class="text-[11px] text-slate-400 hidden sm:inline"><i class="fa-solid fa-laptop text-sky-400 mr-1"></i> Estudantes também podem fazer Check-in e Saídas direto pelo próprio computador com seu <strong>E-mail Educacional</strong>.</span>
+    </div>
+
     <!-- Conteúdo Principal Kiosk (Grid Dividida: Estudante à esquerda | Ações Check-in ou Saída à direita) -->
-    <div class="flex-grow p-4 md:p-6 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="flex-grow p-3 md:p-5 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-4 min-w-0">
       <!-- Coluna Esquerda: Seleção de Estudante (Touch-friendly) + Passo 2 de Saídas -->
-      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col overflow-hidden shadow-2xl">
-        <div class="flex items-center justify-between mb-3 flex-shrink-0">
-          <div>
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 md:p-5 flex flex-col overflow-hidden shadow-2xl min-w-0">
+        <div class="flex items-center justify-between gap-2 mb-3 flex-shrink-0 min-w-0">
+          <div class="min-w-0">
             <span id="totemEsquerdaSubtitulo" class="text-xs uppercase font-extrabold text-emerald-400 tracking-wider">Passo 1 de 2</span>
-            <h3 id="totemEsquerdaTitulo" class="text-lg font-black text-white">Selecione seu Nome</h3>
+            <h3 id="totemEsquerdaTitulo" class="text-base md:text-lg font-black text-white truncate">Selecione seu Nome</h3>
           </div>
-          <span id="totemEsquerdaDica" class="text-xs text-slate-400">Toque no seu nome na lista</span>
+          <span id="totemEsquerdaDica" class="text-xs text-slate-400 hidden sm:inline flex-shrink-0">Toque no seu nome na lista</span>
         </div>
 
         <!-- Barra de Busca Rápida de Estudante -->
@@ -12302,6 +12305,10 @@ Instruções do Sistema:
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="text-[11px] text-[#002F5F] font-mono bg-[#EBF3FA] border border-[#004789]/30 px-1.5 py-0.5 rounded font-semibold break-all" title="E-mail Educacional usado pelo aluno para entrar no portal (pronto para futura integração GCP)">
+                <i class="fa-solid fa-envelope text-[#004789] mr-1"></i>${obterEmailEducacionalAluno(student)}
+              </span>
+              <button type="button" onclick="editarEmailEducacionalAluno('${student.id}')" class="text-[10px] font-bold text-[#004789] hover:text-[#002F5F] bg-white border border-slate-200 hover:border-[#004789] px-1.5 py-0.5 rounded cursor-pointer" title="Editar e-mail educacional do estudante">✏️ E-mail</button>
               <span class="text-[11px] text-slate-500 font-mono bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded">Doc: ${cpfStr}</span>
               <span class="text-[11px] text-emerald-700 font-mono bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold">Senha: ${pass}</span>
             </div>
@@ -14663,10 +14670,18 @@ Instruções do Sistema:
         };
       }
 
-      // 3. Estudantes
+      // 3. Estudantes (aceita E-mail Educacional, parte antes do @, Matrícula/RE, CPF ou Nome)
       if (appData && appData.students) {
+        const emailLower = input.toLowerCase();
         let studentMatch = null;
-        if (numInput.length >= 1) {
+        if (emailLower.includes('@') || emailLower.includes('.')) {
+          studentMatch = appData.students.find(s => {
+            const em = obterEmailEducacionalAluno(s).toLowerCase();
+            const prefixo = em.split('@')[0];
+            return em === emailLower || prefixo === emailLower;
+          });
+        }
+        if (!studentMatch && numInput.length >= 1) {
           studentMatch = appData.students.find(s => {
             const sNum = (s.cpf || '').replace(/\D/g, '');
             return String(s.id) === numInput || sNum === numInput || (numInput.length >= 3 && sNum.includes(numInput));
@@ -14684,6 +14699,7 @@ Instruções do Sistema:
             role: 'STUDENT',
             id: studentMatch.id,
             name: studentMatch.name,
+            email: obterEmailEducacionalAluno(studentMatch),
             cpf: studentMatch.cpf || String(studentMatch.id),
             userKey: `STUDENT_${studentMatch.id}`
           };
@@ -14691,6 +14707,42 @@ Instruções do Sistema:
       }
 
       return null;
+    }
+
+    function obterEmailEducacionalAluno(student) {
+      if (!student) return '';
+      if (student.email && String(student.email).trim().includes('@')) {
+        return String(student.email).trim().toLowerCase();
+      }
+      const partes = String(student.name || 'estudante')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(p => p && !['da', 'de', 'do', 'dos', 'das', 'e'].includes(p));
+      const primeiro = partes[0] || 'aluno';
+      const ultimo = partes.length > 1 ? partes[partes.length - 1] : String(student.id || '01');
+      return `${primeiro}.${ultimo}@aluno.senai.br`;
+    }
+
+    function editarEmailEducacionalAluno(studentId) {
+      const student = (appData.students || []).find(s => String(s.id) === String(studentId));
+      if (!student) return;
+      const atual = obterEmailEducacionalAluno(student);
+      const novo = prompt(`Informe o E-mail Educacional de ${student.name}:\n(O aluno usará este e-mail para entrar no portal, fazer Check-in, Saída de Sala e Atividades)`, atual);
+      if (novo === null) return;
+      const limpo = novo.trim().toLowerCase();
+      if (!limpo || !limpo.includes('@')) {
+        alert('Informe um e-mail educacional válido (ex: nome.sobrenome@aluno.senai.br).');
+        return;
+      }
+      student.email = limpo;
+      saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+      renderGestaoAlunos();
+      alert(`✅ E-mail educacional de ${student.name} atualizado para: ${limpo}`);
     }
 
     function validarSenhaDoUsuario(resolved, rawSenha) {
@@ -14911,7 +14963,7 @@ Instruções do Sistema:
         return;
       }
 
-      currentUser = { role: resolved.role, id: resolved.id, name: resolved.name };
+      currentUser = { role: resolved.role, id: resolved.id, name: resolved.name, email: resolved.email || '' };
       sessionStorage.setItem('senai_current_user', JSON.stringify(currentUser));
       const overlay = document.getElementById('loginOverlay');
       if (overlay) overlay.classList.add('hidden');
@@ -22792,6 +22844,11 @@ Instruções do Sistema:
 
       appData.saidasSala.push(novaSaida);
       saveStateToStorage();
+      fetch('/api/saidas-sala', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acao: 'registrar_saida', ...novaSaida })
+      }).catch(() => {});
       tocarSinalSonoroTotem('saida');
 
       const inpResp = document.getElementById('totemInputResponsavel');
@@ -22818,11 +22875,17 @@ Instruções do Sistema:
       saida.duracaoMinutos = Math.max(1, Math.round(diffMs / 60000));
 
       saveStateToStorage();
+      fetch('/api/saidas-sala', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acao: 'registrar_retorno', id: saida.id, alunoId: saida.alunoId, alunoNome: saida.alunoNome })
+      }).catch(() => {});
       tocarSinalSonoroTotem('retorno');
 
       totemRenderizarGradeAlunos();
       totemRenderizarListaAusentes();
       renderizarPainelSaidasSala();
+      if (typeof atualizarCardCheckinPortalAlunoAtivo === 'function') atualizarCardCheckinPortalAlunoAtivo();
     }
 
     function totemRenderizarListaAusentes() {
@@ -24492,10 +24555,11 @@ Instruções do Sistema:
       if (!card) return;
       const sel = document.getElementById('relatorioAlunoSelect');
       let student = null;
-      if (sel && sel.value) {
-        student = (appData.students || []).find(s => String(s.id) === String(sel.value));
-      } else if (currentUser && currentUser.role === 'STUDENT') {
+      if (currentUser && currentUser.role === 'STUDENT') {
         student = (appData.students || []).find(s => String(s.id) === String(currentUser.id));
+      }
+      if (!student && sel && sel.value) {
+        student = (appData.students || []).find(s => String(s.id) === String(sel.value));
       }
       if (student) renderizarCardCheckinPortalAluno(student);
     }
@@ -24856,13 +24920,79 @@ Instruções do Sistema:
         `;
       }
 
+      const emailAluno = typeof obterEmailEducacionalAluno === 'function' ? obterEmailEducacionalAluno(student) : '';
+      const saidaAtivaAluno = (Array.isArray(appData.saidasSala) ? appData.saidasSala : []).find(s =>
+        !s.retorno && (
+          String(s.alunoId || '') === String(student.id) ||
+          normalizarTextoCheckin(s.alunoNome) === normalizarTextoCheckin(student.name)
+        )
+      );
+
+      let blocoSaidaTemporaria = '';
+      if (saidaAtivaAluno) {
+        const minFora = Math.max(0, Math.floor((Date.now() - new Date(saidaAtivaAluno.saida).getTime()) / 60000));
+        const catTxt = saidaAtivaAluno.categoria === 'atividade_uc' ? '🛠️ Curricular Externa' : (saidaAtivaAluno.categoria === 'atividade_sesi' ? '🏛️ Não Curricular' : (saidaAtivaAluno.categoria === 'enfermaria' ? '🩺 Enfermaria / Atend.' : '🚻 Banheiro / Água'));
+        const sidJs = String(saidaAtivaAluno.id).replace(/'/g, "\\'");
+        blocoSaidaTemporaria = `
+          <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs space-y-0.5">
+              <div class="font-extrabold text-amber-950 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                Você está com Saída de Sala em Aberto (${catTxt})
+              </div>
+              <div class="text-[11px] text-amber-900">Saída registrada às <strong>${formatarHoraCheckin(saidaAtivaAluno.saida)}</strong> (${minFora} min fora)${saidaAtivaAluno.responsavelSaida ? ` • Resp.: ${escaparHtmlSaida(saidaAtivaAluno.responsavelSaida)}` : ''}${saidaAtivaAluno.ambienteExterno ? ` • Local: ${escaparHtmlSaida(saidaAtivaAluno.ambienteExterno)}` : ''}</div>
+            </div>
+            <button type="button" id="btnAlunoConfirmarRetornoPortal" onclick="alunoRegistrarRetornoPortal('${sidJs}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer shadow-sm flex items-center justify-center gap-1.5 flex-shrink-0">
+              <i class="fa-solid fa-person-walking-arrow-loop-left"></i> JÁ VOLTEI PARA A SALA
+            </button>
+          </div>
+        `;
+      } else {
+        blocoSaidaTemporaria = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-person-walking-arrow-right text-[#004789]"></i> Registrar Saída Temporária da Sala (do meu computador)
+                </div>
+                <div class="text-[11px] text-slate-500">Banheiro/água ou atividade externa — o professor vê ao vivo no painel da turma.</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" onclick="alunoSelecionarCategoriaSaida('banheiro')" id="alunoSaidaCat-banheiro" class="aluno-saida-cat-btn p-2.5 rounded-xl border-2 border-[#004789] bg-[#EBF3FA] text-[#002F5F] text-left text-xs font-extrabold transition cursor-pointer">
+                <span class="block text-base leading-none mb-1">🚻</span> Banheiro / Água
+              </button>
+              <button type="button" onclick="alunoSelecionarCategoriaSaida('atividade_uc')" id="alunoSaidaCat-atividade_uc" class="aluno-saida-cat-btn p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#004789] text-slate-700 text-left text-xs font-bold transition cursor-pointer">
+                <span class="block text-base leading-none mb-1">🛠️</span> Curricular Externa
+              </button>
+              <button type="button" onclick="alunoSelecionarCategoriaSaida('atividade_sesi')" id="alunoSaidaCat-atividade_sesi" class="aluno-saida-cat-btn p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#004789] text-slate-700 text-left text-xs font-bold transition cursor-pointer">
+                <span class="block text-base leading-none mb-1">🏛️</span> Não Curricular
+              </button>
+              <button type="button" onclick="alunoSelecionarCategoriaSaida('enfermaria')" id="alunoSaidaCat-enfermaria" class="aluno-saida-cat-btn p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#004789] text-slate-700 text-left text-xs font-bold transition cursor-pointer">
+                <span class="block text-base leading-none mb-1">🩺</span> Enfermaria / Atend.
+              </button>
+            </div>
+            <div id="alunoSaidaCamposExtras" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="alunoSaidaResponsavel" placeholder="Responsável pela saída (Ex: Prof. Heber / Coordenação)" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+              <input type="text" id="alunoSaidaAmbiente" placeholder="Local / Motivo (Ex: Estúdio, Enfermaria, Secretaria)" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+            </div>
+            <div class="flex justify-end">
+              <button type="button" id="btnAlunoRegistrarSaidaPortal" onclick="alunoRegistrarSaidaPortal('${idJs}', '${nomeJs}')" class="bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold text-xs px-4 py-2 rounded-xl cursor-pointer shadow-2xs flex items-center gap-1.5">
+                <i class="fa-solid fa-door-open"></i> Registrar Minha Saída Agora
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#004789]"><i class="fa-solid fa-fingerprint mr-1"></i> Meu Check-in Diário — ${hojeISO.split('-').reverse().join('/')}</span>
-            <h4 class="font-display font-extrabold text-slate-900 text-sm">Presença nos 3 Marcos do Dia & Check-out Antecipado</h4>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#004789]"><i class="fa-solid fa-fingerprint mr-1"></i> Meu Check-in & Saídas — ${hojeISO.split('-').reverse().join('/')}</span>
+            <h4 class="font-display font-extrabold text-slate-900 text-sm">Presença nos 3 Marcos do Dia, Saída Temporária & Check-out Antecipado</h4>
+            ${emailAluno ? `<span class="inline-block mt-0.5 text-[11px] font-mono text-slate-500"><i class="fa-solid fa-envelope text-[#004789] mr-1"></i>${escaparHtmlSaida(emailAluno)}</span>` : ''}
           </div>
-          <button type="button" onclick="carregarCheckinsServidor(); carregarSaidasAntecipadasServidor();" class="text-xs font-bold text-[#004789] hover:text-[#002F5F] bg-[#EBF3FA] px-2.5 py-1 rounded-lg cursor-pointer">
+          <button type="button" onclick="carregarCheckinsServidor(); carregarSaidasAntecipadasServidor(); carregarSaidasSalaServidor();" class="text-xs font-bold text-[#004789] hover:text-[#002F5F] bg-[#EBF3FA] px-2.5 py-1 rounded-lg cursor-pointer">
             <i class="fa-solid fa-rotate mr-1"></i> Atualizar
           </button>
         </div>
@@ -24871,8 +25001,122 @@ Instruções do Sistema:
           ${btnMarco('volta_intervalo', '☕', 'Volta do Intervalo')}
           ${btnMarco('volta_almoco', '🍽️', 'Volta do Almoço')}
         </div>
+        ${blocoSaidaTemporaria}
         ${blocoCheckout}
       `;
+    }
+
+    let alunoCategoriaSaidaPortal = 'banheiro';
+
+    function alunoSelecionarCategoriaSaida(cat) {
+      alunoCategoriaSaidaPortal = cat;
+      document.querySelectorAll('.aluno-saida-cat-btn').forEach(btn => {
+        btn.className = 'aluno-saida-cat-btn p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#004789] text-slate-700 text-left text-xs font-bold transition cursor-pointer';
+      });
+      const ativo = document.getElementById(`alunoSaidaCat-${cat}`);
+      if (ativo) {
+        ativo.className = 'aluno-saida-cat-btn p-2.5 rounded-xl border-2 border-[#004789] bg-[#EBF3FA] text-[#002F5F] text-left text-xs font-extrabold transition cursor-pointer';
+      }
+      const extras = document.getElementById('alunoSaidaCamposExtras');
+      if (extras) extras.classList.toggle('hidden', cat === 'banheiro');
+    }
+
+    async function carregarSaidasSalaServidor() {
+      try {
+        const res = await fetch('/api/saidas-sala');
+        if (!res.ok) return;
+        const remotas = await res.json();
+        if (!Array.isArray(remotas)) return;
+        if (!Array.isArray(appData.saidasSala)) appData.saidasSala = [];
+
+        const mapa = new Map();
+        appData.saidasSala.forEach(s => { if (s && s.id) mapa.set(String(s.id), s); });
+        remotas.forEach(r => {
+          if (!r || !r.id) return;
+          const prev = mapa.get(String(r.id));
+          if (!prev || (!prev.retorno && r.retorno) || !prev.saida) {
+            mapa.set(String(r.id), r);
+          }
+        });
+        appData.saidasSala = Array.from(mapa.values());
+        renderizarPainelSaidasSala();
+        if (typeof totemRenderizarListaAusentes === 'function') totemRenderizarListaAusentes();
+        atualizarCardCheckinPortalAlunoAtivo();
+      } catch (_) {}
+    }
+
+    async function alunoRegistrarSaidaPortal(alunoId, alunoNome) {
+      const cat = alunoCategoriaSaidaPortal || 'banheiro';
+      const resp = (document.getElementById('alunoSaidaResponsavel')?.value || '').trim();
+      const amb = (document.getElementById('alunoSaidaAmbiente')?.value || '').trim();
+
+      if ((cat === 'atividade_uc' || cat === 'atividade_sesi') && !resp) {
+        alert('Informe quem é o responsável pela saída / autorização antes de registrar.');
+        document.getElementById('alunoSaidaResponsavel')?.focus();
+        return false;
+      }
+
+      try {
+        const res = await fetch('/api/saidas-sala', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            acao: 'registrar_saida',
+            classId: appData.activeClassId || '',
+            alunoId: String(alunoId),
+            alunoNome,
+            categoria: cat,
+            responsavelSaida: resp || (cat === 'banheiro' ? 'Autorização padrão (Pausa)' : 'Não informado'),
+            ambienteExterno: amb,
+            origem: 'portal_aluno'
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`⚠️ ${data.error || 'Não foi possível registrar a saída.'}`);
+          return false;
+        }
+        if (!Array.isArray(appData.saidasSala)) appData.saidasSala = [];
+        const idx = appData.saidasSala.findIndex(x => String(x.id) === String(data.id));
+        if (idx >= 0) appData.saidasSala[idx] = data;
+        else appData.saidasSala.unshift(data);
+
+        alunoCategoriaSaidaPortal = 'banheiro';
+        atualizarCardCheckinPortalAlunoAtivo();
+        renderizarPainelSaidasSala();
+        alert(`🚶 Saída registrada às ${formatarHoraCheckin(data.saida)}!\n\nAo retornar para a sala, clique em "JÁ VOLTEI PARA A SALA".`);
+        return true;
+      } catch (e) {
+        alert('Erro ao registrar saída de sala: ' + e.message);
+        return false;
+      }
+    }
+
+    async function alunoRegistrarRetornoPortal(saidaId) {
+      try {
+        const res = await fetch('/api/saidas-sala', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ acao: 'registrar_retorno', id: saidaId })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`⚠️ ${data.error || 'Não foi possível registrar o retorno.'}`);
+          return false;
+        }
+        if (!Array.isArray(appData.saidasSala)) appData.saidasSala = [];
+        const idx = appData.saidasSala.findIndex(x => String(x.id) === String(data.id));
+        if (idx >= 0) appData.saidasSala[idx] = data;
+        else appData.saidasSala.unshift(data);
+
+        atualizarCardCheckinPortalAlunoAtivo();
+        renderizarPainelSaidasSala();
+        alert(`✅ Retorno registrado! Tempo fora da sala: ${data.duracaoMinutos || 1} min.`);
+        return true;
+      } catch (e) {
+        alert('Erro ao registrar retorno: ' + e.message);
+        return false;
+      }
     }
 
     function renderizarPainelCheckinDiario() {
@@ -26880,6 +27124,19 @@ Instruções do Sistema:
       try { initSupabaseRealtime(); } catch(e) { console.error("initSupabaseRealtime:", e); }
       try { carregarSaidasAntecipadasServidor(); } catch(e) { console.error("carregarSaidasAntecipadasServidor:", e); }
       try { carregarCheckinsServidor(); } catch(e) { console.error("carregarCheckinsServidor:", e); }
+      try { carregarSaidasSalaServidor(); } catch(e) { console.error("carregarSaidasSalaServidor:", e); }
+      try {
+        setInterval(() => {
+          const tabSaidas = document.getElementById('tab-saidasSala');
+          const totem = document.getElementById('modalModoTotemSala');
+          const tabAluno = document.getElementById('tab-relatorioAluno');
+          const visivel = (tabSaidas && !tabSaidas.classList.contains('hidden')) || (totem && !totem.classList.contains('hidden')) || (tabAluno && !tabAluno.classList.contains('hidden'));
+          if (visivel && currentUser && currentUser.role) {
+            carregarSaidasSalaServidor();
+            carregarCheckinsServidor();
+          }
+        }, 15000);
+      } catch(e) { console.error("syncSaidasCheckinInterval:", e); }
       try {
         if (new URLSearchParams(window.location.search).get('portal') === 'responsavel') {
           abrirPortalResponsavelSaidaAntecipada('nova');

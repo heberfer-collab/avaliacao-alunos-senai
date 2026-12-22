@@ -965,6 +965,130 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // --- SAÍDAS TEMPORÁRIAS DE SALA (DO COMPUTADOR DO ALUNO OU TOTEM — SINCRONIZADO AO VIVO) ---
+    if (urlPath === '/api/saidas-sala') {
+      const SAIDAS_KEY = 'saidas_sala_senai';
+      const CATS_VALIDAS = ['banheiro', 'atividade_uc', 'atividade_sesi', 'enfermaria', 'saida_antecipada'];
+
+      const carregarSaidas = async () => {
+        try {
+          const row = await db.queryOne('SELECT value FROM app_state WHERE `key` = ?', [SAIDAS_KEY]);
+          return row && row.value ? JSON.parse(row.value) : [];
+        } catch (_) {
+          return [];
+        }
+      };
+
+      if (req.method === 'GET') {
+        try {
+          const fullUrl = new URL(req.url, `http://localhost:${PORT}`);
+          const classFiltro = (fullUrl.searchParams.get('classId') || '').trim();
+          let lista = await carregarSaidas();
+          if (classFiltro) lista = lista.filter(s => !s.classId || String(s.classId) === classFiltro);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(lista));
+        } catch (e) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Erro ao consultar saídas de sala', details: e.message }));
+        }
+        return;
+      }
+
+      if (req.method === 'POST') {
+        try {
+          const body = await getJsonBody();
+          const acao = String(body.acao || 'registrar_saida').trim();
+          const lista = await carregarSaidas();
+
+          if (acao === 'registrar_retorno') {
+            const saidaId = String(body.id || '').trim();
+            const alunoId = body.alunoId != null ? String(body.alunoId) : '';
+            const alunoNome = sanitizeInputMIGAE(String(body.alunoNome || '')).toLowerCase();
+
+            const idx = lista.findIndex(s =>
+              !s.retorno && (
+                (saidaId && String(s.id) === saidaId) ||
+                (!saidaId && alunoId && String(s.alunoId || '') === alunoId) ||
+                (!saidaId && alunoNome && String(s.alunoNome || '').toLowerCase() === alunoNome)
+              )
+            );
+
+            if (idx === -1) {
+              res.writeHead(404, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: 'Nenhuma saída em aberto encontrada para registrar retorno.' }));
+              return;
+            }
+
+            const agora = new Date();
+            const inicio = new Date(lista[idx].saida || agora.toISOString());
+            const duracaoMinutos = Math.max(1, Math.round((agora.getTime() - inicio.getTime()) / 60000));
+            lista[idx] = {
+              ...lista[idx],
+              retorno: agora.toISOString(),
+              duracaoMinutos
+            };
+
+            await db.execute('REPLACE INTO app_state (`key`, value) VALUES (?, ?)', [SAIDAS_KEY, JSON.stringify(lista)]);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(lista[idx]));
+            return;
+          }
+
+          // registrar_saida
+          const alunoNome = sanitizeInputMIGAE(String(body.alunoNome || ''));
+          const alunoId = body.alunoId != null ? String(body.alunoId) : '';
+          const classId = sanitizeInputMIGAE(String(body.classId || ''));
+          const categoria = String(body.categoria || 'banheiro').trim();
+          const responsavelSaida = sanitizeInputMIGAE(String(body.responsavelSaida || ''));
+          const ambienteExterno = sanitizeInputMIGAE(String(body.ambienteExterno || ''));
+          const observacoes = sanitizeInputMIGAE(String(body.observacoes || ''));
+          const origem = sanitizeInputMIGAE(String(body.origem || 'portal_aluno'));
+
+          if (!alunoNome || !CATS_VALIDAS.includes(categoria)) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Nome do estudante e categoria válida são obrigatórios.' }));
+            return;
+          }
+
+          const jaAberta = lista.find(s =>
+            !s.retorno &&
+            (!classId || !s.classId || String(s.classId) === classId) &&
+            (alunoId ? String(s.alunoId || '') === alunoId : String(s.alunoNome || '').toLowerCase() === alunoNome.toLowerCase())
+          );
+
+          if (jaAberta) {
+            res.writeHead(409, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: `${alunoNome} já possui uma saída em aberto registrada às ${new Date(jaAberta.saida).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`, saidaAtiva: jaAberta }));
+            return;
+          }
+
+          const novaSaida = {
+            id: sanitizeInputMIGAE(String(body.id || `SAIDA-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`)),
+            classId,
+            alunoId,
+            alunoNome,
+            categoria,
+            responsavelSaida: responsavelSaida || (categoria === 'banheiro' ? 'Autorização padrão (Pausa)' : 'Não informado'),
+            ambienteExterno,
+            saida: body.saida || new Date().toISOString(),
+            retorno: null,
+            duracaoMinutos: null,
+            origem,
+            observacoes: observacoes || (ambienteExterno ? `Ambiente: ${ambienteExterno}` : '')
+          };
+
+          lista.unshift(novaSaida);
+          await db.execute('REPLACE INTO app_state (`key`, value) VALUES (?, ?)', [SAIDAS_KEY, JSON.stringify(lista)]);
+          res.writeHead(201, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(novaSaida));
+        } catch (e) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Erro ao registrar saída de sala', details: e.message }));
+        }
+        return;
+      }
+    }
+
     // --- CURSOS SENAI ---
     if (urlPath === '/api/cursos') {
       if (req.method === 'GET') {
