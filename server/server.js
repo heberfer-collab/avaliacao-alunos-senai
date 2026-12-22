@@ -832,6 +832,252 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // --- HELPERS: COMPUTADORES PATRIMÔNIO SENAI / SESI (TRAVA ANTI-CASA) ---
+    const ESTACOES_KEY = 'estacoes_patrimonio_senai';
+    const getClientIp = () => {
+      const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      const real = String(req.headers['x-real-ip'] || '').trim();
+      const raw = fwd || real || String(req.socket?.remoteAddress || '127.0.0.1');
+      return raw.replace(/^::ffff:/, '');
+    };
+    const carregarConfigEstacoes = async () => {
+      const padrao = {
+        exigirEstacaoHomologada: true,
+        exigirRedeEscola: false,
+        ipsPermitidos: [],
+        estacoes: []
+      };
+      try {
+        const row = await db.queryOne('SELECT value FROM app_state WHERE `key` = ?', [ESTACOES_KEY]);
+        if (row && row.value) {
+          const parsed = JSON.parse(row.value);
+          return {
+            exigirEstacaoHomologada: parsed.exigirEstacaoHomologada !== false,
+            exigirRedeEscola: Boolean(parsed.exigirRedeEscola),
+            ipsPermitidos: Array.isArray(parsed.ipsPermitidos) ? parsed.ipsPermitidos : [],
+            estacoes: Array.isArray(parsed.estacoes) ? parsed.estacoes : []
+          };
+        }
+      } catch (_) {}
+      return padrao;
+    };
+    const salvarConfigEstacoes = async (cfg) => {
+      await db.execute('REPLACE INTO app_state (`key`, value) VALUES (?, ?)', [ESTACOES_KEY, JSON.stringify(cfg)]);
+    };
+    const validarEstacaoPatrimonio = async (body, origem) => {
+      const origensBypass = ['painel_docente', 'aprovacao_escolar'];
+      const clientIp = getClientIp();
+      const cfg = await carregarConfigEstacoes();
+      const tokenInformado = String(body.stationToken || req.headers['x-station-token'] || '').trim();
+
+      const estacaoMatch = tokenInformado
+        ? cfg.estacoes.find(e => e && e.ativa !== false && String(e.token) === tokenInformado)
+        : null;
+
+      if (origensBypass.includes(String(origem || ''))) {
+        return {
+          autorizado: true,
+          clientIp,
+          estacao: estacaoMatch ? { pcNome: estacaoMatch.pcNome, patrimonio: estacaoMatch.patrimonio, sala: estacaoMatch.sala, unidade: estacaoMatch.unidade } : null,
+          politica: { exigirEstacaoHomologada: cfg.exigirEstacaoHomologada, exigirRedeEscola: cfg.exigirRedeEscola }
+        };
+      }
+
+      // 1. Trava de Rede Escolar (IP público / faixa SENAI-SESI)
+      if (cfg.exigirRedeEscola && cfg.ipsPermitidos.length > 0) {
+        const ipLocal = clientIp === '127.0.0.1' || clientIp === '::1';
+        const ipLiberado = ipLocal || cfg.ipsPermitidos.some(regra => {
+          const r = String(regra || '').trim();
+          if (!r) return false;
+          return r.endsWith('*') ? clientIp.startsWith(r.slice(0, -1)) : (clientIp === r || clientIp.startsWith(r));
+        });
+        if (!ipLiberado) {
+          return {
+            autorizado: false,
+            clientIp,
+            estacao: null,
+            motivoBloqueio: `Acesso bloqueado fora da rede física SENAI/SESI (IP detectado: ${clientIp}). Não é permitido registrar presença ou saída de casa.`,
+            politica: { exigirEstacaoHomologada: cfg.exigirEstacaoHomologada, exigirRedeEscola: cfg.exigirRedeEscola }
+          };
+        }
+      }
+
+      // 2. Trava de Computador Patrimônio Homologado (SENAI / SESI)
+      if (cfg.exigirEstacaoHomologada) {
+        if (!estacaoMatch) {
+          return {
+            autorizado: false,
+            clientIp,
+            estacao: null,
+            motivoBloqueio: 'Computador não homologado no patrimônio SENAI/SESI. Para evitar registros feitos de casa, o Check-in, Check-out e Saídas só funcionam nos computadores dos laboratórios autorizados pela Coordenação/Docente.',
+            politica: { exigirEstacaoHomologada: cfg.exigirEstacaoHomologada, exigirRedeEscola: cfg.exigirRedeEscola }
+          };
+        }
+      }
+
+      if (estacaoMatch) {
+        estacaoMatch.ultimoUsoEm = new Date().toISOString();
+        estacaoMatch.ultimoIp = clientIp;
+        try { await salvarConfigEstacoes(cfg); } catch (_) {}
+      }
+
+      return {
+        autorizado: true,
+        clientIp,
+        estacao: estacaoMatch ? {
+          id: estacaoMatch.id,
+          pcNome: estacaoMatch.pcNome,
+          patrimonio: estacaoMatch.patrimonio,
+          sala: estacaoMatch.sala,
+          unidade: estacaoMatch.unidade
+        } : null,
+        politica: { exigirEstacaoHomologada: cfg.exigirEstacaoHomologada, exigirRedeEscola: cfg.exigirRedeEscola }
+      };
+    };
+
+    // --- ENDPOINTS DE COMPUTADORES PATRIMÔNIO SENAI / SESI ---
+    if (urlPath === '/api/estacoes' && req.method === 'GET') {
+      try {
+        const cfg = await carregarConfigEstacoes();
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          exigirEstacaoHomologada: cfg.exigirEstacaoHomologada,
+          exigirRedeEscola: cfg.exigirRedeEscola,
+          ipsPermitidos: cfg.ipsPermitidos,
+          clientIpAtual: getClientIp(),
+          estacoes: cfg.estacoes.map(e => ({
+            id: e.id,
+            pcNome: e.pcNome,
+            patrimonio: e.patrimonio,
+            sala: e.sala,
+            unidade: e.unidade,
+            ativa: e.ativa !== false,
+            homologadoPor: e.homologadoPor || '',
+            homologadoEm: e.homologadoEm || '',
+            ultimoUsoEm: e.ultimoUsoEm || '',
+            ultimoIp: e.ultimoIp || '',
+            tokenFinal: e.token ? `...${String(e.token).slice(-6)}` : ''
+          }))
+        }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao listar estações patrimônio', details: e.message }));
+      }
+      return;
+    }
+
+    if (urlPath === '/api/estacoes/homologar' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const pcNome = sanitizeInputMIGAE(String(body.pcNome || '')).toUpperCase();
+        const patrimonio = sanitizeInputMIGAE(String(body.patrimonio || '')).toUpperCase();
+        const sala = sanitizeInputMIGAE(String(body.sala || 'Laboratório / Sala de Aula'));
+        const unidade = sanitizeInputMIGAE(String(body.unidade || 'SENAI CFP 8.50 / SESI'));
+        const homologadoPor = sanitizeInputMIGAE(String(body.homologadoPor || 'Coordenação / Docente'));
+
+        if (!pcNome) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Informe o Nome do Computador (ex: SENAI-LAB01-PC05 ou SESI-LAB02-PC10).' }));
+          return;
+        }
+
+        const cfg = await carregarConfigEstacoes();
+        const token = crypto.randomBytes(24).toString('hex');
+        const agoraISO = new Date().toISOString();
+        const clientIp = getClientIp();
+
+        const idxExist = cfg.estacoes.findIndex(e => String(e.pcNome || '').toUpperCase() === pcNome);
+        const estacao = {
+          id: idxExist >= 0 ? cfg.estacoes[idxExist].id : `EST-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+          pcNome,
+          patrimonio: patrimonio || pcNome,
+          sala,
+          unidade,
+          token,
+          ativa: true,
+          homologadoPor,
+          homologadoEm: agoraISO,
+          ultimoUsoEm: agoraISO,
+          ultimoIp: clientIp
+        };
+
+        if (idxExist >= 0) cfg.estacoes[idxExist] = estacao;
+        else cfg.estacoes.unshift(estacao);
+
+        await salvarConfigEstacoes(cfg);
+        res.writeHead(201, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: true,
+          stationToken: token,
+          estacao: {
+            id: estacao.id,
+            pcNome: estacao.pcNome,
+            patrimonio: estacao.patrimonio,
+            sala: estacao.sala,
+            unidade: estacao.unidade,
+            homologadoPor: estacao.homologadoPor,
+            homologadoEm: estacao.homologadoEm
+          }
+        }));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao homologar computador patrimônio', details: e.message }));
+      }
+      return;
+    }
+
+    if (urlPath === '/api/estacoes/verificar' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const check = await validarEstacaoPatrimonio(body, 'portal_aluno');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(check));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ autorizado: false, motivoBloqueio: e.message }));
+      }
+      return;
+    }
+
+    if (urlPath === '/api/estacoes/politica' && req.method === 'POST') {
+      try {
+        const body = await getJsonBody();
+        const cfg = await carregarConfigEstacoes();
+        if (typeof body.exigirEstacaoHomologada === 'boolean') cfg.exigirEstacaoHomologada = body.exigirEstacaoHomologada;
+        if (typeof body.exigirRedeEscola === 'boolean') cfg.exigirRedeEscola = body.exigirRedeEscola;
+        if (Array.isArray(body.ipsPermitidos)) {
+          cfg.ipsPermitidos = body.ipsPermitidos.map(x => sanitizeInputMIGAE(String(x || ''))).filter(Boolean);
+        }
+        await salvarConfigEstacoes(cfg);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: true,
+          exigirEstacaoHomologada: cfg.exigirEstacaoHomologada,
+          exigirRedeEscola: cfg.exigirRedeEscola,
+          ipsPermitidos: cfg.ipsPermitidos
+        }));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao salvar política de segurança', details: e.message }));
+      }
+      return;
+    }
+
+    if (urlPath.startsWith('/api/estacoes/') && req.method === 'DELETE') {
+      const id = decodeURIComponent(urlPath.split('/')[3] || '');
+      try {
+        const cfg = await carregarConfigEstacoes();
+        cfg.estacoes = cfg.estacoes.filter(e => String(e.id) !== id);
+        await salvarConfigEstacoes(cfg);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Erro ao revogar computador', details: e.message }));
+      }
+      return;
+    }
+
     // --- CHECK-IN DIÁRIO (INÍCIO AULA, VOLTA INTERVALO, VOLTA ALMOÇO) & CHECK-OUT ANTECIPADO APROVADO ---
     if (urlPath === '/api/checkins') {
       const CHECKIN_KEY = 'checkins_diarios_senai';
@@ -878,6 +1124,14 @@ const server = http.createServer(async (req, res) => {
           if (!TIPOS_VALIDOS.includes(tipo) || !alunoNome) {
             res.writeHead(400, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Tipo de registro e nome do estudante são obrigatórios.' }));
+            return;
+          }
+
+          // TRAVA ANTI-CASA: Valida computador patrimônio SENAI/SESI e rede da escola
+          const verifPc = await validarEstacaoPatrimonio(body, origem);
+          if (!verifPc.autorizado) {
+            res.writeHead(403, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: verifPc.motivoBloqueio, bloqueioEstacao: true }));
             return;
           }
 
@@ -947,6 +1201,10 @@ const server = http.createServer(async (req, res) => {
             horaISO: agoraISO,
             origem,
             registradoPor: sanitizeInputMIGAE(String(body.registradoPor || alunoNome)),
+            pcNome: verifPc.estacao ? verifPc.estacao.pcNome : '',
+            patrimonio: verifPc.estacao ? verifPc.estacao.patrimonio : '',
+            sala: verifPc.estacao ? verifPc.estacao.sala : '',
+            ipCliente: verifPc.clientIp || '',
             ...(aprovacaoInfo ? aprovacaoInfo : {})
           };
           registro.atualizadoEm = agoraISO;
@@ -1050,6 +1308,14 @@ const server = http.createServer(async (req, res) => {
             return;
           }
 
+          // TRAVA ANTI-CASA: Valida computador patrimônio SENAI/SESI e rede da escola
+          const verifPcSaida = await validarEstacaoPatrimonio(body, origem);
+          if (!verifPcSaida.autorizado) {
+            res.writeHead(403, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: verifPcSaida.motivoBloqueio, bloqueioEstacao: true }));
+            return;
+          }
+
           const jaAberta = lista.find(s =>
             !s.retorno &&
             (!classId || !s.classId || String(s.classId) === classId) &&
@@ -1074,6 +1340,10 @@ const server = http.createServer(async (req, res) => {
             retorno: null,
             duracaoMinutos: null,
             origem,
+            pcNome: verifPcSaida.estacao ? verifPcSaida.estacao.pcNome : '',
+            patrimonio: verifPcSaida.estacao ? verifPcSaida.estacao.patrimonio : '',
+            sala: verifPcSaida.estacao ? verifPcSaida.estacao.sala : '',
+            ipCliente: verifPcSaida.clientIp || '',
             observacoes: observacoes || (ambienteExterno ? `Ambiente: ${ambienteExterno}` : '')
           };
 

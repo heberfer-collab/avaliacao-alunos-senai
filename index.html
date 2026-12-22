@@ -625,6 +625,9 @@
         <p class="text-slate-500 text-xs mt-1">Acesse com sua conta Google institucional ou usuário e senha.</p>
       </div>
 
+      <!-- Banner de Estação Patrimônio SENAI/SESI (exibido via link do Classroom ?portal=checkin ou PC homologado) -->
+      <div id="loginEstacaoPatrimonioBanner" class="hidden rounded-xl px-3.5 py-2.5 text-left text-[11px] border"></div>
+
       <!-- BOTÃO PRIMÁRIO: LOGIN DIRETO COM CONTA GOOGLE (@docentes.senai.br / Classroom) -->
       <div class="space-y-2">
         <button type="button" onclick="iniciarFluxoGoogleAuth()" class="w-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 hover:border-blue-500 font-extrabold py-3 px-4 rounded-xl transition shadow-sm hover:shadow-md flex items-center justify-center gap-3 text-xs cursor-pointer group">
@@ -2884,12 +2887,137 @@
           <div class="no-print flex flex-wrap items-center gap-2">
             <input type="date" id="filtroCheckinData" onchange="carregarCheckinsServidor()" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800">
             <input type="text" id="filtroCheckinBusca" oninput="renderizarPainelCheckinDiario()" placeholder="Filtrar estudante..." class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-medium w-40">
+            <button type="button" onclick="abrirModalLinkClassroomCheckin()" class="bg-[#EBF3FA] hover:bg-[#004789] text-[#002F5F] hover:text-white border border-[#004789]/40 px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-2xs" title="Copiar ou publicar link direto de Check-in / Check-out no Google Classroom">
+              <i class="fa-solid fa-chalkboard"></i> Link p/ Classroom
+            </button>
+            <button type="button" onclick="abrirModalEstacoesPatrimonio()" class="bg-slate-900 hover:bg-[#002F5F] text-white px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-2xs" title="Homologar computadores patrimônio SENAI/SESI e ativar trava anti-casa">
+              <i class="fa-solid fa-computer text-amber-300"></i> PCs Patrimônio
+            </button>
             <button type="button" onclick="abrirModoTotemSala('checkin')" class="bg-[#004789] hover:bg-[#002F5F] text-white px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
               <i class="fa-solid fa-tablet-screen-button text-amber-200"></i> Totem Check-in
             </button>
             <button type="button" onclick="exportarCheckinsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
               <i class="fa-solid fa-file-csv"></i> CSV Check-in
             </button>
+          </div>
+        </div>
+
+        <!-- Modal: Gestão de Computadores Patrimônio SENAI / SESI (Trava Anti-Casa) -->
+        <div id="modalEstacoesPatrimonio" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div class="bg-[#002F5F] text-white px-5 py-4 flex items-center justify-between flex-shrink-0">
+              <div>
+                <h3 class="font-display font-extrabold text-base flex items-center gap-2">
+                  <i class="fa-solid fa-computer text-amber-300"></i> Computadores Patrimônio SENAI / SESI (Trava Anti-Casa)
+                </h3>
+                <p class="text-[11px] text-sky-200 mt-0.5">Vincule o Check-in, Check-out e Saídas de Sala exclusivamente aos PCs homologados dos laboratórios e à rede da escola.</p>
+              </div>
+              <button type="button" onclick="fecharModalEstacoesPatrimonio()" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">×</button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto text-xs">
+              <!-- Status deste computador -->
+              <div id="estacaoAtualStatusBox" class="rounded-xl p-3.5 border border-slate-200 bg-slate-50"></div>
+
+              <!-- Formulário para Homologar Este Computador -->
+              <div class="bg-[#EBF3FA]/70 border border-[#004789]/30 rounded-xl p-4 space-y-3">
+                <div class="font-display font-extrabold text-[#002F5F] flex items-center gap-1.5">
+                  <i class="fa-solid fa-shield-halved text-[#004789]"></i> Homologar Este Computador (Patrimônio SENAI / SESI)
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Nome do Computador na Rede *</label>
+                    <input type="text" id="estacaoInputPcNome" placeholder="Ex: SENAI-CFP850-LAB01-PC05" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-mono font-bold uppercase text-slate-900">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Nº de Patrimônio SENAI / SESI</label>
+                    <input type="text" id="estacaoInputPatrimonio" placeholder="Ex: PAT-850142" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-mono font-bold uppercase text-slate-900">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Laboratório / Sala</label>
+                    <input type="text" id="estacaoInputSala" value="Lab Multimídia 01" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-900">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Unidade</label>
+                    <select id="estacaoInputUnidade" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-900">
+                      <option value="SENAI CFP 8.50 — Fernandópolis">SENAI CFP 8.50 — Fernandópolis</option>
+                      <option value="SESI Fernandópolis">SESI Fernandópolis</option>
+                      <option value="Rede SENAI / SESI-SP">Rede SENAI / SESI-SP</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex justify-end">
+                  <button type="button" onclick="homologarComputadorAtualPatrimonio()" class="bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer shadow-2xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-certificate text-amber-300"></i> Vincular & Homologar Este PC Agora
+                  </button>
+                </div>
+              </div>
+
+              <!-- Política Anti-Casa (Estação + IP da Rede Escolar) -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <div class="font-display font-extrabold text-slate-900 flex items-center justify-between gap-2">
+                  <span><i class="fa-solid fa-lock text-[#E30613] mr-1"></i> Política de Segurança Anti-Casa</span>
+                  <span id="estacaoIpDetectadoBadge" class="font-mono text-[10px] bg-white border border-slate-300 px-2 py-0.5 rounded text-slate-700">IP: --</span>
+                </div>
+                <div class="space-y-2">
+                  <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="checkbox" id="chkExigirEstacaoHomologada" class="mt-0.5 accent-[#004789]">
+                    <span><strong>Exigir Computador Patrimônio Homologado (Recomendado):</strong> bloqueia Check-in, Check-out e Saída de Sala em qualquer PC/celular sem certificado de estação SENAI/SESI.</span>
+                  </label>
+                  <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="checkbox" id="chkExigirRedeEscola" class="mt-0.5 accent-[#004789]">
+                    <span><strong>Exigir IP da Rede Física SENAI/SESI:</strong> bloqueia acessos externos (4G/Wi-Fi residencial) fora da lista de IPs autorizados abaixo.</span>
+                  </label>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="text" id="estacaoInputIpsPermitidos" placeholder="IPs/prefixos permitidos separados por vírgula (ex: 200.144.10.*, 189.45.20.10)" class="flex-1 min-w-[220px] bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-800">
+                  <button type="button" onclick="capturarIpAtualEscola()" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
+                    <i class="fa-solid fa-network-wired text-[#004789] mr-1"></i> Capturar IP Atual
+                  </button>
+                  <button type="button" onclick="salvarPoliticaEstacoesPatrimonio()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
+                    Salvar Política
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lista de Computadores Homologados -->
+              <div class="space-y-2">
+                <div class="font-display font-extrabold text-slate-900">Computadores Patrimônio Homologados (<span id="estacoesTotalCount">0</span>)</div>
+                <div id="estacoesPatrimonioLista" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: Link Direto de Check-in / Check-out para Google Classroom -->
+        <div id="modalLinkClassroomCheckin" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="bg-[#004789] text-white px-5 py-4 flex items-center justify-between">
+              <h3 class="font-display font-extrabold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-chalkboard text-amber-300"></i> Link de Check-in / Check-out para o Google Classroom
+              </h3>
+              <button type="button" onclick="fecharModalLinkClassroomCheckin()" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">×</button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+              <p class="text-slate-600 leading-relaxed">Poste este link no <strong>Mural ou em Atividades do Google Classroom</strong>. Quando o aluno clicar a partir de um <strong>computador patrimônio homologado do SENAI/SESI</strong>, ele fará login com seu E-mail Educacional e cairá direto na tela de Check-in, Saída de Sala e Check-out. Se tentar abrir de casa, será bloqueado automaticamente.</p>
+              <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 space-y-2">
+                <label class="block text-[10px] font-extrabold uppercase text-slate-500">URL Direta da Turma Ativa para o Classroom</label>
+                <div class="flex items-center gap-2">
+                  <input type="text" id="inputUrlClassroomCheckin" readonly class="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-2 font-mono text-[11px] font-bold text-[#002F5F]">
+                  <button type="button" onclick="copiarLinkClassroomCheckin()" class="bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold px-3 py-2 rounded-lg text-xs cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-copy"></i> Copiar
+                  </button>
+                </div>
+              </div>
+              <div class="bg-[#EBF3FA]/70 border border-[#004789]/25 rounded-xl p-3 space-y-2">
+                <div class="font-bold text-[#002F5F] flex items-center gap-1.5">
+                  <i class="fa-brands fa-google text-[#004789]"></i> Publicar automaticamente no Google Classroom (Opcional)
+                </div>
+                <p class="text-[11px] text-slate-600">Se você já conectou sua conta <code>@docentes.senai.br</code> e vinculou uma turma do Classroom, publique a instrução de Check-in com 1 clique:</p>
+                <button type="button" onclick="publicarLinkCheckinNoGoogleClassroom()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 px-3 rounded-xl text-xs cursor-pointer flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-paper-plane"></i> Publicar Link de Check-in na Turma do Classroom
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -15027,8 +15155,14 @@ Instruções do Sistema:
         }
 
         // Seletor de módulo inicial conforme o perfil
+        const veioLinkClassroomCheckin = new URLSearchParams(window.location.search).get('portal') === 'checkin';
         if (isStudent) {
           switchModule('projetos');
+          if (veioLinkClassroomCheckin) {
+            switchTab('relatorioAluno');
+            if (typeof loadStudentReport === 'function') loadStudentReport(currentUser.id);
+            setTimeout(() => document.getElementById('cardCheckinPortalAluno')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+          }
         } else if (isAdmin) {
           switchModule('admin');
         } else if (isGestao) {
@@ -15106,7 +15240,12 @@ Instruções do Sistema:
           if (pAlunoRE) pAlunoRE.textContent = `RE: ${currentUser.id || 'N/A'}`;
           if (pAlunoSub) pAlunoSub.textContent = `Turma Ativa: ${getActiveClass().uc || 'SENAI'}`;
 
-          switchTab('minhasAtividades');
+          if (veioLinkClassroomCheckin) {
+            switchTab('relatorioAluno');
+            if (typeof loadStudentReport === 'function') loadStudentReport(currentUser.id);
+          } else {
+            switchTab('minhasAtividades');
+          }
         } else {
           if (tabBtnAtiv) tabBtnAtiv.classList.remove('hidden');
           if (tabBtnDash) tabBtnDash.classList.remove('hidden');
@@ -22847,7 +22986,7 @@ Instruções do Sistema:
       fetch('/api/saidas-sala', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ acao: 'registrar_saida', ...novaSaida })
+        body: JSON.stringify({ acao: 'registrar_saida', stationToken: obterStationTokenLocal(), ...novaSaida })
       }).catch(() => {});
       tocarSinalSonoroTotem('saida');
 
@@ -24604,7 +24743,8 @@ Instruções do Sistema:
             tipo,
             origem,
             registradoPor,
-            protocolo
+            protocolo,
+            stationToken: obterStationTokenLocal()
           })
         });
 
@@ -24921,6 +25061,24 @@ Instruções do Sistema:
       }
 
       const emailAluno = typeof obterEmailEducacionalAluno === 'function' ? obterEmailEducacionalAluno(student) : '';
+      const estStatus = estacaoLocalStatus || { verificado: false, autorizado: true, estacao: null, motivoBloqueio: '' };
+      const bloqueadoPorEstacao = estStatus.verificado && !estStatus.autorizado;
+      const ehEquipeEscola = currentUser && currentUser.role && currentUser.role !== 'STUDENT';
+      const bannerEstacaoPortal = estStatus.estacao
+        ? `<div class="bg-emerald-50 border border-emerald-300 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900">
+             <span><i class="fa-solid fa-computer text-emerald-700 mr-1.5"></i><strong>Estação Patrimônio Autorizada:</strong> <span class="font-mono font-extrabold">${escaparHtmlSaida(estStatus.estacao.pcNome)}</span>${estStatus.estacao.patrimonio && estStatus.estacao.patrimonio !== estStatus.estacao.pcNome ? ` (Pat. ${escaparHtmlSaida(estStatus.estacao.patrimonio)})` : ''} • ${escaparHtmlSaida(estStatus.estacao.sala || 'Laboratório')}</span>
+             <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">✓ PC SENAI/SESI</span>
+           </div>`
+        : (bloqueadoPorEstacao
+            ? `<div class="bg-red-50 border-2 border-[#E30613]/60 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-red-900">
+                 <div>
+                   <div class="font-extrabold text-[#B8000F] flex items-center gap-1.5"><i class="fa-solid fa-shield-xmark"></i> Computador Não Autorizado (Fora do Patrimônio SENAI/SESI)</div>
+                   <div class="text-[11px] text-red-800 mt-0.5">${escaparHtmlSaida(estStatus.motivoBloqueio || 'Para evitar registros feitos de casa, utilize um computador homologado da escola.')}</div>
+                 </div>
+                 ${ehEquipeEscola ? `<button type="button" onclick="abrirModalEstacoesPatrimonio()" class="bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold text-[11px] px-3 py-2 rounded-xl cursor-pointer flex-shrink-0"><i class="fa-solid fa-computer mr-1"></i> Homologar Este PC</button>` : `<span class="px-2.5 py-1 rounded-full bg-[#E30613] text-white text-[10px] font-black self-start flex-shrink-0">🔒 BLOQUEADO</span>`}
+               </div>`
+            : '');
+
       const saidaAtivaAluno = (Array.isArray(appData.saidasSala) ? appData.saidasSala : []).find(s =>
         !s.retorno && (
           String(s.alunoId || '') === String(student.id) ||
@@ -24992,18 +25150,277 @@ Instruções do Sistema:
             <h4 class="font-display font-extrabold text-slate-900 text-sm">Presença nos 3 Marcos do Dia, Saída Temporária & Check-out Antecipado</h4>
             ${emailAluno ? `<span class="inline-block mt-0.5 text-[11px] font-mono text-slate-500"><i class="fa-solid fa-envelope text-[#004789] mr-1"></i>${escaparHtmlSaida(emailAluno)}</span>` : ''}
           </div>
-          <button type="button" onclick="carregarCheckinsServidor(); carregarSaidasAntecipadasServidor(); carregarSaidasSalaServidor();" class="text-xs font-bold text-[#004789] hover:text-[#002F5F] bg-[#EBF3FA] px-2.5 py-1 rounded-lg cursor-pointer">
+          <button type="button" onclick="verificarEstacaoPatrimonioLocal(); carregarCheckinsServidor(); carregarSaidasAntecipadasServidor(); carregarSaidasSalaServidor();" class="text-xs font-bold text-[#004789] hover:text-[#002F5F] bg-[#EBF3FA] px-2.5 py-1 rounded-lg cursor-pointer">
             <i class="fa-solid fa-rotate mr-1"></i> Atualizar
           </button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          ${btnMarco('inicio_aula', '🌅', 'Início da Aula')}
-          ${btnMarco('volta_intervalo', '☕', 'Volta do Intervalo')}
-          ${btnMarco('volta_almoco', '🍽️', 'Volta do Almoço')}
+        ${bannerEstacaoPortal}
+        <div class="${bloqueadoPorEstacao ? 'opacity-50 pointer-events-none select-none' : ''} space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${btnMarco('inicio_aula', '🌅', 'Início da Aula')}
+            ${btnMarco('volta_intervalo', '☕', 'Volta do Intervalo')}
+            ${btnMarco('volta_almoco', '🍽️', 'Volta do Almoço')}
+          </div>
+          ${blocoSaidaTemporaria}
+          ${blocoCheckout}
         </div>
-        ${blocoSaidaTemporaria}
-        ${blocoCheckout}
       `;
+    }
+
+    // =========================================================================
+    // MÓDULO: COMPUTADORES PATRIMÔNIO SENAI/SESI & LINK CHECK-IN P/ CLASSROOM
+    // =========================================================================
+    const STATION_TOKEN_STORAGE_KEY = 'senai_station_patrimonio_token';
+    let estacaoLocalStatus = { verificado: false, autorizado: true, estacao: null, motivoBloqueio: '', clientIp: '', politica: {} };
+    let estacoesCacheServidor = { exigirEstacaoHomologada: true, exigirRedeEscola: false, ipsPermitidos: [], clientIpAtual: '', estacoes: [] };
+
+    function obterStationTokenLocal() {
+      try { return localStorage.getItem(STATION_TOKEN_STORAGE_KEY) || ''; } catch (_) { return ''; }
+    }
+
+    async function verificarEstacaoPatrimonioLocal() {
+      try {
+        const res = await fetch('/api/estacoes/verificar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stationToken: obterStationTokenLocal() })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          estacaoLocalStatus = { verificado: true, ...data };
+          atualizarBannerEstacaoLogin();
+          atualizarCardCheckinPortalAlunoAtivo();
+        }
+      } catch (_) {}
+      return estacaoLocalStatus;
+    }
+
+    function atualizarBannerEstacaoLogin() {
+      const banner = document.getElementById('loginEstacaoPatrimonioBanner');
+      if (!banner) return;
+      const veioClassroom = new URLSearchParams(window.location.search).get('portal') === 'checkin';
+      if (!veioClassroom && !estacaoLocalStatus.estacao) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      if (estacaoLocalStatus.estacao) {
+        banner.className = 'rounded-xl px-3.5 py-2.5 text-left text-[11px] border bg-emerald-50 border-emerald-300 text-emerald-900';
+        banner.innerHTML = `<div class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-computer text-emerald-700"></i> PC Patrimônio Autorizado: <span class="font-mono">${escaparHtmlSaida(estacaoLocalStatus.estacao.pcNome)}</span></div><div class="text-[10px] text-emerald-800 mt-0.5">${veioClassroom ? 'Link do Google Classroom ativo! Entre com seu <strong>E-mail Educacional</strong> para fazer Check-in, Check-out ou Saída de Sala.' : `${escaparHtmlSaida(estacaoLocalStatus.estacao.sala || 'Laboratório')} • ${escaparHtmlSaida(estacaoLocalStatus.estacao.unidade || 'SENAI/SESI')}`}</div>`;
+      } else {
+        banner.className = 'rounded-xl px-3.5 py-2.5 text-left text-[11px] border-2 bg-red-50 border-[#E30613]/60 text-red-900';
+        banner.innerHTML = `<div class="font-extrabold text-[#B8000F] flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> Computador Fora do Patrimônio SENAI/SESI</div><div class="text-[10px] text-red-800 mt-0.5">${escaparHtmlSaida(estacaoLocalStatus.motivoBloqueio || 'Check-in e Check-out só são permitidos nos computadores homologados da escola.')}</div>`;
+      }
+    }
+
+    async function abrirModalEstacoesPatrimonio() {
+      const m = document.getElementById('modalEstacoesPatrimonio');
+      if (!m) return;
+      m.classList.remove('hidden');
+      await carregarEstacoesPatrimonioServidor();
+    }
+
+    function fecharModalEstacoesPatrimonio() {
+      document.getElementById('modalEstacoesPatrimonio')?.classList.add('hidden');
+    }
+
+    async function carregarEstacoesPatrimonioServidor() {
+      try {
+        const res = await fetch('/api/estacoes');
+        if (res.ok) estacoesCacheServidor = await res.json();
+      } catch (_) {}
+      await verificarEstacaoPatrimonioLocal();
+      renderizarModalEstacoesPatrimonio();
+    }
+
+    function renderizarModalEstacoesPatrimonio() {
+      const boxAtual = document.getElementById('estacaoAtualStatusBox');
+      const listaEl = document.getElementById('estacoesPatrimonioLista');
+      const countEl = document.getElementById('estacoesTotalCount');
+      const ipBadge = document.getElementById('estacaoIpDetectadoBadge');
+      const chkEst = document.getElementById('chkExigirEstacaoHomologada');
+      const chkRede = document.getElementById('chkExigirRedeEscola');
+      const inpIps = document.getElementById('estacaoInputIpsPermitidos');
+
+      if (ipBadge) ipBadge.textContent = `IP Atual: ${estacoesCacheServidor.clientIpAtual || '--'}`;
+      if (chkEst) chkEst.checked = estacoesCacheServidor.exigirEstacaoHomologada !== false;
+      if (chkRede) chkRede.checked = Boolean(estacoesCacheServidor.exigirRedeEscola);
+      if (inpIps) inpIps.value = (estacoesCacheServidor.ipsPermitidos || []).join(', ');
+
+      if (boxAtual) {
+        if (estacaoLocalStatus.estacao) {
+          boxAtual.className = 'rounded-xl p-3.5 border-2 border-emerald-300 bg-emerald-50 flex flex-wrap items-center justify-between gap-2';
+          boxAtual.innerHTML = `
+            <div>
+              <div class="font-extrabold text-emerald-900 text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Este Computador ESTÁ Homologado</div>
+              <div class="text-[11px] text-emerald-800 mt-0.5">PC: <strong class="font-mono">${escaparHtmlSaida(estacaoLocalStatus.estacao.pcNome)}</strong> • Patrimônio: <strong class="font-mono">${escaparHtmlSaida(estacaoLocalStatus.estacao.patrimonio)}</strong> • ${escaparHtmlSaida(estacaoLocalStatus.estacao.sala)}</div>
+            </div>
+            <button type="button" onclick="desvincularEstacaoLocal()" class="bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer">Desvincular Deste Navegador</button>
+          `;
+        } else {
+          boxAtual.className = 'rounded-xl p-3.5 border border-amber-300 bg-amber-50 text-amber-950';
+          boxAtual.innerHTML = `<div class="font-extrabold text-xs"><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Este Computador Ainda NÃO Está Vinculado ao Patrimônio</div><div class="text-[11px] text-amber-800 mt-0.5">Preencha abaixo o Nome do PC / Nº de Patrimônio SENAI-SESI para homologar esta estação de laboratório.</div>`;
+        }
+      }
+
+      const lista = estacoesCacheServidor.estacoes || [];
+      if (countEl) countEl.textContent = String(lista.length);
+      if (listaEl) {
+        if (lista.length === 0) {
+          listaEl.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-slate-400">Nenhum computador patrimônio homologado ainda.</div>`;
+        } else {
+          listaEl.innerHTML = lista.map(e => `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <div class="font-mono font-extrabold text-[#002F5F] text-xs"><i class="fa-solid fa-computer text-[#004789] mr-1"></i>${escaparHtmlSaida(e.pcNome)} <span class="text-[10px] font-bold bg-[#EBF3FA] px-1.5 py-0.5 rounded">${escaparHtmlSaida(e.patrimonio)}</span></div>
+                <div class="text-[10px] text-slate-500">${escaparHtmlSaida(e.sala)} • ${escaparHtmlSaida(e.unidade)} • IP: <span class="font-mono">${escaparHtmlSaida(e.ultimoIp || '--')}</span>${e.ultimoUsoEm ? ` • Último uso: ${new Date(e.ultimoUsoEm).toLocaleString('pt-BR')}` : ''}</div>
+              </div>
+              <button type="button" onclick="revogarEstacaoPatrimonio('${String(e.id).replace(/'/g, "\\'")}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] px-2.5 py-1 rounded-lg cursor-pointer">
+                <i class="fa-solid fa-ban mr-1"></i> Revogar
+              </button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    async function homologarComputadorAtualPatrimonio() {
+      const pcNome = (document.getElementById('estacaoInputPcNome')?.value || '').trim().toUpperCase();
+      const patrimonio = (document.getElementById('estacaoInputPatrimonio')?.value || '').trim().toUpperCase();
+      const sala = (document.getElementById('estacaoInputSala')?.value || '').trim();
+      const unidade = (document.getElementById('estacaoInputUnidade')?.value || '').trim();
+      if (!pcNome) {
+        alert('Informe o Nome do Computador na rede SENAI/SESI (ex: SENAI-CFP850-LAB01-PC05).');
+        document.getElementById('estacaoInputPcNome')?.focus();
+        return;
+      }
+      try {
+        const res = await fetch('/api/estacoes/homologar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pcNome,
+            patrimonio: patrimonio || pcNome,
+            sala,
+            unidade,
+            homologadoPor: (currentUser && currentUser.name) || 'Coordenação SENAI'
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || 'Erro ao homologar PC'); return; }
+        localStorage.setItem(STATION_TOKEN_STORAGE_KEY, data.stationToken);
+        await carregarEstacoesPatrimonioServidor();
+        alert(`✅ Computador "${data.estacao.pcNome}" (Patrimônio: ${data.estacao.patrimonio}) homologado com sucesso!\n\nA partir de agora este PC está autorizado para Check-in, Check-out e Saídas de Sala.`);
+      } catch (e) {
+        alert('Erro de comunicação: ' + e.message);
+      }
+    }
+
+    async function desvincularEstacaoLocal() {
+      localStorage.removeItem(STATION_TOKEN_STORAGE_KEY);
+      await carregarEstacoesPatrimonioServidor();
+    }
+
+    async function revogarEstacaoPatrimonio(id) {
+      if (!confirm('Revogar a autorização deste computador? Alunos nesta máquina serão bloqueados até nova homologação.')) return;
+      try {
+        await fetch(`/api/estacoes/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        await carregarEstacoesPatrimonioServidor();
+      } catch (e) {
+        alert('Erro ao revogar: ' + e.message);
+      }
+    }
+
+    function capturarIpAtualEscola() {
+      const ip = estacoesCacheServidor.clientIpAtual || '';
+      const inp = document.getElementById('estacaoInputIpsPermitidos');
+      if (!inp || !ip) return;
+      const atuais = inp.value.split(',').map(x => x.trim()).filter(Boolean);
+      if (!atuais.includes(ip)) atuais.push(ip);
+      inp.value = atuais.join(', ');
+    }
+
+    async function salvarPoliticaEstacoesPatrimonio() {
+      const exigirEstacaoHomologada = Boolean(document.getElementById('chkExigirEstacaoHomologada')?.checked);
+      const exigirRedeEscola = Boolean(document.getElementById('chkExigirRedeEscola')?.checked);
+      const ipsPermitidos = (document.getElementById('estacaoInputIpsPermitidos')?.value || '').split(',').map(x => x.trim()).filter(Boolean);
+      try {
+        const res = await fetch('/api/estacoes/politica', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ exigirEstacaoHomologada, exigirRedeEscola, ipsPermitidos })
+        });
+        if (res.ok) {
+          await carregarEstacoesPatrimonioServidor();
+          alert('✅ Política de segurança anti-casa salva com sucesso!');
+        }
+      } catch (e) {
+        alert('Erro ao salvar política: ' + e.message);
+      }
+    }
+
+    function obterUrlLinkClassroomCheckin() {
+      const origin = window.location.origin;
+      const turma = encodeURIComponent(appData.activeClassId || '');
+      return `${origin}/?portal=checkin${turma ? `&turma=${turma}` : ''}`;
+    }
+
+    function abrirModalLinkClassroomCheckin() {
+      const m = document.getElementById('modalLinkClassroomCheckin');
+      const inp = document.getElementById('inputUrlClassroomCheckin');
+      if (inp) inp.value = obterUrlLinkClassroomCheckin();
+      if (m) m.classList.remove('hidden');
+    }
+
+    function fecharModalLinkClassroomCheckin() {
+      document.getElementById('modalLinkClassroomCheckin')?.classList.add('hidden');
+    }
+
+    function copiarLinkClassroomCheckin() {
+      const url = obterUrlLinkClassroomCheckin();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          alert(`📋 Link copiado!\n\n${url}\n\nCole no Mural ou em Atividades do Google Classroom. Só funciona nos computadores patrimônio homologados SENAI/SESI.`);
+        }).catch(() => prompt('Copie o link abaixo para o Google Classroom:', url));
+      } else {
+        prompt('Copie o link abaixo para o Google Classroom:', url);
+      }
+    }
+
+    async function publicarLinkCheckinNoGoogleClassroom() {
+      const url = obterUrlLinkClassroomCheckin();
+      const cls = getActiveClass();
+      const courseId = (cls && cls.googleClassroomCourseId) || localStorage.getItem('senai_last_classroom_course_id') || '';
+      const email = (currentUser && currentUser.email) || '';
+      const accessToken = sessionStorage.getItem('senai_google_access_token') || '';
+      if (!courseId || (!email && !accessToken)) {
+        copiarLinkClassroomCheckin();
+        alert('ℹ️ Nenhuma turma do Google Classroom selecionada nesta sessão. O link já foi copiado para sua área de transferência — basta colar diretamente no Mural do Google Classroom!');
+        return;
+      }
+      try {
+        const res = await fetch('/api/classroom/coursework', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            accessToken,
+            courseId,
+            title: `Check-in Diário & Saída de Sala — ${cls ? cls.uc : 'SENAI'}`,
+            description: `Acesse exclusivamente pelos computadores do laboratório SENAI/SESI para registrar Início da Aula, Volta do Intervalo, Volta do Almoço, Saídas Temporárias e Check-out Antecipado:\n\n${url}`,
+            maxPoints: 0
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          alert('✅ Link de Check-in / Check-out publicado com sucesso no Google Classroom!');
+          fecharModalLinkClassroomCheckin();
+        } else {
+          alert(`⚠️ Não foi possível publicar automaticamente (${data.error || 'verifique a conexão Google'}). Copie o link acima e cole no Google Classroom.`);
+        }
+      } catch (e) {
+        alert('Erro ao publicar no Classroom: ' + e.message);
+      }
     }
 
     let alunoCategoriaSaidaPortal = 'banheiro';
@@ -25068,7 +25485,8 @@ Instruções do Sistema:
             categoria: cat,
             responsavelSaida: resp || (cat === 'banheiro' ? 'Autorização padrão (Pausa)' : 'Não informado'),
             ambienteExterno: amb,
-            origem: 'portal_aluno'
+            origem: 'portal_aluno',
+            stationToken: obterStationTokenLocal()
           })
         });
         const data = await res.json();
@@ -25189,7 +25607,8 @@ Instruções do Sistema:
         const idJs = String(student.id).replace(/'/g, "\\'");
         const nomeJs = String(student.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         if (marcoObj) {
-          return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-mono font-extrabold text-[11px]" title="Origem: ${escaparHtmlSaida(marcoObj.origem || 'totem')}"><i class="fa-solid fa-check text-emerald-600"></i> ${formatarHoraCheckin(marcoObj.horaISO)}</span>`;
+          const pcTag = marcoObj.pcNome ? `<span class="block text-[9px] font-mono text-[#004789] font-bold mt-0.5" title="Patrimônio: ${escaparHtmlSaida(marcoObj.patrimonio || marcoObj.pcNome)} • IP: ${escaparHtmlSaida(marcoObj.ipCliente || '--')}">🖥️ ${escaparHtmlSaida(marcoObj.pcNome)}</span>` : '';
+          return `<div class="inline-flex flex-col items-center"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-mono font-extrabold text-[11px]" title="Origem: ${escaparHtmlSaida(marcoObj.origem || 'totem')}"><i class="fa-solid fa-check text-emerald-600"></i> ${formatarHoraCheckin(marcoObj.horaISO)}</span>${pcTag}</div>`;
         }
         return `<button type="button" onclick="registrarCheckinOuCheckout('${idJs}', '${nomeJs}', '${tipo}', 'painel_docente', '${dataISO}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-[#004789] text-slate-600 hover:text-white font-bold text-[10px] transition cursor-pointer" title="Registrar manualmente pelo docente">+ Marcar</button>`;
       };
@@ -25238,12 +25657,13 @@ Instruções do Sistema:
     function exportarCheckinsCSV() {
       const dataISO = document.getElementById('filtroCheckinData')?.value || obterDataHojeISO();
       const students = getActiveStudents();
-      let csv = '\uFEFFData;Estudante;Inicio_Aula;Volta_Intervalo;Volta_Almoco;Checkout_Antecipado;Protocolo_Familia;Responsavel_Familia;Aprovado_Por;Cargo_Aprovador\n';
+      let csv = '\uFEFFData;Estudante;Inicio_Aula;PC_Patrimonio;Volta_Intervalo;Volta_Almoco;Checkout_Antecipado;Protocolo_Familia;Responsavel_Familia;Aprovado_Por;Cargo_Aprovador\n';
       students.forEach(s => {
         const reg = buscarRegistroCheckinDia(s.id, s.name, dataISO);
         const m = (reg && reg.marcos) ? reg.marcos : {};
         const co = m.checkout_antecipado || {};
-        csv += `"${dataISO}";"${(s.name || '').replace(/"/g, '""')}";"${formatarHoraCheckin(m.inicio_aula?.horaISO)}";"${formatarHoraCheckin(m.volta_intervalo?.horaISO)}";"${formatarHoraCheckin(m.volta_almoco?.horaISO)}";"${formatarHoraCheckin(co.horaISO)}";"${(co.protocolo || '').replace(/"/g, '""')}";"${(co.responsavelFamilia || '').replace(/"/g, '""')}";"${(co.aprovadoPor || '').replace(/"/g, '""')}";"${(co.aprovadoCargo || '').replace(/"/g, '""')}"\n`;
+        const pcPat = m.inicio_aula?.pcNome || m.volta_intervalo?.pcNome || m.volta_almoco?.pcNome || co.pcNome || '';
+        csv += `"${dataISO}";"${(s.name || '').replace(/"/g, '""')}";"${formatarHoraCheckin(m.inicio_aula?.horaISO)}";"${pcPat.replace(/"/g, '""')}";"${formatarHoraCheckin(m.volta_intervalo?.horaISO)}";"${formatarHoraCheckin(m.volta_almoco?.horaISO)}";"${formatarHoraCheckin(co.horaISO)}";"${(co.protocolo || '').replace(/"/g, '""')}";"${(co.responsavelFamilia || '').replace(/"/g, '""')}";"${(co.aprovadoPor || '').replace(/"/g, '""')}";"${(co.aprovadoCargo || '').replace(/"/g, '""')}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -27137,11 +27557,20 @@ Instruções do Sistema:
           }
         }, 15000);
       } catch(e) { console.error("syncSaidasCheckinInterval:", e); }
+      try { verificarEstacaoPatrimonioLocal(); } catch(e) { console.error("verificarEstacaoPatrimonioLocal:", e); }
       try {
-        if (new URLSearchParams(window.location.search).get('portal') === 'responsavel') {
+        const qp = new URLSearchParams(window.location.search);
+        if (qp.get('portal') === 'responsavel') {
           abrirPortalResponsavelSaidaAntecipada('nova');
+        } else if (qp.get('portal') === 'checkin') {
+          const turmaParam = qp.get('turma');
+          if (turmaParam && appData.classes && appData.classes[turmaParam]) {
+            appData.activeClassId = turmaParam;
+            populateClassSelector();
+          }
+          verificarEstacaoPatrimonioLocal();
         }
-      } catch(e) { console.error("portalResponsavelQuery:", e); }
+      } catch(e) { console.error("portalQuery:", e); }
       try {
         setInterval(atualizarCronometrosAoVivo, 1000);
       } catch(e) { console.error("atualizarCronometrosAoVivo:", e); }
