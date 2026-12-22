@@ -810,10 +810,12 @@ const server = http.createServer(async (req, res) => {
         }
 
         const agoraISO = new Date().toISOString();
+        const cargoLimpo = sanitizeInputMIGAE(String(body.avaliadoCargo || lista[idx].avaliadoCargo || 'Professor da Turma'));
         lista[idx] = {
           ...lista[idx],
           status: novoStatus,
           avaliadoPor: sanitizeInputMIGAE(String(body.avaliadoPor || lista[idx].avaliadoPor || 'Coordenação / Docente SENAI')),
+          avaliadoCargo: cargoLimpo,
           avaliadoEm: agoraISO,
           liberadoEm: novoStatus === 'liberada' ? agoraISO : lista[idx].liberadoEm,
           observacaoEscola: sanitizeInputMIGAE(String(body.observacaoEscola || lista[idx].observacaoEscola || '')),
@@ -828,6 +830,139 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ error: 'Erro ao atualizar decisão da solicitação', details: e.message }));
       }
       return;
+    }
+
+    // --- CHECK-IN DIÁRIO (INÍCIO AULA, VOLTA INTERVALO, VOLTA ALMOÇO) & CHECK-OUT ANTECIPADO APROVADO ---
+    if (urlPath === '/api/checkins') {
+      const CHECKIN_KEY = 'checkins_diarios_senai';
+      const SAIDAS_PAIS_KEY = 'saidas_antecipadas_responsaveis';
+      const TIPOS_VALIDOS = ['inicio_aula', 'volta_intervalo', 'volta_almoco', 'checkout_normal', 'checkout_antecipado'];
+
+      const carregarCheckins = async () => {
+        try {
+          const row = await db.queryOne('SELECT value FROM app_state WHERE `key` = ?', [CHECKIN_KEY]);
+          return row && row.value ? JSON.parse(row.value) : [];
+        } catch (_) {
+          return [];
+        }
+      };
+
+      if (req.method === 'GET') {
+        try {
+          const fullUrl = new URL(req.url, `http://localhost:${PORT}`);
+          const dataFiltro = (fullUrl.searchParams.get('data') || '').trim();
+          const classFiltro = (fullUrl.searchParams.get('classId') || '').trim();
+          let lista = await carregarCheckins();
+          if (dataFiltro) lista = lista.filter(x => x.data === dataFiltro);
+          if (classFiltro) lista = lista.filter(x => !x.classId || String(x.classId) === classFiltro);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(lista));
+        } catch (e) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Erro ao consultar check-ins', details: e.message }));
+        }
+        return;
+      }
+
+      if (req.method === 'POST') {
+        try {
+          const body = await getJsonBody();
+          const tipo = String(body.tipo || '').trim();
+          const alunoNome = sanitizeInputMIGAE(String(body.alunoNome || ''));
+          const alunoId = body.alunoId != null ? String(body.alunoId) : '';
+          const classId = sanitizeInputMIGAE(String(body.classId || ''));
+          const data = sanitizeInputMIGAE(String(body.data || new Date().toISOString().slice(0, 10)));
+          const origem = sanitizeInputMIGAE(String(body.origem || 'totem_kiosk'));
+          const protocoloInformado = sanitizeInputMIGAE(String(body.protocolo || '')).toUpperCase();
+
+          if (!TIPOS_VALIDOS.includes(tipo) || !alunoNome) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Tipo de registro e nome do estudante são obrigatórios.' }));
+            return;
+          }
+
+          let aprovacaoInfo = null;
+          // REGRA DE SEGURANÇA: Check-out antecipado SÓ é permitido com solicitação da família aprovada por Professor, Coordenador ou Diretor!
+          if (tipo === 'checkout_antecipado') {
+            const rowPais = await db.queryOne('SELECT value FROM app_state WHERE `key` = ?', [SAIDAS_PAIS_KEY]);
+            const listaPais = rowPais && rowPais.value ? JSON.parse(rowPais.value) : [];
+            const nomeNorm = alunoNome.toLowerCase();
+
+            const pedidoIdx = listaPais.findIndex(p => {
+              const matchStatus = p.status === 'autorizada' || p.status === 'liberada';
+              if (!matchStatus) return false;
+              if (protocoloInformado && String(p.protocolo || '').toUpperCase() === protocoloInformado) return true;
+              const pNome = String(p.alunoNome || '').trim().toLowerCase();
+              const matchNome = pNome === nomeNorm || pNome.includes(nomeNorm) || nomeNorm.includes(pNome);
+              return matchNome && (!p.dataSaida || p.dataSaida === data);
+            });
+
+            if (pedidoIdx === -1) {
+              res.writeHead(403, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({
+                error: 'Check-out antecipado bloqueado: exige solicitação formal da família aprovada pelo Professor da Turma, Coordenador ou Diretor.'
+              }));
+              return;
+            }
+
+            const pedido = listaPais[pedidoIdx];
+            aprovacaoInfo = {
+              protocolo: pedido.protocolo,
+              responsavelFamilia: `${pedido.responsavelNome} (${pedido.parentesco || 'Responsável'})`,
+              aprovadoPor: pedido.avaliadoPor || 'Aprovação Escolar',
+              aprovadoCargo: pedido.avaliadoCargo || 'Professor / Coordenação / Direção',
+              motivo: `${pedido.motivoCategoria || 'Motivo'}: ${pedido.motivoDetalhes || ''}`.trim()
+            };
+
+            // Atualiza status da solicitação da família para 'liberada' com timestamp exato do check-out!
+            if (pedido.status === 'autorizada') {
+              listaPais[pedidoIdx] = {
+                ...pedido,
+                status: 'liberada',
+                liberadoEm: new Date().toISOString()
+              };
+              await db.execute('REPLACE INTO app_state (`key`, value) VALUES (?, ?)', [SAIDAS_PAIS_KEY, JSON.stringify(listaPais)]);
+            }
+          }
+
+          const lista = await carregarCheckins();
+          const agoraISO = new Date().toISOString();
+          const idxExist = lista.findIndex(x =>
+            x.data === data &&
+            String(x.classId || '') === classId &&
+            (alunoId ? String(x.alunoId) === alunoId : String(x.alunoNome || '').toLowerCase() === alunoNome.toLowerCase())
+          );
+
+          const registro = idxExist >= 0 ? { ...lista[idxExist] } : {
+            id: `CHK-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+            data,
+            classId,
+            alunoId,
+            alunoNome,
+            marcos: {}
+          };
+
+          if (!registro.marcos) registro.marcos = {};
+          registro.marcos[tipo] = {
+            horaISO: agoraISO,
+            origem,
+            registradoPor: sanitizeInputMIGAE(String(body.registradoPor || alunoNome)),
+            ...(aprovacaoInfo ? aprovacaoInfo : {})
+          };
+          registro.atualizadoEm = agoraISO;
+
+          if (idxExist >= 0) lista[idxExist] = registro;
+          else lista.unshift(registro);
+
+          await db.execute('REPLACE INTO app_state (`key`, value) VALUES (?, ?)', [CHECKIN_KEY, JSON.stringify(lista)]);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(registro));
+        } catch (e) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Erro ao registrar check-in/check-out', details: e.message }));
+        }
+        return;
+      }
     }
 
     // --- CURSOS SENAI ---

@@ -2064,6 +2064,11 @@
       <!-- Student Individual Card View -->
       <div id="studentReportCard" class="space-y-6">
         
+        <!-- Card de Check-in Diário (Início Aula, Intervalo, Almoço) & Check-out Antecipado Aprovado -->
+        <div id="cardCheckinPortalAluno" class="no-print bg-white border-2 border-[#004789]/30 rounded-2xl p-5 shadow-sm space-y-4">
+          <!-- Renderizado dinamicamente via renderizarCardCheckinPortalAluno(student) -->
+        </div>
+
         <!-- Header Summary Card -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm relative overflow-hidden">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -2828,6 +2833,9 @@
         <button type="button" data-subtab="todos" onclick="selecionarSubPainelSaidas('todos')" class="saidas-subnav-btn bg-slate-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
           <i class="fa-solid fa-layer-group"></i> Visão Completa
         </button>
+        <button type="button" data-subtab="checkin" onclick="selecionarSubPainelSaidas('checkin')" class="saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-fingerprint text-[#004789]"></i> Check-in / Check-out
+        </button>
         <button type="button" data-subtab="pais" onclick="selecionarSubPainelSaidas('pais')" class="saidas-subnav-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
           <i class="fa-solid fa-user-shield text-emerald-600"></i> Solicitações de Pais
           <span id="badgeSaidasAntecipadasPendentes" class="hidden bg-rose-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none">0</span>
@@ -2862,6 +2870,54 @@
       </div>
 
       <!-- ========================================================================= -->
+      <!-- CHECK-IN DIÁRIO (INÍCIO, INTERVALO, ALMOÇO) & CHECK-OUT ANTECIPADO       -->
+      <!-- ========================================================================= -->
+      <div id="painelCheckinDiarioTurma" data-saidas-panel="checkin" class="bg-white border-2 border-[#004789]/30 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-[#004789] font-extrabold text-[11px] uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-fingerprint"></i> Controle de Presença por Marcos do Dia — SESI / SENAI-SP
+            </div>
+            <h3 class="font-display font-extrabold text-slate-900 text-base">Check-in (Início, Intervalo e Almoço) & Check-out Antecipado</h3>
+            <p class="text-xs text-slate-500 mt-0.5">O estudante registra <strong>Início da Aula</strong>, <strong>Volta do Intervalo</strong> e <strong>Volta do Almoço</strong>. O <strong>Check-out Antecipado</strong> exige solicitação formal da família aprovada pelo <strong>Professor, Coordenador ou Diretor</strong>.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <input type="date" id="filtroCheckinData" onchange="carregarCheckinsServidor()" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800">
+            <input type="text" id="filtroCheckinBusca" oninput="renderizarPainelCheckinDiario()" placeholder="Filtrar estudante..." class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-medium w-40">
+            <button type="button" onclick="abrirModoTotemSala('checkin')" class="bg-[#004789] hover:bg-[#002F5F] text-white px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+              <i class="fa-solid fa-tablet-screen-button text-amber-200"></i> Totem Check-in
+            </button>
+            <button type="button" onclick="exportarCheckinsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+              <i class="fa-solid fa-file-csv"></i> CSV Check-in
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPIs de Check-in / Check-out do Dia -->
+        <div id="checkinDiarioKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Tabela de Check-in / Check-out da Turma -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[420px] overflow-y-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 z-10 bg-slate-900 text-white font-bold text-[11px]">
+              <tr>
+                <th class="py-2.5 px-3">Estudante</th>
+                <th class="py-2.5 px-2.5 text-center">🌅 Início da Aula</th>
+                <th class="py-2.5 px-2.5 text-center">☕ Volta Intervalo</th>
+                <th class="py-2.5 px-2.5 text-center">🍽️ Volta Almoço</th>
+                <th class="py-2.5 px-3">🚪 Check-out Antecipado (Família + Aprovação)</th>
+              </tr>
+            </thead>
+            <tbody id="checkinDiarioTabelaBody" class="divide-y divide-slate-100 bg-white">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
       <!-- SOLICITAÇÕES DE SAÍDA ANTECIPADA — PAIS / RESPONSÁVEIS LEGAIS (MENOR)     -->
       <!-- ========================================================================= -->
       <div id="painelSaidasAntecipadasPais" data-saidas-panel="pais" class="bg-white border-2 border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
@@ -2871,9 +2927,14 @@
               <i class="fa-solid fa-user-shield"></i> Portal do Responsável Legal — Menor de Idade
             </div>
             <h3 class="font-display font-extrabold text-slate-900 text-base">Solicitações de Saída Antecipada Enviadas pelos Pais</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Pedidos formais com motivo, documento do responsável e termo legal. Ao clicar em <strong>Liberar Saída</strong>, o tempo antecipado entra automaticamente no Dashboard e no Relatório por Responsável.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Ao <strong>Autorizar</strong> (como Professor, Coordenador ou Diretor), o <strong>Check-out Antecipado</strong> é destravado para o aluno no Totem e no Portal. Em <strong>Liberar Saída Agora</strong>, o check-out é efetivado na hora.</p>
           </div>
           <div class="no-print flex flex-wrap items-center gap-2">
+            <select id="selectCargoAprovadorEscola" class="bg-[#EBF3FA] border border-[#004789]/40 rounded-xl px-2.5 py-1.5 text-xs text-[#002F5F] font-extrabold focus:outline-none" title="Cargo que assina a aprovação do Check-out Antecipado">
+              <option value="Professor da Turma">Aprovar como: Professor da Turma</option>
+              <option value="Coordenador">Aprovar como: Coordenador</option>
+              <option value="Diretor">Aprovar como: Diretor</option>
+            </select>
             <select id="filtroSaidasAntecipadasStatus" onchange="renderizarPainelSaidasAntecipadasPais()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="todas">Todos os Status</option>
               <option value="pendente">⏳ Pendentes</option>
@@ -6055,27 +6116,37 @@
           <p class="text-xs text-slate-400" id="totemTurmaInfo">Turma / Unidade Curricular</p>
         </div>
       </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+          <button type="button" id="totemTabBtn-checkin" onclick="totemAlternarModo('checkin')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#004789] text-white transition cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-fingerprint"></i> Check-in / Check-out
+          </button>
+          <button type="button" id="totemTabBtn-saidas" onclick="totemAlternarModo('saidas')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-person-walking-arrow-right"></i> Saídas Temporárias
+          </button>
+        </div>
+      </div>
       <div class="flex items-center gap-4">
         <div class="text-right">
           <div id="totemHoraLive" class="font-mono text-2xl font-black text-amber-300 leading-tight">--:--:--</div>
           <div id="totemDataLive" class="text-[11px] text-slate-400 font-medium">--/--/----</div>
         </div>
-        <button type="button" onclick="fecharModoTotemSala()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-700" title="Sair do modo totem (Apenas Professor)">
+        <button type="button" onclick="fecharModoTotemSala()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-700 cursor-pointer" title="Sair do modo totem (Apenas Professor)">
           <i class="fa-solid fa-right-from-bracket"></i> Sair do Kiosk
         </button>
       </div>
     </div>
 
-    <!-- Conteúdo Principal Kiosk (Grid Dividida: Registrar Saída vs Quem Está Fora) -->
+    <!-- Conteúdo Principal Kiosk (Grid Dividida: Estudante à esquerda | Ações Check-in ou Saída à direita) -->
     <div class="flex-grow p-4 md:p-6 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Coluna Esquerda: Novo Registro de Saída (Touch-friendly para o estudante) -->
+      <!-- Coluna Esquerda: Seleção de Estudante (Touch-friendly) + Passo 2 de Saídas -->
       <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col overflow-hidden shadow-2xl">
         <div class="flex items-center justify-between mb-3 flex-shrink-0">
           <div>
-            <span class="text-xs uppercase font-extrabold text-emerald-400 tracking-wider">Passo 1 de 2</span>
-            <h3 class="text-lg font-black text-white">Vou Sair da Sala</h3>
+            <span id="totemEsquerdaSubtitulo" class="text-xs uppercase font-extrabold text-emerald-400 tracking-wider">Passo 1 de 2</span>
+            <h3 id="totemEsquerdaTitulo" class="text-lg font-black text-white">Selecione seu Nome</h3>
           </div>
-          <span class="text-xs text-slate-400">Toque no seu nome e no motivo</span>
+          <span id="totemEsquerdaDica" class="text-xs text-slate-400">Toque no seu nome na lista</span>
         </div>
 
         <!-- Barra de Busca Rápida de Estudante -->
@@ -6085,14 +6156,14 @@
         </div>
 
         <!-- Grade de Estudantes (Touch Cards Grandes) -->
-        <div class="flex-grow overflow-y-auto pr-1 mb-4">
+        <div class="flex-grow overflow-y-auto pr-1 mb-3">
           <div id="totemGradeAlunos" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <!-- Renderizado via JS -->
           </div>
         </div>
 
-        <!-- Passo 2: Seleção de Categoria / Motivo da Saída -->
-        <div class="border-t border-slate-800 pt-3 flex-shrink-0">
+        <!-- Passo 2: Seleção de Categoria / Motivo da Saída (Visível apenas no modo Saídas Temporárias) -->
+        <div id="totemPasso2SaidasBox" class="border-t border-slate-800 pt-3 flex-shrink-0">
           <span class="text-[11px] uppercase font-bold text-slate-400 block mb-2">Passo 2: Qual o motivo da saída?</span>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button type="button" onclick="totemSelecionarCategoria('banheiro')" id="totemBtnCat-banheiro" class="totem-cat-btn p-3 rounded-2xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-left transition flex flex-col gap-1 cursor-pointer">
@@ -6143,8 +6214,21 @@
         </div>
       </div>
 
-      <!-- Coluna Direita: Alunos Fora da Sala com Cronômetro Ao Vivo e Botão JÁ VOLTEI -->
-      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col overflow-hidden shadow-2xl">
+      <!-- Coluna Direita: Painel Check-in/Check-out OU Alunos Fora da Sala -->
+      <div id="totemColunaCheckinLive" class="hidden lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between mb-3 flex-shrink-0">
+          <div>
+            <span class="text-xs uppercase font-extrabold text-sky-400 tracking-wider">Passo 2 de 2 • Presença Diária</span>
+            <h3 class="text-lg font-black text-white">Check-in & Check-out</h3>
+          </div>
+          <span class="text-[11px] text-slate-400">Início • Intervalo • Almoço</span>
+        </div>
+        <div id="totemPainelAcoesCheckin" class="flex-grow overflow-y-auto space-y-3 pr-1">
+          <!-- Renderizado via totemRenderizarPainelCheckin() -->
+        </div>
+      </div>
+
+      <div id="totemColunaSaidasLive" class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col overflow-hidden shadow-2xl">
         <div class="flex items-center justify-between mb-3 flex-shrink-0">
           <div>
             <span class="text-xs uppercase font-extrabold text-amber-400 tracking-wider">Ao Vivo na Sala</span>
@@ -11946,6 +12030,10 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         `;
         container.appendChild(div);
       });
+
+      if (typeof renderizarCardCheckinPortalAluno === 'function') {
+        renderizarCardCheckinPortalAluno(student);
+      }
     }
 
     function copyClassroomFeedback() {
@@ -22329,7 +22417,9 @@ Instruções do Sistema:
       return `${h}h ${restoM}min`;
     }
 
-    function abrirModoTotemSala() {
+    let totemModoAtual = 'saidas';
+
+    function abrirModoTotemSala(modoInicial = 'saidas') {
       const modal = document.getElementById('modalModoTotemSala');
       if (!modal) return;
       const cls = getActiveClass();
@@ -22341,10 +22431,14 @@ Instruções do Sistema:
       totemAlunoSelecionadoId = null;
       totemCategoriaSelecionada = null;
       totemResetarPassos();
-      totemRenderizarGradeAlunos();
+      totemAlternarModo(modoInicial === 'checkin' ? 'checkin' : 'saidas');
       totemRenderizarListaAusentes();
 
       modal.classList.remove('hidden');
+
+      // Atualiza dados do servidor (check-ins e aprovações da família) em tempo real
+      if (typeof carregarCheckinsServidor === 'function') carregarCheckinsServidor();
+      if (typeof carregarSaidasAntecipadasServidor === 'function') carregarSaidasAntecipadasServidor();
 
       // Tenta tela cheia se permitido
       try {
@@ -22352,6 +22446,41 @@ Instruções do Sistema:
           document.documentElement.requestFullscreen().catch(() => {});
         }
       } catch (e) {}
+    }
+
+    function totemAlternarModo(modo) {
+      totemModoAtual = (modo === 'checkin') ? 'checkin' : 'saidas';
+      const btnCheckin = document.getElementById('totemTabBtn-checkin');
+      const btnSaidas = document.getElementById('totemTabBtn-saidas');
+      const boxSaidasPasso2 = document.getElementById('totemPasso2SaidasBox');
+      const colCheckin = document.getElementById('totemColunaCheckinLive');
+      const colSaidas = document.getElementById('totemColunaSaidasLive');
+      const subEl = document.getElementById('totemEsquerdaSubtitulo');
+      const titEl = document.getElementById('totemEsquerdaTitulo');
+      const dicaEl = document.getElementById('totemEsquerdaDica');
+
+      if (btnCheckin && btnSaidas) {
+        if (totemModoAtual === 'checkin') {
+          btnCheckin.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#004789] text-white transition cursor-pointer flex items-center gap-1.5';
+          btnSaidas.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5';
+        } else {
+          btnCheckin.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5';
+          btnSaidas.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition cursor-pointer flex items-center gap-1.5';
+        }
+      }
+
+      if (boxSaidasPasso2) boxSaidasPasso2.classList.toggle('hidden', totemModoAtual === 'checkin');
+      if (colCheckin) colCheckin.classList.toggle('hidden', totemModoAtual !== 'checkin');
+      if (colSaidas) colSaidas.classList.toggle('hidden', totemModoAtual === 'checkin');
+
+      if (subEl) subEl.textContent = totemModoAtual === 'checkin' ? 'Passo 1 de 2 • Check-in Diário' : 'Passo 1 de 2';
+      if (titEl) titEl.textContent = totemModoAtual === 'checkin' ? 'Toque no seu Nome para Check-in / Check-out' : 'Selecione seu Nome';
+      if (dicaEl) dicaEl.textContent = totemModoAtual === 'checkin' ? 'Início • Intervalo • Almoço • Saída Aprovada' : 'Toque no seu nome na lista';
+
+      totemRenderizarGradeAlunos(document.getElementById('totemBuscaAluno')?.value || '');
+      if (totemModoAtual === 'checkin' && typeof totemRenderizarPainelCheckin === 'function') {
+        totemRenderizarPainelCheckin();
+      }
     }
 
     function fecharModoTotemSala() {
@@ -22405,23 +22534,43 @@ Instruções do Sistema:
         return;
       }
 
+      const hojeISO = typeof obterDataHojeISO === 'function' ? obterDataHojeISO() : new Date().toISOString().slice(0, 10);
+
       container.innerHTML = alunosFiltrados.map(s => {
-        const jaEstaFora = ausentesIds.has(String(s.id));
+        const jaEstaFora = totemModoAtual !== 'checkin' && ausentesIds.has(String(s.id));
         const selecionado = String(totemAlunoSelecionadoId) === String(s.id);
+        const regDia = (totemModoAtual === 'checkin' && typeof buscarRegistroCheckinDia === 'function')
+          ? buscarRegistroCheckinDia(s.id, s.name, hojeISO)
+          : null;
+        const m = (regDia && regDia.marcos) ? regDia.marcos : {};
+        const pedidoFam = (totemModoAtual === 'checkin' && typeof buscarPedidoFamiliaParaCheckin === 'function')
+          ? buscarPedidoFamiliaParaCheckin(s.name, hojeISO)
+          : null;
 
         let classesCard = 'p-3 rounded-2xl border text-left transition relative cursor-pointer flex flex-col justify-between min-h-[76px] ';
         if (jaEstaFora) {
           classesCard += 'bg-slate-900/60 border-amber-500/50 opacity-60 cursor-not-allowed';
         } else if (selecionado) {
-          classesCard += 'bg-emerald-950/70 border-emerald-500 ring-2 ring-emerald-500 shadow-lg';
+          classesCard += totemModoAtual === 'checkin'
+            ? 'bg-[#002F5F]/80 border-sky-400 ring-2 ring-sky-400 shadow-lg'
+            : 'bg-emerald-950/70 border-emerald-500 ring-2 ring-emerald-500 shadow-lg';
         } else {
           classesCard += 'bg-slate-800/80 border-slate-700/80 hover:border-slate-600 hover:bg-slate-800';
         }
 
+        const badgesCheckin = totemModoAtual === 'checkin'
+          ? `<div class="flex flex-wrap items-center gap-1 mt-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${m.inicio_aula ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}" title="Início da Aula">🌅${m.inicio_aula ? '✓' : ''}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${m.volta_intervalo ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}" title="Volta do Intervalo">☕${m.volta_intervalo ? '✓' : ''}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${m.volta_almoco ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}" title="Volta do Almoço">🍽️${m.volta_almoco ? '✓' : ''}</span>
+              ${m.checkout_antecipado ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-[#E30613]/30 text-red-200 border border-red-400/50" title="Check-out Antecipado Realizado">🚪✓</span>' : (pedidoFam && pedidoFam.status === 'autorizada' ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/50 animate-pulse" title="Check-out Aprovado">🚪 OK</span>' : '')}
+            </div>`
+          : '';
+
         return `
           <button type="button" ${jaEstaFora ? 'disabled' : `onclick="totemSelecionarAluno('${s.id}')"`} class="${classesCard}">
             <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-full ${selecionado ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'} font-black text-xs flex items-center justify-center flex-shrink-0">
+              <div class="w-7 h-7 rounded-full ${selecionado ? (totemModoAtual === 'checkin' ? 'bg-[#004789] text-white' : 'bg-emerald-500 text-white') : 'bg-slate-700 text-slate-300'} font-black text-xs flex items-center justify-center flex-shrink-0">
                 ${s.name.substring(0, 1)}
               </div>
               <div class="truncate">
@@ -22431,7 +22580,8 @@ Instruções do Sistema:
                 </span>
               </div>
             </div>
-            ${selecionado ? '<span class="text-[9px] font-black text-emerald-400 uppercase mt-1 flex items-center gap-1"><i class="fa-solid fa-check"></i> Selecionado</span>' : ''}
+            ${badgesCheckin}
+            ${selecionado ? `<span class="text-[9px] font-black ${totemModoAtual === 'checkin' ? 'text-sky-300' : 'text-emerald-400'} uppercase mt-1 flex items-center gap-1"><i class="fa-solid fa-check"></i> Selecionado</span>` : ''}
           </button>
         `;
       }).join('');
@@ -22440,7 +22590,11 @@ Instruções do Sistema:
     function totemSelecionarAluno(alunoId) {
       totemAlunoSelecionadoId = alunoId;
       totemRenderizarGradeAlunos(document.getElementById('totemBuscaAluno')?.value || '');
-      totemChecarProntoParaRegistrar();
+      if (totemModoAtual === 'checkin' && typeof totemRenderizarPainelCheckin === 'function') {
+        totemRenderizarPainelCheckin();
+      } else {
+        totemChecarProntoParaRegistrar();
+      }
     }
 
     function totemSelecionarCategoria(catKey) {
@@ -23549,7 +23703,8 @@ Instruções do Sistema:
         }
       }
 
-      // 3. Solicitações de Pais + Dashboard de Horas Fora por Estudante + Relatório por Responsável
+      // 3. Check-in Diário + Solicitações de Pais + Dashboard de Horas Fora por Estudante + Relatório por Responsável
+      if (typeof renderizarPainelCheckinDiario === 'function') renderizarPainelCheckinDiario();
       renderizarPainelSaidasAntecipadasPais();
       renderizarDashboardHorasForaPorAluno(todasSaidas);
       renderizarRelatorioPorResponsavel(todasSaidas);
@@ -23892,9 +24047,9 @@ Instruções do Sistema:
       }
 
       const statusConfig = {
-        pendente: { cls: 'bg-amber-100 text-amber-900 border-amber-300', texto: '⏳ Aguardando Análise da Escola' },
-        autorizada: { cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', texto: '✅ Autorizada pela Escola (Pronto p/ Liberação)' },
-        liberada: { cls: 'bg-indigo-100 text-indigo-900 border-indigo-300', texto: '🚪 Saída Antecipada Liberada' },
+        pendente: { cls: 'bg-amber-100 text-amber-900 border-amber-300', texto: '⏳ Aguardando Aprovação (Professor, Coordenador ou Diretor)' },
+        autorizada: { cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', texto: '✅ Aprovada pela Escola (Check-out Antecipado Destravado)' },
+        liberada: { cls: 'bg-[#EBF3FA] text-[#002F5F] border-[#004789]/40', texto: '🚪 Check-out Antecipado Concluído' },
         recusada: { cls: 'bg-rose-100 text-rose-900 border-rose-300', texto: '❌ Solicitação Recusada' }
       }[item.status] || { cls: 'bg-slate-100 text-slate-800 border-slate-200', texto: item.status };
 
@@ -23913,7 +24068,7 @@ Instruções do Sistema:
           <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
             <strong>Motivo informado:</strong> ${escaparHtmlSaida(item.motivoCategoria)} — ${escaparHtmlSaida(item.motivoDetalhes)}
           </div>
-          ${item.avaliadoPor ? `<div class="text-[11px] text-slate-600"><strong>Avaliado por:</strong> ${escaparHtmlSaida(item.avaliadoPor)}${item.avaliadoEm ? ` em ${new Date(item.avaliadoEm).toLocaleString('pt-BR')}` : ''}${item.observacaoEscola ? `<br><strong>Observação da Escola:</strong> ${escaparHtmlSaida(item.observacaoEscola)}` : ''}</div>` : ''}
+          ${item.avaliadoPor ? `<div class="text-[11px] text-slate-600"><strong>Avaliado por:</strong> ${escaparHtmlSaida(item.avaliadoPor)}${item.avaliadoCargo ? ` <span class="px-1.5 py-0.5 rounded bg-[#EBF3FA] text-[#002F5F] font-bold">${escaparHtmlSaida(item.avaliadoCargo)}</span>` : ''}${item.avaliadoEm ? ` em ${new Date(item.avaliadoEm).toLocaleString('pt-BR')}` : ''}${item.observacaoEscola ? `<br><strong>Observação da Escola:</strong> ${escaparHtmlSaida(item.observacaoEscola)}` : ''}</div>` : ''}
         </div>
       `;
     }
@@ -23929,9 +24084,35 @@ Instruções do Sistema:
         }
       } catch (_) {}
       renderizarPainelSaidasAntecipadasPais();
+      if (typeof renderizarPainelCheckinDiario === 'function') renderizarPainelCheckinDiario();
+      if (typeof totemRenderizarPainelCheckin === 'function' && totemModoAtual === 'checkin') {
+        totemRenderizarGradeAlunos(document.getElementById('totemBuscaAluno')?.value || '');
+        totemRenderizarPainelCheckin();
+      }
+      if (typeof atualizarCardCheckinPortalAlunoAtivo === 'function') atualizarCardCheckinPortalAlunoAtivo();
       if (mostrarFeedback) {
         const qtd = (appData.saidasAntecipadas || []).filter(x => x.status === 'pendente').length;
         alert(`🔄 Solicitações atualizadas! ${qtd} solicitação(ões) pendente(s) de análise.`);
+      }
+    }
+
+    function obterCargoAprovadorAtual() {
+      const sel = document.getElementById('selectCargoAprovadorEscola');
+      if (sel && sel.value) return sel.value;
+      if (currentUser && currentUser.role === 'ADMIN') return 'Coordenador';
+      if (currentUser && currentUser.role === 'GESTAO') return 'Diretor';
+      return 'Professor da Turma';
+    }
+
+    function sincronizarCargoAprovadorPorPerfil() {
+      const sel = document.getElementById('selectCargoAprovadorEscola');
+      if (!sel || sel.dataset.userEdited === '1') return;
+      if (currentUser && currentUser.role === 'ADMIN') sel.value = 'Coordenador';
+      else if (currentUser && currentUser.role === 'GESTAO') sel.value = 'Diretor';
+      else sel.value = 'Professor da Turma';
+      if (!sel.dataset.listenerAttached) {
+        sel.dataset.listenerAttached = '1';
+        sel.addEventListener('change', () => { sel.dataset.userEdited = '1'; });
       }
     }
 
@@ -23952,6 +24133,7 @@ Instruções do Sistema:
       }
 
       if (!container) return;
+      sincronizarCargoAprovadorPorPerfil();
       const filtroStatus = document.getElementById('filtroSaidasAntecipadasStatus')?.value || 'todas';
       const filtradas = filtroStatus === 'todas' ? listaEscopo : listaEscopo.filter(x => x.status === filtroStatus);
 
@@ -23998,7 +24180,7 @@ Instruções do Sistema:
               <div class="bg-white border border-slate-200/90 rounded-lg px-3 py-2 text-slate-700">
                 <strong class="text-slate-900">Motivo (${escaparHtmlSaida(item.motivoCategoria)}):</strong> ${escaparHtmlSaida(item.motivoDetalhes)}
               </div>
-              ${item.avaliadoPor ? `<div class="text-[10px] text-slate-500">Avaliado por <strong>${escaparHtmlSaida(item.avaliadoPor)}</strong>${item.observacaoEscola ? ` • Obs.: ${escaparHtmlSaida(item.observacaoEscola)}` : ''} • Hash: <span class="font-mono">${escaparHtmlSaida(item.hashAuditoria || 'OK')}</span></div>` : `<div class="text-[10px] text-slate-400">Termo legal aceito em ${new Date(item.criadoEm).toLocaleString('pt-BR')} • Hash Auditoria: <span class="font-mono">${escaparHtmlSaida(item.hashAuditoria || 'OK')}</span></div>`}
+              ${item.avaliadoPor ? `<div class="text-[10px] text-slate-600">Aprovado/Avaliado por <strong>${escaparHtmlSaida(item.avaliadoPor)}</strong>${item.avaliadoCargo ? ` <span class="px-1.5 py-0.5 rounded bg-[#EBF3FA] text-[#002F5F] font-extrabold">${escaparHtmlSaida(item.avaliadoCargo)}</span>` : ''}${item.observacaoEscola ? ` • Obs.: ${escaparHtmlSaida(item.observacaoEscola)}` : ''} • Hash: <span class="font-mono">${escaparHtmlSaida(item.hashAuditoria || 'OK')}</span></div>` : `<div class="text-[10px] text-slate-400">Termo legal aceito em ${new Date(item.criadoEm).toLocaleString('pt-BR')} • Hash Auditoria: <span class="font-mono">${escaparHtmlSaida(item.hashAuditoria || 'OK')}</span></div>`}
             </div>
             <div class="no-print flex flex-wrap lg:flex-col items-stretch gap-2 flex-shrink-0">
               ${item.status === 'pendente' ? `
@@ -24039,6 +24221,7 @@ Instruções do Sistema:
       }
 
       const avaliador = (currentUser && currentUser.name) || 'Coordenação / Docente SENAI';
+      const avaliadoCargo = obterCargoAprovadorAtual();
       let saidaSalaId = item.saidaSalaId || null;
 
       // Ao liberar a saída antecipada, registra automaticamente no Controle de Saídas (alimentando Dashboard + Relatório por Responsável!)
@@ -24066,7 +24249,7 @@ Instruções do Sistema:
           retorno: dtRetorno.toISOString(),
           duracaoMinutos: duracaoMin,
           origem: 'portal_responsavel',
-          observacoes: `Prot. ${item.protocolo} • ${item.motivoCategoria}: ${item.motivoDetalhes}`
+          observacoes: `Prot. ${item.protocolo} • Aprov. ${avaliador} (${avaliadoCargo}) • ${item.motivoCategoria}: ${item.motivoDetalhes}`
         });
       }
 
@@ -24078,6 +24261,7 @@ Instruções do Sistema:
             id: item.id,
             status: novoStatus,
             avaliadoPor: avaliador,
+            avaliadoCargo,
             observacaoEscola,
             saidaSalaId
           })
@@ -24085,22 +24269,656 @@ Instruções do Sistema:
         if (res.ok) {
           lista[idx] = await res.json();
         } else {
-          lista[idx] = { ...item, status: novoStatus, avaliadoPor: avaliador, avaliadoEm: new Date().toISOString(), observacaoEscola, saidaSalaId };
+          lista[idx] = { ...item, status: novoStatus, avaliadoPor: avaliador, avaliadoCargo, avaliadoEm: new Date().toISOString(), observacaoEscola, saidaSalaId };
         }
       } catch (_) {
-        lista[idx] = { ...item, status: novoStatus, avaliadoPor: avaliador, avaliadoEm: new Date().toISOString(), observacaoEscola, saidaSalaId };
+        lista[idx] = { ...item, status: novoStatus, avaliadoPor: avaliador, avaliadoCargo, avaliadoEm: new Date().toISOString(), observacaoEscola, saidaSalaId };
+      }
+
+      // Se a escola clicou direto em "Liberar Saída Agora", grava também o marco checkout_antecipado em /api/checkins
+      if (novoStatus === 'liberada') {
+        try {
+          const students = getActiveStudents();
+          const nomeNorm = (item.alunoNome || '').trim().toLowerCase();
+          const alunoMatch = students.find(st => st.name.toLowerCase() === nomeNorm)
+            || students.find(st => st.name.toLowerCase().includes(nomeNorm) || nomeNorm.includes(st.name.toLowerCase().split(' ')[0]));
+          await fetch('/api/checkins', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              alunoId: alunoMatch ? alunoMatch.id : '',
+              alunoNome: alunoMatch ? alunoMatch.name : item.alunoNome,
+              classId: item.classId || appData.activeClassId || '',
+              data: item.dataSaida || obterDataHojeISO(),
+              tipo: 'checkout_antecipado',
+              origem: 'aprovacao_escolar',
+              registradoPor: `${avaliador} (${avaliadoCargo})`,
+              protocolo: item.protocolo
+            })
+          });
+        } catch (_) {}
       }
 
       saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+
+      if (typeof carregarCheckinsServidor === 'function') await carregarCheckinsServidor();
+      renderizarPainelSaidasSala();
+      if (typeof atualizarCardCheckinPortalAlunoAtivo === 'function') atualizarCardCheckinPortalAlunoAtivo();
+      const msgStatus = novoStatus === 'liberada'
+        ? `🚪 Check-out antecipado de ${item.alunoNome} liberado por ${avaliador} (${avaliadoCargo}) e contabilizado no Dashboard de Horas Fora e no Relatório por Responsável (${item.responsavelNome})!`
+        : (novoStatus === 'autorizada' ? `✅ Solicitação ${item.protocolo} autorizada por ${avaliador} (${avaliadoCargo})! O botão de Check-out Antecipado foi DESTRAVADO para ${item.alunoNome} no Totem e no Portal do Aluno.` : `❌ Solicitação ${item.protocolo} marcada como recusada.`);
+      alert(msgStatus);
+    }
+
+    // =========================================================================
+    // MÓDULO: CHECK-IN DIÁRIO (INÍCIO, INTERVALO, ALMOÇO) & CHECK-OUT ANTECIPADO
+    // Regra de Segurança: Check-out antecipado exige solicitação da família +
+    // aprovação oficial do Professor da Turma, Coordenador ou Diretor.
+    // =========================================================================
+    const MARCOS_CHECKIN_META = {
+      inicio_aula: { label: 'Início da Aula', curto: 'Início', icone: '🌅', corBtn: 'bg-[#004789] hover:bg-[#002F5F] text-white' },
+      volta_intervalo: { label: 'Volta do Intervalo', curto: 'Intervalo', icone: '☕', corBtn: 'bg-[#004789] hover:bg-[#002F5F] text-white' },
+      volta_almoco: { label: 'Volta do Almoço', curto: 'Almoço', icone: '🍽️', corBtn: 'bg-[#004789] hover:bg-[#002F5F] text-white' },
+      checkout_antecipado: { label: 'Check-out Antecipado', curto: 'Check-out', icone: '🚪', corBtn: 'bg-[#E30613] hover:bg-[#B8000F] text-white' }
+    };
+
+    function obterDataHojeISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const dia = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${dia}`;
+    }
+
+    function formatarHoraCheckin(isoStr) {
+      if (!isoStr) return '—';
       try {
-        await fetch('/api/app-state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appData) });
+        return new Date(isoStr).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      } catch (_) {
+        return '—';
+      }
+    }
+
+    function normalizarTextoCheckin(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    }
+
+    function buscarRegistroCheckinDia(alunoId, alunoNome, dataISO = obterDataHojeISO()) {
+      const lista = Array.isArray(appData.checkinsDiarios) ? appData.checkinsDiarios : [];
+      const classIdAtiva = String(appData.activeClassId || '');
+      const nomeNorm = normalizarTextoCheckin(alunoNome);
+      return lista.find(r => {
+        if (r.data !== dataISO) return false;
+        if (r.classId && classIdAtiva && String(r.classId) !== classIdAtiva) return false;
+        if (alunoId != null && String(r.alunoId || '') === String(alunoId)) return true;
+        return normalizarTextoCheckin(r.alunoNome) === nomeNorm;
+      }) || null;
+    }
+
+    function buscarPedidoFamiliaParaCheckin(alunoNome, dataISO = obterDataHojeISO()) {
+      const lista = Array.isArray(appData.saidasAntecipadas) ? appData.saidasAntecipadas : [];
+      const nomeNorm = normalizarTextoCheckin(alunoNome);
+      if (!nomeNorm) return null;
+
+      const candidatos = lista.filter(p => {
+        const pNome = normalizarTextoCheckin(p.alunoNome);
+        const matchNome = pNome === nomeNorm || pNome.includes(nomeNorm) || nomeNorm.includes(pNome);
+        if (!matchNome) return false;
+        return !p.dataSaida || p.dataSaida === dataISO;
+      });
+      if (candidatos.length === 0) return null;
+
+      const ordem = { autorizada: 0, liberada: 1, pendente: 2, recusada: 3 };
+      candidatos.sort((a, b) => (ordem[a.status] ?? 9) - (ordem[b.status] ?? 9));
+      return candidatos[0];
+    }
+
+    async function carregarCheckinsServidor(dataOverride = '') {
+      const inputData = document.getElementById('filtroCheckinData');
+      const dataISO = dataOverride || (inputData && inputData.value) || obterDataHojeISO();
+      if (inputData && !inputData.value) inputData.value = dataISO;
+
+      try {
+        const res = await fetch(`/api/checkins?data=${encodeURIComponent(dataISO)}`);
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows)) {
+            const outrosDias = (Array.isArray(appData.checkinsDiarios) ? appData.checkinsDiarios : []).filter(x => x.data !== dataISO);
+            appData.checkinsDiarios = [...rows, ...outrosDias];
+          }
+        }
       } catch (_) {}
 
-      renderizarPainelSaidasSala();
-      const msgStatus = novoStatus === 'liberada'
-        ? `🚪 Saída antecipada de ${item.alunoNome} liberada e contabilizada no Dashboard de Horas Fora e no Relatório por Responsável (${item.responsavelNome})!`
-        : (novoStatus === 'autorizada' ? `✅ Solicitação ${item.protocolo} autorizada! Pronto para liberação na portaria/sala.` : `❌ Solicitação ${item.protocolo} marcada como recusada.`);
-      alert(msgStatus);
+      renderizarPainelCheckinDiario();
+      if (totemModoAtual === 'checkin') {
+        totemRenderizarGradeAlunos(document.getElementById('totemBuscaAluno')?.value || '');
+        totemRenderizarPainelCheckin();
+      }
+      atualizarCardCheckinPortalAlunoAtivo();
+    }
+
+    function atualizarCardCheckinPortalAlunoAtivo() {
+      const card = document.getElementById('cardCheckinPortalAluno');
+      if (!card) return;
+      const sel = document.getElementById('relatorioAlunoSelect');
+      let student = null;
+      if (sel && sel.value) {
+        student = (appData.students || []).find(s => String(s.id) === String(sel.value));
+      } else if (currentUser && currentUser.role === 'STUDENT') {
+        student = (appData.students || []).find(s => String(s.id) === String(currentUser.id));
+      }
+      if (student) renderizarCardCheckinPortalAluno(student);
+    }
+
+    async function registrarCheckinOuCheckout(alunoId, alunoNome, tipo, origem = 'totem_kiosk', dataOverride = '') {
+      const dataISO = dataOverride || obterDataHojeISO();
+      const meta = MARCOS_CHECKIN_META[tipo] || { label: tipo, icone: '✅' };
+      let protocolo = '';
+      let pedidoAprovado = null;
+
+      // Trava 1 (Frontend): Check-out antecipado só com solicitação da família + aprovação escolar
+      if (tipo === 'checkout_antecipado') {
+        pedidoAprovado = buscarPedidoFamiliaParaCheckin(alunoNome, dataISO);
+        if (!pedidoAprovado) {
+          alert(`🔒 Check-out antecipado BLOQUEADO para ${alunoNome}.\n\nPara sair mais cedo, a família (responsável legal) precisa enviar a solicitação pelo Portal do Responsável e aguardar a aprovação do Professor da Turma, Coordenador ou Diretor.`);
+          return false;
+        }
+        if (pedidoAprovado.status === 'pendente') {
+          alert(`⏳ Check-out antecipado ainda AGUARDANDO APROVAÇÃO.\n\nA solicitação da família (${pedidoAprovado.protocolo} — ${pedidoAprovado.responsavelNome}) já foi recebida, mas precisa ser APROVADA pelo Professor da Turma, Coordenador ou Diretor antes do check-out.`);
+          return false;
+        }
+        if (pedidoAprovado.status === 'recusada') {
+          alert(`❌ Check-out antecipado BLOQUEADO.\n\nA solicitação ${pedidoAprovado.protocolo} foi recusada pela escola${pedidoAprovado.observacaoEscola ? ` (${pedidoAprovado.observacaoEscola})` : ''}.`);
+          return false;
+        }
+        protocolo = pedidoAprovado.protocolo || '';
+      }
+
+      const registradoPor = origem === 'painel_docente'
+        ? `${(currentUser && currentUser.name) || 'Docente'} (${obterCargoAprovadorAtual()})`
+        : alunoNome;
+
+      try {
+        const res = await fetch('/api/checkins', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            alunoId: alunoId != null ? String(alunoId) : '',
+            alunoNome,
+            classId: appData.activeClassId || '',
+            data: dataISO,
+            tipo,
+            origem,
+            registradoPor,
+            protocolo
+          })
+        });
+
+        const payload = await res.json();
+        if (!res.ok) {
+          alert(`🔒 ${payload.error || 'Não foi possível registrar o check-in/check-out.'}`);
+          return false;
+        }
+
+        if (!Array.isArray(appData.checkinsDiarios)) appData.checkinsDiarios = [];
+        const idx = appData.checkinsDiarios.findIndex(x => String(x.id) === String(payload.id) || (x.data === payload.data && String(x.alunoId || '') === String(payload.alunoId || '') && String(x.classId || '') === String(payload.classId || '')));
+        if (idx >= 0) appData.checkinsDiarios[idx] = payload;
+        else appData.checkinsDiarios.unshift(payload);
+
+        // Se concluiu Check-out Antecipado, sincroniza o protocolo da família para 'liberada' e lança no Dashboard de Horas Fora + Relatório por Responsável!
+        if (tipo === 'checkout_antecipado' && pedidoAprovado) {
+          pedidoAprovado.status = 'liberada';
+          pedidoAprovado.liberadoEm = new Date().toISOString();
+
+          if (!Array.isArray(appData.saidasSala)) appData.saidasSala = [];
+          const jaLancado = appData.saidasSala.some(s => String(s.observacoes || '').includes(pedidoAprovado.protocolo));
+          if (!jaLancado) {
+            const duracaoMin = Math.max(15, Number(pedidoAprovado.minutosAntecipados) || 90);
+            const dtSaida = new Date();
+            const dtRetorno = new Date(dtSaida.getTime() + duracaoMin * 60000);
+            appData.saidasSala.push({
+              id: `SANT-CHK-${Date.now()}`,
+              classId: pedidoAprovado.classId || appData.activeClassId,
+              alunoId: alunoId || null,
+              alunoNome,
+              categoria: 'saida_antecipada',
+              responsavelSaida: `${pedidoAprovado.responsavelNome} (${pedidoAprovado.parentesco || 'Responsável'})`,
+              ambienteExterno: `Check-out Antecipado (${origem === 'portal_aluno' ? 'Portal do Aluno' : 'Totem'}) — ${pedidoAprovado.formaRetirada || 'Retirada autorizada'}`,
+              saida: dtSaida.toISOString(),
+              retorno: dtRetorno.toISOString(),
+              duracaoMinutos: duracaoMin,
+              origem,
+              observacoes: `Prot. ${pedidoAprovado.protocolo} • Aprov. ${pedidoAprovado.avaliadoPor || 'Escola'} (${pedidoAprovado.avaliadoCargo || 'Aprovação Escolar'}) • ${pedidoAprovado.motivoCategoria}: ${pedidoAprovado.motivoDetalhes}`
+            });
+            saveStateToStorage();
+            if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+          }
+        }
+
+        if (typeof tocarSomNotificacaoTotem === 'function') tocarSomNotificacaoTotem('entrada');
+        renderizarPainelCheckinDiario();
+        renderizarPainelSaidasAntecipadasPais();
+        renderizarDashboardHorasForaPorAluno(obterSaidasTurmaAtiva());
+        renderizarRelatorioPorResponsavel(obterSaidasTurmaAtiva());
+        if (totemModoAtual === 'checkin') {
+          totemRenderizarGradeAlunos(document.getElementById('totemBuscaAluno')?.value || '');
+          totemRenderizarPainelCheckin();
+        }
+        atualizarCardCheckinPortalAlunoAtivo();
+
+        const horaTxt = formatarHoraCheckin(payload.marcos?.[tipo]?.horaISO);
+        if (origem !== 'painel_docente') {
+          const msgExtra = tipo === 'checkout_antecipado'
+            ? `\nProtocolo: ${protocolo}\nAprovado por: ${pedidoAprovado?.avaliadoPor || 'Escola'} (${pedidoAprovado?.avaliadoCargo || 'Aprovação Escolar'})`
+            : '';
+          alert(`${meta.icone} ${meta.label} confirmado para ${alunoNome} às ${horaTxt}!${msgExtra}`);
+        }
+        return true;
+      } catch (err) {
+        alert('Erro de comunicação ao registrar check-in/check-out: ' + err.message);
+        return false;
+      }
+    }
+
+    function totemRenderizarPainelCheckin() {
+      const box = document.getElementById('totemPainelAcoesCheckin');
+      if (!box) return;
+      const hojeISO = obterDataHojeISO();
+      const students = getActiveStudents();
+
+      if (!totemAlunoSelecionadoId) {
+        const regsHoje = (appData.checkinsDiarios || []).filter(r => r.data === hojeISO && (!r.classId || String(r.classId) === String(appData.activeClassId || '')));
+        const cIni = regsHoje.filter(r => r.marcos?.inicio_aula).length;
+        const cInt = regsHoje.filter(r => r.marcos?.volta_intervalo).length;
+        const cAlm = regsHoje.filter(r => r.marcos?.volta_almoco).length;
+        const cOut = regsHoje.filter(r => r.marcos?.checkout_antecipado).length;
+
+        box.innerHTML = `
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#004789]/30 border border-sky-500/40 text-sky-300 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-fingerprint"></i>
+            </div>
+            <h4 class="font-display font-black text-white text-base">Toque no seu Nome à Esquerda</h4>
+            <p class="text-xs text-slate-400">Selecione seu nome para registrar o <strong>Check-in</strong> (Início da Aula, Volta do Intervalo ou Volta do Almoço) ou realizar o <strong>Check-out Antecipado</strong> autorizado.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3">
+              <div class="text-lg font-black text-sky-300">${cIni}/${students.length}</div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase">🌅 Início da Aula</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3">
+              <div class="text-lg font-black text-emerald-300">${cInt}/${students.length}</div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase">☕ Volta Intervalo</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3">
+              <div class="text-lg font-black text-amber-300">${cAlm}/${students.length}</div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase">🍽️ Volta Almoço</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3">
+              <div class="text-lg font-black text-red-300">${cOut}</div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase">🚪 Check-out Antec.</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const student = students.find(s => String(s.id) === String(totemAlunoSelecionadoId));
+      if (!student) return;
+      const nomeJs = String(student.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const idJs = String(student.id).replace(/'/g, "\\'");
+      const reg = buscarRegistroCheckinDia(student.id, student.name, hojeISO);
+      const marcos = (reg && reg.marcos) ? reg.marcos : {};
+      const pedido = buscarPedidoFamiliaParaCheckin(student.name, hojeISO);
+
+      const renderBotaoMarco = (tipo, titulo, subtitulo, emoji) => {
+        const feito = marcos[tipo];
+        if (feito) {
+          return `
+            <div class="p-3.5 rounded-2xl bg-emerald-950/60 border-2 border-emerald-500/60 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${emoji}</span>
+                <div>
+                  <div class="font-display font-black text-emerald-200 text-sm">${titulo}</div>
+                  <div class="text-[11px] text-emerald-400 font-bold">Check-in registrado às ${formatarHoraCheckin(feito.horaISO)}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-xs font-black"><i class="fa-solid fa-check mr-1"></i>OK</span>
+            </div>
+          `;
+        }
+        return `
+          <button type="button" data-checkin-tipo="${tipo}" onclick="registrarCheckinOuCheckout('${idJs}', '${nomeJs}', '${tipo}', 'totem_kiosk')" class="w-full p-3.5 rounded-2xl bg-[#004789] hover:bg-[#0059AB] border border-sky-400/40 text-left flex items-center justify-between gap-3 transition cursor-pointer shadow-md">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${emoji}</span>
+              <div>
+                <div class="font-display font-black text-white text-sm">${titulo}</div>
+                <div class="text-[11px] text-sky-200">${subtitulo}</div>
+              </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-extrabold">CHECK-IN</span>
+          </button>
+        `;
+      };
+
+      let blocoCheckout = '';
+      if (marcos.checkout_antecipado) {
+        const co = marcos.checkout_antecipado;
+        blocoCheckout = `
+          <div class="p-4 rounded-2xl bg-[#002F5F]/70 border-2 border-sky-400/60 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-black text-white text-sm">🚪 Check-out Antecipado Concluído</span>
+              <span class="font-mono text-xs font-black text-sky-200 bg-sky-500/20 px-2 py-0.5 rounded-lg">${formatarHoraCheckin(co.horaISO)}</span>
+            </div>
+            <div class="text-[11px] text-sky-100">Protocolo: <strong class="font-mono">${escaparHtmlSaida(co.protocolo || '—')}</strong> • Família: ${escaparHtmlSaida(co.responsavelFamilia || '—')}</div>
+            <div class="text-[11px] text-emerald-300 font-bold">Aprovado por: ${escaparHtmlSaida(co.aprovadoPor || 'Escola')} (${escaparHtmlSaida(co.aprovadoCargo || 'Aprovação Escolar')})</div>
+          </div>
+        `;
+      } else if (pedido && (pedido.status === 'autorizada' || pedido.status === 'liberada')) {
+        blocoCheckout = `
+          <div class="p-4 rounded-2xl bg-red-950/50 border-2 border-[#E30613] space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mb-1">🔓 Aprovado pela Família e pela Escola</span>
+                <div class="font-display font-black text-white text-sm">Check-out Antecipado Liberado</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Solicitante: <strong>${escaparHtmlSaida(pedido.responsavelNome)}</strong> (${escaparHtmlSaida(pedido.parentesco)}) • Prot. <span class="font-mono">${escaparHtmlSaida(pedido.protocolo)}</span></div>
+                <div class="text-[11px] text-emerald-300 font-bold mt-0.5">Aprovado por: ${escaparHtmlSaida(pedido.avaliadoPor || 'Escola')} (${escaparHtmlSaida(pedido.avaliadoCargo || 'Professor / Coordenação / Direção')})</div>
+              </div>
+            </div>
+            <button type="button" id="totemBtnConfirmarCheckoutAntecipado" onclick="registrarCheckinOuCheckout('${idJs}', '${nomeJs}', 'checkout_antecipado', 'totem_kiosk')" class="w-full py-3.5 px-4 rounded-xl bg-[#E30613] hover:bg-[#B8000F] text-white font-display font-black text-sm tracking-wide transition cursor-pointer shadow-lg flex items-center justify-center gap-2">
+              <i class="fa-solid fa-door-open"></i> CONFIRMAR CHECK-OUT ANTECIPADO (IR EMBORA)
+            </button>
+          </div>
+        `;
+      } else if (pedido && pedido.status === 'pendente') {
+        blocoCheckout = `
+          <div class="p-4 rounded-2xl bg-amber-950/50 border border-amber-500/60 space-y-1.5">
+            <div class="font-display font-black text-amber-200 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-lock"></i> Check-out Antecipado — Aguardando Aprovação
+            </div>
+            <div class="text-[11px] text-amber-100">Solicitação da família recebida (<strong class="font-mono">${escaparHtmlSaida(pedido.protocolo)}</strong> — ${escaparHtmlSaida(pedido.responsavelNome)}).</div>
+            <div class="text-[11px] text-amber-300 font-bold">⏳ Aguardando aprovação do Professor da Turma, Coordenador ou Diretor.</div>
+          </div>
+        `;
+      } else {
+        blocoCheckout = `
+          <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-1.5">
+            <div class="font-display font-black text-slate-300 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-lock text-red-400"></i> Check-out Antecipado Bloqueado
+            </div>
+            <div class="text-[11px] text-slate-400">Para ir embora mais cedo, a <strong>família</strong> deve enviar a solicitação pelo Portal do Responsável e o <strong>Professor, Coordenador ou Diretor</strong> deve aprovar.</div>
+          </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div class="bg-slate-800 border border-sky-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-[#004789] text-white font-black text-sm flex items-center justify-center flex-shrink-0">
+              ${escaparHtmlSaida(student.name.substring(0, 2).toUpperCase())}
+            </div>
+            <div class="min-w-0">
+              <div class="font-display font-black text-white text-sm truncate">${escaparHtmlSaida(student.name)}</div>
+              <div class="text-[11px] text-slate-400">Data: ${hojeISO.split('-').reverse().join('/')}</div>
+            </div>
+          </div>
+          <button type="button" onclick="totemAlunoSelecionadoId=null; totemRenderizarGradeAlunos(); totemRenderizarPainelCheckin();" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold cursor-pointer">Trocar</button>
+        </div>
+
+        <div class="space-y-2.5">
+          ${renderBotaoMarco('inicio_aula', 'Início do Dia de Aula', 'Registrar chegada no início do período', '🌅')}
+          ${renderBotaoMarco('volta_intervalo', 'Volta do Intervalo', 'Confirmar retorno após o intervalo', '☕')}
+          ${renderBotaoMarco('volta_almoco', 'Volta do Almoço', 'Confirmar retorno após o horário de almoço', '🍽️')}
+        </div>
+
+        <div class="pt-2 border-t border-slate-800">
+          ${blocoCheckout}
+        </div>
+      `;
+    }
+
+    function renderizarCardCheckinPortalAluno(student) {
+      const container = document.getElementById('cardCheckinPortalAluno');
+      if (!container || !student) return;
+      const hojeISO = obterDataHojeISO();
+      const reg = buscarRegistroCheckinDia(student.id, student.name, hojeISO);
+      const marcos = (reg && reg.marcos) ? reg.marcos : {};
+      const pedido = buscarPedidoFamiliaParaCheckin(student.name, hojeISO);
+      const idJs = String(student.id).replace(/'/g, "\\'");
+      const nomeJs = String(student.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      const btnMarco = (tipo, emoji, titulo) => {
+        const feito = marcos[tipo];
+        if (feito) {
+          return `
+            <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${emoji}</span>
+                <div>
+                  <div class="text-xs font-extrabold text-emerald-900">${titulo}</div>
+                  <div class="text-[11px] text-emerald-700 font-bold">Registrado às ${formatarHoraCheckin(feito.horaISO)}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black">✓ OK</span>
+            </div>
+          `;
+        }
+        return `
+          <button type="button" onclick="registrarCheckinOuCheckout('${idJs}', '${nomeJs}', '${tipo}', 'portal_aluno')" class="bg-[#EBF3FA] hover:bg-[#004789] text-[#002F5F] hover:text-white border border-[#004789]/30 rounded-xl p-3 flex items-center justify-between gap-2 transition cursor-pointer text-left group">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">${emoji}</span>
+              <div>
+                <div class="text-xs font-extrabold">${titulo}</div>
+                <div class="text-[10px] text-slate-500 group-hover:text-sky-100">Toque para confirmar presença</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#004789] group-hover:bg-white group-hover:text-[#002F5F] text-white text-[10px] font-extrabold">Check-in</span>
+          </button>
+        `;
+      };
+
+      let blocoCheckout = '';
+      if (marcos.checkout_antecipado) {
+        const co = marcos.checkout_antecipado;
+        blocoCheckout = `
+          <div class="bg-[#EBF3FA] border border-[#004789]/40 rounded-xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-[#002F5F]">🚪 Check-out Antecipado Realizado às ${formatarHoraCheckin(co.horaISO)}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">Prot. <strong class="font-mono">${escaparHtmlSaida(co.protocolo || '—')}</strong> • Família: ${escaparHtmlSaida(co.responsavelFamilia || '—')} • Aprovado por <strong>${escaparHtmlSaida(co.aprovadoPor || 'Escola')} (${escaparHtmlSaida(co.aprovadoCargo || 'Aprovação Escolar')})</strong></div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#004789] text-white text-[10px] font-black self-start">LIBERADO</span>
+          </div>
+        `;
+      } else if (pedido && (pedido.status === 'autorizada' || pedido.status === 'liberada')) {
+        blocoCheckout = `
+          <div class="bg-red-50 border-2 border-[#E30613]/60 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs">
+              <div class="font-extrabold text-[#B8000F]">🔓 Check-out Antecipado Aprovado!</div>
+              <div class="text-[11px] text-slate-700 mt-0.5">Solicitado por <strong>${escaparHtmlSaida(pedido.responsavelNome)}</strong> (${escaparHtmlSaida(pedido.parentesco)}) • Prot. <strong class="font-mono">${escaparHtmlSaida(pedido.protocolo)}</strong></div>
+              <div class="text-[11px] text-emerald-800 font-bold">Aprovado por: ${escaparHtmlSaida(pedido.avaliadoPor || 'Escola')} (${escaparHtmlSaida(pedido.avaliadoCargo || 'Professor / Coordenador / Diretor')})</div>
+            </div>
+            <button type="button" onclick="registrarCheckinOuCheckout('${idJs}', '${nomeJs}', 'checkout_antecipado', 'portal_aluno')" class="bg-[#E30613] hover:bg-[#B8000F] text-white font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer shadow-sm flex items-center gap-1.5 flex-shrink-0">
+              <i class="fa-solid fa-door-open"></i> Confirmar Check-out Antecipado
+            </button>
+          </div>
+        `;
+      } else if (pedido && pedido.status === 'pendente') {
+        blocoCheckout = `
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-amber-900">⏳ Check-out Antecipado Aguardando Aprovação Escolar</div>
+              <div class="text-[11px] text-amber-800 mt-0.5">Pedido da família recebido (Prot. <strong class="font-mono">${escaparHtmlSaida(pedido.protocolo)}</strong>). Aguarde o <strong>Professor da Turma, Coordenador ou Diretor</strong> aprovar.</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 text-[10px] font-black self-start">🔒 TRAVADO</span>
+          </div>
+        `;
+      } else {
+        blocoCheckout = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-extrabold text-slate-800"><i class="fa-solid fa-lock text-[#E30613] mr-1"></i> Check-out Antecipado (Saída Mais Cedo) Bloqueado</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Exige solicitação formal da <strong>família</strong> + aprovação do <strong>Professor da Turma, Coordenador ou Diretor</strong>.</div>
+            </div>
+            <button type="button" onclick="abrirPortalResponsavelSaidaAntecipada('nova')" class="bg-white hover:bg-slate-100 text-[#002F5F] border border-[#004789]/30 font-bold text-[11px] px-3 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 flex-shrink-0">
+              <i class="fa-solid fa-user-shield"></i> Portal da Família
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#004789]"><i class="fa-solid fa-fingerprint mr-1"></i> Meu Check-in Diário — ${hojeISO.split('-').reverse().join('/')}</span>
+            <h4 class="font-display font-extrabold text-slate-900 text-sm">Presença nos 3 Marcos do Dia & Check-out Antecipado</h4>
+          </div>
+          <button type="button" onclick="carregarCheckinsServidor(); carregarSaidasAntecipadasServidor();" class="text-xs font-bold text-[#004789] hover:text-[#002F5F] bg-[#EBF3FA] px-2.5 py-1 rounded-lg cursor-pointer">
+            <i class="fa-solid fa-rotate mr-1"></i> Atualizar
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          ${btnMarco('inicio_aula', '🌅', 'Início da Aula')}
+          ${btnMarco('volta_intervalo', '☕', 'Volta do Intervalo')}
+          ${btnMarco('volta_almoco', '🍽️', 'Volta do Almoço')}
+        </div>
+        ${blocoCheckout}
+      `;
+    }
+
+    function renderizarPainelCheckinDiario() {
+      const kpisEl = document.getElementById('checkinDiarioKpis');
+      const tbody = document.getElementById('checkinDiarioTabelaBody');
+      if (!kpisEl || !tbody) return;
+
+      const inputData = document.getElementById('filtroCheckinData');
+      const dataISO = (inputData && inputData.value) || obterDataHojeISO();
+      if (inputData && !inputData.value) inputData.value = dataISO;
+
+      const busca = normalizarTextoCheckin(document.getElementById('filtroCheckinBusca')?.value || '');
+      const students = getActiveStudents();
+      const totalTurma = students.length;
+
+      let cInicio = 0;
+      let cIntervalo = 0;
+      let cAlmoco = 0;
+      let cCheckout = 0;
+
+      const linhas = students.map(s => {
+        const reg = buscarRegistroCheckinDia(s.id, s.name, dataISO);
+        const m = (reg && reg.marcos) ? reg.marcos : {};
+        const pedido = buscarPedidoFamiliaParaCheckin(s.name, dataISO);
+        if (m.inicio_aula) cInicio++;
+        if (m.volta_intervalo) cIntervalo++;
+        if (m.volta_almoco) cAlmoco++;
+        if (m.checkout_antecipado) cCheckout++;
+        return { student: s, m, pedido };
+      });
+
+      kpisEl.innerHTML = `
+        <div class="bg-[#EBF3FA] border border-[#004789]/25 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-[#004789]">🌅 Início da Aula</span>
+            <div class="text-xl font-display font-black text-[#002F5F]">${cInicio} <span class="text-xs font-semibold text-slate-500">/ ${totalTurma}</span></div>
+          </div>
+          <span class="text-xs font-extrabold text-[#004789]">${totalTurma ? Math.round((cInicio / totalTurma) * 100) : 0}%</span>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-emerald-800">☕ Volta do Intervalo</span>
+            <div class="text-xl font-display font-black text-emerald-900">${cIntervalo} <span class="text-xs font-semibold text-slate-500">/ ${totalTurma}</span></div>
+          </div>
+          <span class="text-xs font-extrabold text-emerald-700">${totalTurma ? Math.round((cIntervalo / totalTurma) * 100) : 0}%</span>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-amber-800">🍽️ Volta do Almoço</span>
+            <div class="text-xl font-display font-black text-amber-900">${cAlmoco} <span class="text-xs font-semibold text-slate-500">/ ${totalTurma}</span></div>
+          </div>
+          <span class="text-xs font-extrabold text-amber-700">${totalTurma ? Math.round((cAlmoco / totalTurma) * 100) : 0}%</span>
+        </div>
+        <div class="bg-red-50 border border-[#E30613]/30 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-[#B8000F]">🚪 Check-out Antecipado</span>
+            <div class="text-xl font-display font-black text-[#E30613]">${cCheckout}</div>
+          </div>
+          <span class="text-[10px] font-bold text-[#B8000F] text-right leading-tight">Família +<br>Aprov. Escolar</span>
+        </div>
+      `;
+
+      const filtrados = linhas.filter(item => !busca || normalizarTextoCheckin(item.student.name).includes(busca));
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Nenhum estudante encontrado.</td></tr>`;
+        return;
+      }
+
+      const renderCelulaMarco = (student, marcoObj, tipo) => {
+        const idJs = String(student.id).replace(/'/g, "\\'");
+        const nomeJs = String(student.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        if (marcoObj) {
+          return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-mono font-extrabold text-[11px]" title="Origem: ${escaparHtmlSaida(marcoObj.origem || 'totem')}"><i class="fa-solid fa-check text-emerald-600"></i> ${formatarHoraCheckin(marcoObj.horaISO)}</span>`;
+        }
+        return `<button type="button" onclick="registrarCheckinOuCheckout('${idJs}', '${nomeJs}', '${tipo}', 'painel_docente', '${dataISO}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-[#004789] text-slate-600 hover:text-white font-bold text-[10px] transition cursor-pointer" title="Registrar manualmente pelo docente">+ Marcar</button>`;
+      };
+
+      tbody.innerHTML = filtrados.map(({ student, m, pedido }) => {
+        const idJs = String(student.id).replace(/'/g, "\\'");
+        const nomeJs = String(student.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        let celulaCheckout = '<span class="text-[11px] text-slate-400"><i class="fa-solid fa-lock mr-1"></i>Sem pedido da família</span>';
+
+        if (m.checkout_antecipado) {
+          const co = m.checkout_antecipado;
+          celulaCheckout = `
+            <div class="space-y-0.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EBF3FA] border border-[#004789]/40 text-[#002F5F] font-extrabold text-[11px]">🚪 ${formatarHoraCheckin(co.horaISO)} • ${escaparHtmlSaida(co.protocolo || 'OK')}</span>
+              <div class="text-[10px] text-slate-600">Família: <strong>${escaparHtmlSaida(co.responsavelFamilia || '—')}</strong> • Aprov.: <strong>${escaparHtmlSaida(co.aprovadoPor || 'Escola')}</strong> (${escaparHtmlSaida(co.aprovadoCargo || 'Escola')})</div>
+            </div>
+          `;
+        } else if (pedido && (pedido.status === 'autorizada' || pedido.status === 'liberada')) {
+          celulaCheckout = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[10px] text-emerald-800">
+                <strong class="block">🔓 Aprovado (${escaparHtmlSaida(pedido.avaliadoCargo || 'Escola')})</strong>
+                <span>${escaparHtmlSaida(pedido.avaliadoPor || '')} • Prot. <span class="font-mono">${escaparHtmlSaida(pedido.protocolo)}</span></span>
+              </div>
+              <button type="button" onclick="registrarCheckinOuCheckout('${idJs}', '${nomeJs}', 'checkout_antecipado', 'painel_docente', '${dataISO}')" class="px-2.5 py-1 rounded-lg bg-[#E30613] hover:bg-[#B8000F] text-white font-extrabold text-[10px] cursor-pointer">
+                Confirmar Check-out
+              </button>
+            </div>
+          `;
+        } else if (pedido && pedido.status === 'pendente') {
+          celulaCheckout = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 font-bold text-[10px]">⏳ Pedido ${escaparHtmlSaida(pedido.protocolo)} — Aguardando aprovação</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escaparHtmlSaida(student.name)}</td>
+            <td class="py-2.5 px-2.5 text-center">${renderCelulaMarco(student, m.inicio_aula, 'inicio_aula')}</td>
+            <td class="py-2.5 px-2.5 text-center">${renderCelulaMarco(student, m.volta_intervalo, 'volta_intervalo')}</td>
+            <td class="py-2.5 px-2.5 text-center">${renderCelulaMarco(student, m.volta_almoco, 'volta_almoco')}</td>
+            <td class="py-2.5 px-3">${celulaCheckout}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportarCheckinsCSV() {
+      const dataISO = document.getElementById('filtroCheckinData')?.value || obterDataHojeISO();
+      const students = getActiveStudents();
+      let csv = '\uFEFFData;Estudante;Inicio_Aula;Volta_Intervalo;Volta_Almoco;Checkout_Antecipado;Protocolo_Familia;Responsavel_Familia;Aprovado_Por;Cargo_Aprovador\n';
+      students.forEach(s => {
+        const reg = buscarRegistroCheckinDia(s.id, s.name, dataISO);
+        const m = (reg && reg.marcos) ? reg.marcos : {};
+        const co = m.checkout_antecipado || {};
+        csv += `"${dataISO}";"${(s.name || '').replace(/"/g, '""')}";"${formatarHoraCheckin(m.inicio_aula?.horaISO)}";"${formatarHoraCheckin(m.volta_intervalo?.horaISO)}";"${formatarHoraCheckin(m.volta_almoco?.horaISO)}";"${formatarHoraCheckin(co.horaISO)}";"${(co.protocolo || '').replace(/"/g, '""')}";"${(co.responsavelFamilia || '').replace(/"/g, '""')}";"${(co.aprovadoPor || '').replace(/"/g, '""')}";"${(co.aprovadoCargo || '').replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Checkin_Checkout_SENAI_${dataISO}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     // =========================================================================
@@ -25709,6 +26527,7 @@ Instruções do Sistema:
       try { initGoogleIdentityServices(); } catch(e) { console.error("initGoogleIdentityServices:", e); }
       try { initSupabaseRealtime(); } catch(e) { console.error("initSupabaseRealtime:", e); }
       try { carregarSaidasAntecipadasServidor(); } catch(e) { console.error("carregarSaidasAntecipadasServidor:", e); }
+      try { carregarCheckinsServidor(); } catch(e) { console.error("carregarCheckinsServidor:", e); }
       try {
         if (new URLSearchParams(window.location.search).get('portal') === 'responsavel') {
           abrirPortalResponsavelSaidaAntecipada('nova');
