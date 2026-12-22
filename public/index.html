@@ -3458,13 +3458,16 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="selectCalendarioEscolarId" onchange="selecionarCalendarioEscolar(this.value)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900"></select>
-            <button type="button" onclick="criarNovoCalendarioEscolar()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <button type="button" id="calBtnEditarMetadados" onclick="toggleEditorMetadadosCalendario()" class="cal-coord-only bg-[#EBF3FA] hover:bg-[#004789] text-[#002F5F] hover:text-white border border-[#004789]/40 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-pen-to-square"></i> Editar Cabeçalho & Datas
+            </button>
+            <button type="button" id="calBtnNovoSemestre" onclick="criarNovoCalendarioEscolar()" class="cal-coord-only bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-plus text-senai-red"></i> Novo Semestre
             </button>
-            <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Aplica início, término, feriados, dias a compensar e sábados de compensação diretamente no Cronograma FR 93 da turma ativa">
-              <i class="fa-solid fa-link text-amber-300"></i> Aplicar no Cronograma FR 93 & Diário
+            <button type="button" onclick="aplicarCalendarioEscolarNoCronograma()" class="bg-[#004789] hover:bg-[#002F5F] text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Aplica início, término, feriados, dias a compensar e sábados de compensação diretamente no Cronograma FR 93 da turma ativa">
+              <i class="fa-solid fa-link text-amber-200"></i> Aplicar no Cronograma FR 93 & Diário
             </button>
-            <button type="button" onclick="gerarPlanejamentoMultimidia2027TurmasAeB()" class="bg-[#004789] hover:bg-[#002F5F] text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Gera automaticamente as turmas e cronogramas FR 93 de 2027 do 1º Termo A (Seg/Sex) e 1º Termo B (Ter/Qui) — Técnico em Multimídia Fernandópolis (CFP 8.50)">
+            <button type="button" onclick="gerarPlanejamentoMultimidia2027TurmasAeB()" class="bg-[#002F5F] hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Gera automaticamente as turmas e cronogramas FR 93 de 2027 do 1º Termo A (Seg/Sex) e 1º Termo B (Ter/Qui) — Técnico em Multimídia Fernandópolis (CFP 8.50)">
               <i class="fa-solid fa-layer-group text-amber-200"></i> 1º Termo A & B (2027)
             </button>
             <button type="button" onclick="abrirModalGerarCronogramaUcs()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer" title="Selecione quais UCs gerar e salvar automaticamente para 2027 (FDD, FTDI, PRAA1 ou outras UCs cadastradas)">
@@ -3476,9 +3479,76 @@
           </div>
         </div>
 
-        <!-- Pincel de Edição Rápida dos Dias (Coordenação / Docente) -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <!-- Banner de Permissão (Somente Leitura para Docente/Estudante) -->
+        <div id="calBannerSomenteLeitura" class="hidden bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-lock text-[#004789]"></i>
+            <span><strong>Modo Somente Leitura:</strong> A edição do Calendário Escolar Oficial (Mod. 370) é exclusiva do <strong>Coordenador</strong> ou <strong>Gestão Escolar</strong>.</span>
+          </div>
+          <span id="calAuditBadgeReadOnly" class="text-[11px] text-slate-500 font-semibold"></span>
+        </div>
+
+        <!-- Painel Inline de Edição de Cabeçalho, Versão, Datas e Diretor (Exclusivo Coordenador) -->
+        <div id="calEditorMetadadosBox" class="hidden cal-coord-only bg-[#EBF3FA]/60 border-2 border-[#004789]/30 rounded-xl p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#004789]/20 pb-2">
+            <div class="font-display font-extrabold text-[#002F5F] flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved text-[#004789]"></i> Edição Oficial da Coordenação — Cabeçalho & Datas do Mod. 370
+            </div>
+            <button type="button" onclick="toggleEditorMetadadosCalendario(false)" class="text-slate-500 hover:text-slate-800 font-bold text-xs cursor-pointer">Fechar ×</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Semestre / Título</label>
+              <input type="text" id="calEditTitulo" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900" placeholder="Ex: 1º SEM/2027">
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Versão do Documento</label>
+              <input type="text" id="calEditVersao" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900" placeholder="Ex: Versão 02">
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Unidade / Escola</label>
+              <input type="text" id="calEditEscola" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900" placeholder="Ex: CFP 8.50">
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Diretor(a) Escolar</label>
+              <input type="text" id="calEditDiretor" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900" placeholder="Nome do Diretor">
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Início CAI / CT / SESI</label>
+              <input type="date" id="calEditInicioAulas" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Término das Aulas</label>
+              <input type="date" id="calEditTerminoAulas" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Início FIC</label>
+              <input type="date" id="calEditInicioFic" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900">
+            </div>
+            <div class="flex items-end">
+              <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 w-full cursor-pointer">
+                <input type="checkbox" id="calEditRecalcularDias" class="accent-[#004789]">
+                <span class="text-[11px] font-bold text-slate-700 leading-tight">Recalcular dias úteis letivos do período</span>
+              </label>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#004789]/15">
+            <button type="button" onclick="excluirCalendarioEscolarAtual()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">
+              <i class="fa-solid fa-trash mr-1"></i> Excluir Este Semestre
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleEditorMetadadosCalendario(false)" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">Cancelar</button>
+              <button type="button" onclick="salvarMetadadosCalendarioCoord()" class="bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold px-4 py-1.5 rounded-lg text-[11px] cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-check mr-1"></i> Aplicar Alterações e Salvar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pincel de Edição Rápida dos Dias (EXCLUSIVO COORDENADOR / GESTÃO) -->
+        <div id="calBarraEdicaoCoord" class="cal-coord-only bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-[#EBF3FA] text-[#002F5F] border border-[#004789]/30 font-extrabold text-[10px] uppercase mr-1"><i class="fa-solid fa-user-shield mr-1"></i>Coordenador</span>
             <span class="font-extrabold text-slate-700 text-[11px] uppercase mr-1"><i class="fa-solid fa-paintbrush text-senai-red mr-1"></i>Editar Dia ao Clicar:</span>
             <button type="button" onclick="setPincelCalendarioEscolar('letivo')" id="cal-pincel-letivo" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-[#FACC15] text-black text-[11px] ring-2 ring-slate-900 cursor-pointer">🟨 Dia Letivo</button>
             <button type="button" onclick="setPincelCalendarioEscolar('feriado')" id="cal-pincel-feriado" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-[#EF4444] text-white text-[11px] cursor-pointer">🟥 Feriado</button>
@@ -3487,13 +3557,31 @@
             <button type="button" onclick="setPincelCalendarioEscolar('formatura')" id="cal-pincel-formatura" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-[#06B6D4] text-slate-950 text-[11px] cursor-pointer">🩵 Formatura CAI</button>
             <button type="button" onclick="setPincelCalendarioEscolar('nao_letivo')" id="cal-pincel-nao_letivo" class="px-2.5 py-1 rounded-lg font-bold border border-black bg-white text-slate-700 text-[11px] cursor-pointer">⬜ Recesso / Não Letivo</button>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="adicionarCompensacaoCalendario()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="calAuditBadgeCoord" class="text-[10px] text-slate-500 font-semibold hidden sm:inline"></span>
+            <button type="button" onclick="abrirModalCompensacaoCalendario()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
               <i class="fa-solid fa-arrows-rotate text-emerald-600 mr-1"></i>+ Compensação
             </button>
             <button type="button" onclick="salvarCalendarioEscolarAtual()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3 py-1 rounded-lg text-[11px] cursor-pointer">
               <i class="fa-solid fa-floppy-disk mr-1"></i>Salvar Calendário
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Limpo do Coordenador para Eventos e Compensações do Calendário -->
+      <div id="modalEditorCalendarioCoord" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+          <div class="bg-[#002F5F] text-white px-5 py-3.5 flex items-center justify-between">
+            <h3 id="modalCalCoordTitulo" class="font-display font-extrabold text-sm flex items-center gap-2">
+              <i class="fa-solid fa-calendar-pen text-amber-300"></i> Editar Item do Calendário
+            </h3>
+            <button type="button" onclick="fecharModalEditorCalendarioCoord()" class="text-white/80 hover:text-white text-lg leading-none cursor-pointer">×</button>
+          </div>
+          <div id="modalCalCoordBody" class="p-5 space-y-3 text-xs"></div>
+          <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+            <button type="button" onclick="fecharModalEditorCalendarioCoord()" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer">Cancelar</button>
+            <button type="button" id="modalCalCoordBtnSalvar" onclick="confirmarModalEditorCalendarioCoord()" class="px-4 py-1.5 rounded-xl bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold text-xs cursor-pointer">Salvar</button>
           </div>
         </div>
       </div>
@@ -3522,6 +3610,7 @@
                 <tr class="bg-slate-100 font-extrabold border-b border-black">
                   <th rowspan="2" class="border-r border-black p-1.5">DIAS A COMPENSAR</th>
                   <th colspan="2" class="border-b border-black p-1">DIAS DE COMPENSAÇÃO</th>
+                  <th rowspan="2" id="calThCompAcoes" class="no-print cal-coord-only border-l border-black p-1 w-14">AÇÕES</th>
                 </tr>
                 <tr class="bg-slate-50 font-bold border-b border-black">
                   <th class="border-r border-black p-1">DIURNO</th>
@@ -25137,7 +25226,236 @@ Instruções do Sistema:
       return appData.calendariosEscolares[calEscolarAtivoId];
     }
 
+    let calModalCoordEstado = null;
+
+    function podeEditarCalendarioEscolar() {
+      return Boolean(currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'GESTAO'));
+    }
+
+    function exigirPermissaoCoordCalendario() {
+      if (podeEditarCalendarioEscolar()) return true;
+      alert('🔒 Edição bloqueada: apenas o Coordenador (ou Gestão Escolar) pode editar o Calendário Escolar Oficial (Mod. 370).');
+      return false;
+    }
+
+    function registrarAuditoriaCalendarioCoord(cal) {
+      if (!cal) return;
+      cal.atualizadoPor = (currentUser && currentUser.name) || 'Coordenador';
+      cal.atualizadoCargo = currentUser?.role === 'GESTAO' ? 'Gestão Escolar' : 'Coordenador';
+      cal.atualizadoEm = new Date().toISOString();
+    }
+
+    function toggleEditorMetadadosCalendario(forcarEstado) {
+      if (!exigirPermissaoCoordCalendario()) return;
+      const box = document.getElementById('calEditorMetadadosBox');
+      if (!box) return;
+      const abrir = typeof forcarEstado === 'boolean' ? forcarEstado : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !abrir);
+      if (abrir) {
+        const cal = garantirCalendariosEscolares();
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+        setVal('calEditTitulo', cal.titulo);
+        setVal('calEditVersao', cal.versao);
+        setVal('calEditEscola', cal.escola);
+        setVal('calEditDiretor', cal.diretor);
+        setVal('calEditInicioAulas', cal.inicioAulas);
+        setVal('calEditTerminoAulas', cal.terminoAulas);
+        setVal('calEditInicioFic', cal.inicioFic || cal.inicioAulas);
+        const chk = document.getElementById('calEditRecalcularDias');
+        if (chk) chk.checked = false;
+      }
+    }
+
+    function salvarMetadadosCalendarioCoord() {
+      if (!exigirPermissaoCoordCalendario()) return;
+      const cal = garantirCalendariosEscolares();
+      const titulo = (document.getElementById('calEditTitulo')?.value || '').trim();
+      const versao = (document.getElementById('calEditVersao')?.value || '').trim();
+      const escola = (document.getElementById('calEditEscola')?.value || '').trim();
+      const diretor = (document.getElementById('calEditDiretor')?.value || '').trim();
+      const inicioAulas = (document.getElementById('calEditInicioAulas')?.value || '').trim();
+      const terminoAulas = (document.getElementById('calEditTerminoAulas')?.value || '').trim();
+      const inicioFic = (document.getElementById('calEditInicioFic')?.value || '').trim();
+      const recalcular = Boolean(document.getElementById('calEditRecalcularDias')?.checked);
+
+      if (titulo) cal.titulo = titulo;
+      if (versao) cal.versao = versao;
+      if (escola) cal.escola = escola;
+      if (diretor) cal.diretor = diretor;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(inicioAulas)) cal.inicioAulas = inicioAulas;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(terminoAulas)) cal.terminoAulas = terminoAulas;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(inicioFic)) cal.inicioFic = inicioFic;
+
+      if (recalcular && cal.inicioAulas && cal.terminoAulas) {
+        const dtIni = new Date(cal.inicioAulas + 'T00:00:00');
+        const dtFim = new Date(cal.terminoAulas + 'T00:00:00');
+        const pad2 = n => String(n).padStart(2, '0');
+        if (!cal.dias) cal.dias = {};
+        (cal.meses || [0, 1, 2, 3, 4, 5]).forEach(m => {
+          const lastDay = new Date(cal.ano, m + 1, 0).getDate();
+          for (let d = 1; d <= lastDay; d++) {
+            const iso = `${cal.ano}-${pad2(m + 1)}-${pad2(d)}`;
+            const atual = cal.dias[iso];
+            if (atual === 'feriado' || atual === 'a_compensar' || atual === 'compensacao' || atual === 'formatura') continue;
+            const dt = new Date(cal.ano, m, d);
+            const dow = dt.getDay();
+            if (dow === 0 || dow === 6) cal.dias[iso] = 'fim_semana';
+            else if (dt >= dtIni && dt <= dtFim) cal.dias[iso] = 'letivo';
+            else cal.dias[iso] = 'nao_letivo';
+          }
+        });
+      }
+
+      registrarAuditoriaCalendarioCoord(cal);
+      saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+      toggleEditorMetadadosCalendario(false);
+      renderCalendarioEscolar();
+      alert(`✅ Cabeçalho e datas do Calendário "${cal.titulo}" atualizados pela Coordenação!`);
+    }
+
+    function excluirCalendarioEscolarAtual() {
+      if (!exigirPermissaoCoordCalendario()) return;
+      const keys = Object.keys(appData.calendariosEscolares || {});
+      if (keys.length <= 1) {
+        alert('Não é possível excluir o único calendário cadastrado.');
+        return;
+      }
+      const cal = garantirCalendariosEscolares();
+      if (!confirm(`Deseja realmente excluir o Calendário Escolar "${cal.titulo} — ${cal.escola}"?`)) return;
+      delete appData.calendariosEscolares[cal.id];
+      calEscolarAtivoId = Object.keys(appData.calendariosEscolares)[0];
+      saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+      toggleEditorMetadadosCalendario(false);
+      renderCalendarioEscolar();
+    }
+
+    function fecharModalEditorCalendarioCoord() {
+      const m = document.getElementById('modalEditorCalendarioCoord');
+      if (m) m.classList.add('hidden');
+      calModalCoordEstado = null;
+    }
+
+    function abrirModalEventoCalendario(mesIdx, evIdx = -1) {
+      if (!exigirPermissaoCoordCalendario()) return;
+      const cal = garantirCalendariosEscolares();
+      const lista = (cal.eventosPorMes && cal.eventosPorMes[String(mesIdx)]) ? cal.eventosPorMes[String(mesIdx)] : [];
+      const atual = evIdx >= 0 ? (lista[evIdx] || { texto: '', destaque: '' }) : { texto: '', destaque: '' };
+      calModalCoordEstado = { tipo: 'evento', mesIdx, evIdx };
+
+      const tit = document.getElementById('modalCalCoordTitulo');
+      const body = document.getElementById('modalCalCoordBody');
+      const modal = document.getElementById('modalEditorCalendarioCoord');
+      if (!body || !modal) return;
+
+      if (tit) tit.innerHTML = `<i class="fa-solid fa-calendar-plus text-amber-300"></i> ${evIdx >= 0 ? 'Editar Evento' : 'Novo Evento'} — ${NOMES_MESES_PT[mesIdx]}/${cal.ano}`;
+      body.innerHTML = `
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Descrição do Evento Oficial</label>
+          <input type="text" id="modalCalEvTexto" value="${escaparHtmlSaida(atual.texto || '')}" placeholder="Ex: 15 - Mostra Tecnológica SENAI" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900">
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Destaque Visual no Mod. 370</label>
+          <select id="modalCalEvDestaque" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+            <option value="" ${!atual.destaque ? 'selected' : ''}>Padrão (Preto / Texto normal)</option>
+            <option value="feriado" ${atual.destaque === 'feriado' ? 'selected' : ''}>🟥 Feriado / Início ou Término (Vermelho SENAI)</option>
+            <option value="conselho" ${atual.destaque === 'conselho' ? 'selected' : ''}>🟦 Conselho de Classe / Recuperação (Azul SENAI)</option>
+            <option value="info" ${atual.destaque === 'info' ? 'selected' : ''}>🟩 Reunião / Semana Tecnológica (Verde)</option>
+          </select>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('modalCalEvTexto')?.focus(), 50);
+    }
+
+    function abrirModalCompensacaoCalendario(compIdx = -1) {
+      if (!exigirPermissaoCoordCalendario()) return;
+      const cal = garantirCalendariosEscolares();
+      const atual = compIdx >= 0 && Array.isArray(cal.compensacoes) ? (cal.compensacoes[compIdx] || {}) : {};
+      calModalCoordEstado = { tipo: 'compensacao', compIdx };
+
+      const tit = document.getElementById('modalCalCoordTitulo');
+      const body = document.getElementById('modalCalCoordBody');
+      const modal = document.getElementById('modalEditorCalendarioCoord');
+      if (!body || !modal) return;
+
+      if (tit) tit.innerHTML = `<i class="fa-solid fa-arrows-rotate text-amber-300"></i> ${compIdx >= 0 ? 'Editar Compensação' : 'Nova Compensação de Sábado'}`;
+      body.innerHTML = `
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Dia a Compensar (Azul no Calendário)</label>
+          <input type="date" id="modalCalCompDia" value="${atual.diaACompensar || ''}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Compensação Diurno</label>
+            <input type="date" id="modalCalCompDiurno" value="${atual.diurno || ''}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900">
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Compensação Noturno</label>
+            <input type="date" id="modalCalCompNoturno" value="${atual.noturno || atual.diurno || ''}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">Observação (Opcional)</label>
+          <input type="text" id="modalCalCompObs" value="${escaparHtmlSaida(atual.obs || '')}" placeholder="Ex: Reunião de colaboradores / Ponte de feriado" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function confirmarModalEditorCalendarioCoord() {
+      if (!exigirPermissaoCoordCalendario() || !calModalCoordEstado) return;
+      const cal = garantirCalendariosEscolares();
+
+      if (calModalCoordEstado.tipo === 'evento') {
+        const texto = (document.getElementById('modalCalEvTexto')?.value || '').trim();
+        const destaque = document.getElementById('modalCalEvDestaque')?.value || '';
+        if (!texto) { alert('Informe o texto do evento.'); return; }
+        const chave = String(calModalCoordEstado.mesIdx);
+        if (!cal.eventosPorMes) cal.eventosPorMes = {};
+        if (!Array.isArray(cal.eventosPorMes[chave])) cal.eventosPorMes[chave] = [];
+        const obj = destaque ? { texto, destaque } : { texto };
+        if (calModalCoordEstado.evIdx >= 0) cal.eventosPorMes[chave][calModalCoordEstado.evIdx] = obj;
+        else cal.eventosPorMes[chave].push(obj);
+      } else if (calModalCoordEstado.tipo === 'compensacao') {
+        const diaACompensar = (document.getElementById('modalCalCompDia')?.value || '').trim();
+        const diurno = (document.getElementById('modalCalCompDiurno')?.value || '').trim();
+        const noturno = (document.getElementById('modalCalCompNoturno')?.value || diurno).trim();
+        const obs = (document.getElementById('modalCalCompObs')?.value || '').trim();
+        if (!diaACompensar || !diurno) { alert('Informe o Dia a Compensar e a Data de Compensação.'); return; }
+        if (!Array.isArray(cal.compensacoes)) cal.compensacoes = [];
+        if (!cal.dias) cal.dias = {};
+        const item = { diaACompensar, diurno, noturno: noturno || diurno, obs };
+        if (calModalCoordEstado.compIdx >= 0) cal.compensacoes[calModalCoordEstado.compIdx] = item;
+        else cal.compensacoes.push(item);
+        cal.dias[diaACompensar] = 'a_compensar';
+        cal.dias[diurno] = 'compensacao';
+        if (noturno) cal.dias[noturno] = 'compensacao';
+      }
+
+      registrarAuditoriaCalendarioCoord(cal);
+      saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+      fecharModalEditorCalendarioCoord();
+      renderCalendarioEscolar();
+    }
+
+    function removerCompensacaoCalendario(compIdx) {
+      if (!exigirPermissaoCoordCalendario()) return;
+      const cal = garantirCalendariosEscolares();
+      if (!Array.isArray(cal.compensacoes) || !cal.compensacoes[compIdx]) return;
+      const item = cal.compensacoes[compIdx];
+      if (!confirm(`Remover a compensação de ${formatarDataBr(item.diaACompensar)} ↔ ${formatarDataBr(item.diurno)}?`)) return;
+      cal.compensacoes.splice(compIdx, 1);
+      registrarAuditoriaCalendarioCoord(cal);
+      saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+      renderCalendarioEscolar();
+    }
+
     function setPincelCalendarioEscolar(tipo) {
+      if (!podeEditarCalendarioEscolar()) return;
       calPincelAtual = tipo;
       ['letivo', 'feriado', 'a_compensar', 'compensacao', 'formatura', 'nao_letivo'].forEach(t => {
         const btn = document.getElementById(`cal-pincel-${t}`);
@@ -25149,51 +25467,43 @@ Instruções do Sistema:
 
     function selecionarCalendarioEscolar(id) {
       calEscolarAtivoId = id;
+      const box = document.getElementById('calEditorMetadadosBox');
+      if (box) box.classList.add('hidden');
       renderCalendarioEscolar();
     }
 
     function clicarDiaCalendarioEscolar(iso) {
+      if (!podeEditarCalendarioEscolar()) return;
       const cal = garantirCalendariosEscolares();
       if (!cal.dias) cal.dias = {};
       cal.dias[iso] = calPincelAtual;
+      registrarAuditoriaCalendarioCoord(cal);
       saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
       renderCalendarioEscolar();
     }
 
     function adicionarEventoMesCalendario(mesIdx) {
-      const cal = garantirCalendariosEscolares();
-      const texto = prompt(`Digite o evento para ${NOMES_MESES_PT[mesIdx]}/${cal.ano} (ex: 15 - Mostra Tecnológica):`);
-      if (!texto || !texto.trim()) return;
-      if (!cal.eventosPorMes) cal.eventosPorMes = {};
-      if (!cal.eventosPorMes[String(mesIdx)]) cal.eventosPorMes[String(mesIdx)] = [];
-      cal.eventosPorMes[String(mesIdx)].push({ texto: texto.trim() });
-      saveStateToStorage();
-      renderCalendarioEscolar();
+      abrirModalEventoCalendario(mesIdx, -1);
     }
 
     function removerEventoMesCalendario(mesIdx, evIdx) {
+      if (!exigirPermissaoCoordCalendario()) return;
       const cal = garantirCalendariosEscolares();
       if (!cal.eventosPorMes || !cal.eventosPorMes[String(mesIdx)]) return;
       cal.eventosPorMes[String(mesIdx)].splice(evIdx, 1);
+      registrarAuditoriaCalendarioCoord(cal);
       saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
       renderCalendarioEscolar();
     }
 
     function adicionarCompensacaoCalendario() {
-      const cal = garantirCalendariosEscolares();
-      const diaComp = prompt('Data do DIA A COMPENSAR (formato AAAA-MM-DD, ex: 2027-02-08):');
-      if (!diaComp || !/^\d{4}-\d{2}-\d{2}$/.test(diaComp.trim())) return;
-      const diaSab = prompt('Data do DIA DE COMPENSAÇÃO (formato AAAA-MM-DD, ex: 2027-01-23):');
-      if (!diaSab || !/^\d{4}-\d{2}-\d{2}$/.test(diaSab.trim())) return;
-      if (!Array.isArray(cal.compensacoes)) cal.compensacoes = [];
-      cal.compensacoes.push({ diaACompensar: diaComp.trim(), diurno: diaSab.trim(), noturno: diaSab.trim() });
-      cal.dias[diaComp.trim()] = 'a_compensar';
-      cal.dias[diaSab.trim()] = 'compensacao';
-      saveStateToStorage();
-      renderCalendarioEscolar();
+      abrirModalCompensacaoCalendario(-1);
     }
 
     function criarNovoCalendarioEscolar() {
+      if (!exigirPermissaoCoordCalendario()) return;
       const anoStr = prompt('Ano do novo Calendário Escolar (ex: 2027):', '2027');
       const ano = parseInt(anoStr, 10);
       if (!ano || ano < 2024 || ano > 2035) return;
@@ -25240,15 +25550,22 @@ Instruções do Sistema:
         dias,
         eventosPorMes: {}
       };
+      registrarAuditoriaCalendarioCoord(appData.calendariosEscolares[id]);
       calEscolarAtivoId = id;
       saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
       renderCalendarioEscolar();
-      alert(`✅ Calendário Escolar ${sem}º SEM/${ano} criado! Clique nos dias para marcar feriados e compensações.`);
+      alert(`✅ Calendário Escolar ${sem}º SEM/${ano} criado pela Coordenação! Clique nos dias ou em "Editar Cabeçalho & Datas" para ajustar.`);
     }
 
     function salvarCalendarioEscolarAtual() {
+      if (!exigirPermissaoCoordCalendario()) return;
+      const cal = garantirCalendariosEscolares();
+      registrarAuditoriaCalendarioCoord(cal);
       saveStateToStorage();
-      alert('✅ Calendário Escolar Oficial (Mod. 370) salvo com sucesso no banco de dados!');
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+      renderCalendarioEscolar();
+      alert(`✅ Calendário Escolar Oficial (${cal.titulo} — ${cal.versao}) salvo no servidor pela Coordenação e sincronizado para todos os docentes!`);
     }
 
     function corCelulaCalendarioMod370(tipo) {
@@ -25266,6 +25583,27 @@ Instruções do Sistema:
       if (!grid) return;
 
       const cal = garantirCalendariosEscolares();
+      const podeEditar = podeEditarCalendarioEscolar();
+
+      // Controle visual de permissão: apenas Coordenador / Gestão vê ferramentas de edição
+      document.querySelectorAll('#tab-calendarioEscolar .cal-coord-only').forEach(el => {
+        if (el.id === 'calEditorMetadadosBox') {
+          if (!podeEditar) el.classList.add('hidden');
+        } else {
+          el.classList.toggle('hidden', !podeEditar);
+        }
+      });
+      const bannerRO = document.getElementById('calBannerSomenteLeitura');
+      if (bannerRO) bannerRO.classList.toggle('hidden', podeEditar);
+
+      const auditTexto = cal.atualizadoPor
+        ? `Última edição: ${cal.atualizadoPor} (${cal.atualizadoCargo || 'Coordenador'}) em ${new Date(cal.atualizadoEm).toLocaleString('pt-BR')}`
+        : '';
+      const bCoord = document.getElementById('calAuditBadgeCoord');
+      const bRO = document.getElementById('calAuditBadgeReadOnly');
+      if (bCoord) bCoord.textContent = auditTexto;
+      if (bRO) bRO.textContent = auditTexto;
+
       const sel = document.getElementById('selectCalendarioEscolarId');
       if (sel) {
         sel.innerHTML = Object.values(appData.calendariosEscolares).map(c =>
@@ -25293,13 +25631,22 @@ Instruções do Sistema:
       const tbodyComp = document.getElementById('calTabelaCompensacoesBody');
       if (tbodyComp) {
         const comps = cal.compensacoes || [];
+        const colSpanVazio = podeEditar ? 4 : 3;
         tbodyComp.innerHTML = comps.length === 0
-          ? `<tr><td colspan="3" class="p-2 text-slate-400">Nenhuma compensação cadastrada</td></tr>`
-          : comps.map(c => `
+          ? `<tr><td colspan="${colSpanVazio}" class="p-2 text-slate-400">Nenhuma compensação cadastrada</td></tr>`
+          : comps.map((c, cIdx) => `
               <tr>
-                <td class="border-r border-black p-1.5 bg-blue-50 text-blue-900 font-bold">${formatarDataBr(c.diaACompensar)}</td>
+                <td class="border-r border-black p-1.5 bg-blue-50 text-blue-900 font-bold" title="${escaparHtmlSaida(c.obs || '')}">${formatarDataBr(c.diaACompensar)}</td>
                 <td class="border-r border-black p-1.5 bg-emerald-50 text-emerald-900 font-bold">${formatarDataBr(c.diurno)}</td>
                 <td class="p-1.5 bg-emerald-50 text-emerald-900 font-bold">${formatarDataBr(c.noturno)}</td>
+                ${podeEditar ? `
+                  <td class="no-print border-l border-black p-1 bg-white">
+                    <div class="flex items-center justify-center gap-1">
+                      <button type="button" onclick="abrirModalCompensacaoCalendario(${cIdx})" class="text-[#004789] hover:text-[#002F5F] p-0.5 cursor-pointer" title="Editar compensação"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                      <button type="button" onclick="removerCompensacaoCalendario(${cIdx})" class="text-rose-600 hover:text-rose-800 p-0.5 cursor-pointer" title="Excluir compensação"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                    </div>
+                  </td>
+                ` : ''}
               </tr>
             `).join('');
       }
@@ -25392,7 +25739,7 @@ Instruções do Sistema:
                         const tipo = (cal.dias && cal.dias[iso]) || 'nao_letivo';
                         const clsCor = corCelulaCalendarioMod370(tipo);
                         return `
-                          <td onclick="clicarDiaCalendarioEscolar('${iso}')" class="border-r border-black last:border-r-0 p-1 cursor-pointer hover:opacity-80 select-none ${clsCor}" title="${formatarDataBr(iso)} — ${tipo.toUpperCase()} (Clique para alterar com o pincel ativo)">
+                          <td ${podeEditar ? `onclick="clicarDiaCalendarioEscolar('${iso}')"` : ''} class="border-r border-black last:border-r-0 p-1 ${podeEditar ? 'cursor-pointer hover:opacity-80' : 'cursor-default'} select-none ${clsCor}" title="${formatarDataBr(iso)} — ${tipo.toUpperCase()}${podeEditar ? ' (Clique para alterar com o pincel ativo)' : ' (Somente leitura — edição exclusiva da Coordenação)'}">
                             ${d}
                           </td>
                         `;
@@ -25403,7 +25750,7 @@ Instruções do Sistema:
               </table>
               <div class="text-[11px] font-extrabold text-slate-800 mt-1 flex items-center justify-between">
                 <span>Dias Letivos = <strong class="text-senai-red">${contagens[m]}</strong></span>
-                <button type="button" onclick="adicionarEventoMesCalendario(${m})" class="no-print text-[10px] text-indigo-700 hover:underline font-bold cursor-pointer">+ Evento</button>
+                ${podeEditar ? `<button type="button" onclick="abrirModalEventoCalendario(${m}, -1)" class="no-print text-[10px] text-[#004789] hover:underline font-extrabold cursor-pointer">+ Evento</button>` : ''}
               </div>
             </div>
 
@@ -25412,11 +25759,16 @@ Instruções do Sistema:
               ${eventos.length === 0
                 ? `<div class="text-slate-400 italic">Nenhum evento registrado neste mês.</div>`
                 : eventos.map((ev, eIdx) => {
-                    const corTxt = ev.destaque === 'feriado' ? 'text-red-700 font-extrabold' : (ev.destaque === 'conselho' ? 'text-indigo-800 font-extrabold' : (ev.destaque === 'info' ? 'text-teal-700 font-bold' : 'text-slate-800'));
+                    const corTxt = ev.destaque === 'feriado' ? 'text-red-700 font-extrabold' : (ev.destaque === 'conselho' ? 'text-[#004789] font-extrabold' : (ev.destaque === 'info' ? 'text-emerald-700 font-bold' : 'text-slate-800'));
                     return `
                       <div class="flex items-start justify-between gap-1 group leading-snug ${corTxt}">
-                        <span>• ${ev.texto}</span>
-                        <button type="button" onclick="removerEventoMesCalendario(${m}, ${eIdx})" class="no-print opacity-0 group-hover:opacity-100 text-rose-500 hover:text-rose-700 text-[10px] cursor-pointer" title="Remover evento">×</button>
+                        <span>• ${escaparHtmlSaida(ev.texto)}</span>
+                        ${podeEditar ? `
+                          <span class="no-print flex items-center gap-1 opacity-0 group-hover:opacity-100 transition flex-shrink-0">
+                            <button type="button" onclick="abrirModalEventoCalendario(${m}, ${eIdx})" class="text-[#004789] hover:text-[#002F5F] text-[10px] cursor-pointer" title="Editar evento"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" onclick="removerEventoMesCalendario(${m}, ${eIdx})" class="text-rose-500 hover:text-rose-700 text-xs font-bold cursor-pointer" title="Remover evento">×</button>
+                          </span>
+                        ` : ''}
                       </div>
                     `;
                   }).join('')}
