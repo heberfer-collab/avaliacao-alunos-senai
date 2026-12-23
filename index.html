@@ -21758,21 +21758,40 @@ Instruções do Sistema:
       const textoCompleto = todasLinhas.join('\n');
       const primeirasLinhas = todasLinhas.slice(0, 140).join('\n');
 
-      // 1. Nome do Curso (prioriza título oficial no PDF; fallback limpo no nome do arquivo)
+      // 1. Nome do Curso e Eixo Tecnológico (suporta capa oficial SENAI-SP com "Habilitação" + título em 2 linhas!)
       let nomeCurso = '';
-      const regexCurso = [
-        /(?:Habilita[çc][ãa]o\s+Profissional(?:\s+de\s+N[ií]vel\s+T[ée]cnico)?\s+(?:de\s+|em\s+)?)(T[ée]cnico\s+em\s+[^\n]{3,85})/i,
-        /(?:Curso\s+de\s+Aprendizagem\s+Industrial\s*[-–:]?\s*)([^\n]{3,85})/i,
-        /(?:Aprendizagem\s+Industrial\s+[-–:]?\s*)([^\n]{3,85})/i,
-        /(?:Curso\s+de\s+Qualifica[çc][ãa]o\s+Profissional\s*[-–:]?\s*)([^\n]{3,85})/i,
-        /(?:Curso\s+)(T[ée]cnico\s+em\s+[^\n]{3,85})/i,
-        /\b(T[ée]cnico\s+em\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n]{3,75})/i
-      ];
-      for (const rg of regexCurso) {
-        const m = primeirasLinhas.match(rg) || textoCompleto.match(rg);
-        if (m && m[1]) {
-          nomeCurso = m[1].replace(/\s*[-–|].*$/, '').replace(/\s+\d{3,4}\s*h.*$/i, '').trim();
-          if (nomeCurso.length >= 6) break;
+      let eixoExtraido = 'Plano de Curso Importado (PDF)';
+      const mEixo = primeirasLinhas.match(/Eixo\s+Tecnol[óo]gico\s*\n\s*([^\n]{4,80})/i);
+      if (mEixo && mEixo[1]) eixoExtraido = mEixo[1].trim();
+
+      // Caso capa SENAI-SP: linha "Habilitação" seguida de 1 ou 2 linhas em caixa alta (ex: "TÉCNICO EM DESENVOLVIMENTO" + "DE SISTEMAS")
+      for (let i = 0; i < Math.min(todasLinhas.length, 90); i++) {
+        if (/^habilita[çc][ãa]o(?:\s+profissional)?$/i.test(todasLinhas[i])) {
+          const l1 = (todasLinhas[i + 1] || '').trim();
+          const l2 = (todasLinhas[i + 2] || '').trim();
+          if (l1 && /t[ée]cnico|aprendizagem|qualifica/i.test(l1)) {
+            const juntaL2 = l2 && l2.length <= 45 && !/^(eixo|carga|s[ãa]o paulo|senai|resolu|vers[ãa]o|\d{4}$)/i.test(l2) && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ\s]+$/.test(l2);
+            nomeCurso = (juntaL2 ? `${l1} ${l2}` : l1).replace(/\s+/g, ' ').trim();
+            break;
+          }
+        }
+      }
+
+      if (!nomeCurso) {
+        const regexCurso = [
+          /(?:Habilita[çc][ãa]o\s+Profissional(?:\s+de\s+N[ií]vel\s+T[ée]cnico)?\s+(?:de\s+|em\s+)?)(T[ée]cnico\s+em\s+[^\n]{3,85})/i,
+          /(?:Curso\s+de\s+Aprendizagem\s+Industrial\s*[-–:]?\s*)([^\n]{3,85})/i,
+          /(?:Aprendizagem\s+Industrial\s+[-–:]?\s*)([^\n]{3,85})/i,
+          /(?:Curso\s+de\s+Qualifica[çc][ãa]o\s+Profissional\s*[-–:]?\s*)([^\n]{3,85})/i,
+          /(?:Curso\s+)(T[ée]cnico\s+em\s+[^\n]{3,85})/i,
+          /\b(T[ée]cnico\s+em\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n]{3,75})/i
+        ];
+        for (const rg of regexCurso) {
+          const m = primeirasLinhas.match(rg) || textoCompleto.match(rg);
+          if (m && m[1]) {
+            nomeCurso = m[1].replace(/\s*[-–|].*$/, '').replace(/\s+\d{3,4}\s*h.*$/i, '').trim();
+            if (nomeCurso.length >= 6) break;
+          }
         }
       }
       if (!nomeCurso) {
@@ -21782,6 +21801,11 @@ Instruções do Sistema:
           .replace(/plano\s+de\s+curso/i, '')
           .replace(/\s+/g, ' ')
           .trim() || 'Curso Importado (PDF)';
+      }
+      // Formata caixa alta pura da capa ("TÉCNICO EM DESENVOLVIMENTO DE SISTEMAS" -> "Técnico em Desenvolvimento de Sistemas")
+      if (nomeCurso === nomeCurso.toUpperCase() && nomeCurso.length > 6) {
+        const preps = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'e', 'para', 'com', 'a', 'o']);
+        nomeCurso = nomeCurso.toLowerCase().split(/\s+/).map((w, idx) => (idx > 0 && preps.has(w)) ? w : (w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
       }
 
       // Carga horária total do curso
@@ -21938,8 +21962,8 @@ Instruções do Sistema:
       return {
         codigo: `PDF_${Date.now()}`,
         nome: nomeCurso,
-        eixo: 'Plano de Curso Importado (PDF)',
-        area: 'SENAI-SP',
+        eixo: eixoExtraido,
+        area: eixoExtraido !== 'Plano de Curso Importado (PDF)' ? eixoExtraido : 'SENAI-SP',
         chTotal: chTotalCurso || '',
         arquivoOrigem: fileName || 'plano_curso.pdf',
         isCustomPdf: true,
