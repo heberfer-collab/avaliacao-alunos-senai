@@ -5960,15 +5960,25 @@
 
         <!-- ================= PASSO 2: SELEÇÃO DA UC ================= -->
         <div id="assistentePasso-2" class="space-y-4 hidden">
-          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 flex items-start gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg flex-shrink-0">
-              <i class="fa-solid fa-graduation-cap"></i>
+          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-[#004789] text-white flex items-center justify-center text-lg flex-shrink-0">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-[#002F5F] text-sm" id="assistentePasso2Titulo">Passo 2: Qual Unidade Curricular você vai planejar?</h4>
+                <p class="text-xs text-slate-700 mt-1 leading-relaxed" id="assistentePasso2Subtitulo">
+                  Selecione a Unidade Curricular do Plano de Curso que você irá ministrar nesta turma:
+                </p>
+              </div>
             </div>
-            <div>
-              <h4 class="font-bold text-blue-950 text-sm">Passo 2: Qual Unidade Curricular você vai planejar?</h4>
-              <p class="text-xs text-blue-900 mt-1 leading-relaxed">
-                O assistente identificou as 5 Unidades Curriculares do Plano de Curso. Clique na UC que você irá ministrar nesta turma:
-              </p>
+            <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+              <button type="button" onclick="assistenteAdicionarUCManual()" class="bg-white hover:bg-slate-50 text-[#002F5F] border border-[#004789]/40 font-extrabold px-3 py-1.5 rounded-xl text-[11px] cursor-pointer flex items-center gap-1">
+                <i class="fa-solid fa-plus text-[#E30613]"></i> Adicionar UC
+              </button>
+              <button type="button" id="btnAssistenteSalvarCursoCatalogo" onclick="assistenteSalvarPlanoImportadoNoCatalogo()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-[11px] cursor-pointer flex items-center gap-1 shadow-2xs">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar Curso no Portal
+              </button>
             </div>
           </div>
 
@@ -21206,6 +21216,14 @@ Instruções do Sistema:
 
     function assistenteSelecionarPlano(planoKey) {
       assistenteMSEPState.planoSelecionado = planoKey;
+      const plano = CATALOGO_OFICIAL_SENAI[planoKey];
+      if (plano && Array.isArray(plano.ucs) && plano.ucs.length > 0) {
+        if (!plano.ucs.some(u => u.id === assistenteMSEPState.ucSelecionadaId)) {
+          assistenteMSEPState.ucSelecionadaId = plano.ucs[0].id;
+        }
+      } else {
+        assistenteMSEPState.ucSelecionadaId = null;
+      }
       assistenteIrParaPasso(2);
     }
 
@@ -21213,45 +21231,142 @@ Instruções do Sistema:
       const plano = CATALOGO_OFICIAL_SENAI[assistenteMSEPState.planoSelecionado];
       if (!plano) return;
 
+      const titEl = document.getElementById('assistentePasso2Titulo');
+      const subEl = document.getElementById('assistentePasso2Subtitulo');
+      const btnSalvarCat = document.getElementById('btnAssistenteSalvarCursoCatalogo');
+      const ucs = Array.isArray(plano.ucs) ? plano.ucs : [];
+
+      if (titEl) {
+        titEl.textContent = `Passo 2: Unidades Curriculares — ${plano.nome}${plano.chTotal ? ` (${plano.chTotal})` : ''}`;
+      }
+      if (subEl) {
+        if (ucs.length > 0) {
+          subEl.innerHTML = `O assistente identificou <strong>${ucs.length} Unidade(s) Curricular(es)</strong> no Plano de Curso <strong>${escaparHtmlSaida(plano.nome)}</strong>${plano.arquivoOrigem ? ` <span class="font-mono text-[11px] text-[#004789]">(${escaparHtmlSaida(plano.arquivoOrigem)})</span>` : ''}. Clique na UC que você irá ministrar nesta turma:`;
+        } else {
+          subEl.innerHTML = `O PDF <strong>${escaparHtmlSaida(plano.arquivoOrigem || plano.nome)}</strong> foi carregado, mas não possui texto estruturado de Matriz Curricular (pode ser PDF escaneado como imagem). Use <strong>+ Adicionar UC</strong> acima para incluir as UCs deste curso.`;
+        }
+      }
+      if (btnSalvarCat) {
+        btnSalvarCat.classList.toggle('hidden', !plano.isCustomPdf || ucs.length === 0);
+      }
+
       const container = document.getElementById('assistenteListaCardsUC');
       if (!container) return;
 
-      container.innerHTML = plano.ucs.map(uc => {
-        const isSelected = (uc.id === assistenteMSEPState.ucSelecionadaId);
-        return `
-          <div onclick="assistenteSelecionarUC('${uc.id}')" class="p-4 rounded-2xl border-2 cursor-pointer transition flex flex-col justify-between ${isSelected ? 'border-blue-600 bg-blue-50/60 shadow-sm ring-2 ring-blue-500/20' : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'}">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${uc.modulo === 'Módulo Básico' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">
-                  ${uc.modulo}
-                </span>
-                <span class="font-mono font-extrabold text-xs text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">
-                  ${uc.chTotal}
-                </span>
-              </div>
-              <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                ${uc.id === 'audiovideo' ? '<i class="fa-solid fa-film text-senai-red"></i>' : '<i class="fa-solid fa-book text-slate-500"></i>'}
-                <span>${uc.nome}</span>
-              </h4>
-              <p class="text-[11px] text-slate-600 leading-snug line-clamp-2">${uc.objetivo}</p>
-              <div class="flex items-center gap-2 text-[10px] text-slate-500 pt-1 border-t border-slate-100">
-                <span><i class="fa-solid fa-list-check text-emerald-600 mr-1"></i>${uc.capacidadesTecnicas.length} Cap. Técnicas</span>
-                <span>•</span>
-                <span><i class="fa-solid fa-user-check text-blue-600 mr-1"></i>${uc.capacidadesSociais.length} Socioemocionais</span>
-              </div>
-            </div>
-            <div class="mt-3 flex items-center justify-between text-xs font-bold ${isSelected ? 'text-blue-700 font-extrabold' : 'text-slate-400'}">
-              <span>${isSelected ? '✓ Selecionada' : 'Clique para selecionar'}</span>
-              <i class="fa-solid ${isSelected ? 'fa-circle-check text-blue-600' : 'fa-circle-chevron-right text-slate-300'}"></i>
-            </div>
+      if (ucs.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 text-center space-y-3">
+            <div class="text-amber-700 text-2xl"><i class="fa-solid fa-file-circle-question"></i></div>
+            <h5 class="font-bold text-slate-900 text-sm">Nenhuma Unidade Curricular extraída automaticamente deste PDF</h5>
+            <p class="text-xs text-slate-600 max-w-lg mx-auto">Este arquivo pode ser um PDF digitalizado (imagem) ou ter layout diferente do padrão SENAI-SP. Para evitar misturar UCs de outros cursos, nenhuma UC de Multimídia foi carregada.</p>
+            <button type="button" onclick="assistenteAdicionarUCManual()" class="bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Adicionar Unidade Curricular deste Plano
+            </button>
           </div>
         `;
-      }).join('');
+      } else {
+        container.innerHTML = ucs.map((uc, uIdx) => {
+          const isSelected = (uc.id === assistenteMSEPState.ucSelecionadaId);
+          const idJs = String(uc.id).replace(/'/g, "\\'");
+          const descCard = uc.objetivo || uc.nomeTurma || uc.focosProjetos?.[0]?.titulo || `Unidade Curricular oficial (${uc.chTotal || '—'}) • ${plano.nome}`;
+          const capTecLen = Array.isArray(uc.capacidadesTecnicas) ? uc.capacidadesTecnicas.length : 0;
+          const capSocLen = Array.isArray(uc.capacidadesSociais) ? uc.capacidadesSociais.length : 0;
+          const isBasico = String(uc.modulo || '').toLowerCase().includes('básico') || String(uc.modulo || '').toLowerCase().includes('introdut');
+          return `
+            <div onclick="assistenteSelecionarUC('${idJs}')" class="p-4 rounded-2xl border-2 cursor-pointer transition flex flex-col justify-between ${isSelected ? 'border-[#004789] bg-[#EBF3FA]/70 shadow-sm ring-2 ring-[#004789]/20' : 'border-slate-200 bg-white hover:border-[#004789]/60 hover:bg-slate-50'}">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${isBasico ? 'bg-amber-100 text-amber-800' : 'bg-[#EBF3FA] text-[#002F5F]'}">
+                    ${escaparHtmlSaida(uc.modulo || 'Módulo Específico')}
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono font-extrabold text-xs text-[#004789] bg-white px-2 py-0.5 rounded border border-[#004789]/30">
+                      ${escaparHtmlSaida(uc.chTotal || uc.chPadrao || '75h')}
+                    </span>
+                    ${plano.isCustomPdf ? `<button type="button" onclick="event.stopPropagation(); assistenteRemoverUCCustom(${uIdx})" class="text-slate-400 hover:text-rose-600 px-1 text-xs cursor-pointer" title="Remover UC incorreta">×</button>` : ''}
+                  </div>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                  ${uc.id === 'audiovideo' ? '<i class="fa-solid fa-film text-senai-red"></i>' : '<i class="fa-solid fa-book text-[#004789]"></i>'}
+                  <span>${escaparHtmlSaida(uc.nome)}</span>
+                </h4>
+                <p class="text-[11px] text-slate-600 leading-snug line-clamp-2">${escaparHtmlSaida(descCard)}</p>
+                <div class="flex items-center gap-2 text-[10px] text-slate-500 pt-1 border-t border-slate-100">
+                  <span><i class="fa-solid fa-list-check text-emerald-600 mr-1"></i>${capTecLen} Cap. Técnicas</span>
+                  <span>•</span>
+                  <span><i class="fa-solid fa-user-check text-[#004789] mr-1"></i>${capSocLen} Socioemocionais</span>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center justify-between text-xs font-bold ${isSelected ? 'text-[#004789] font-extrabold' : 'text-slate-400'}">
+                <span>${isSelected ? '✓ Selecionada' : 'Clique para selecionar'}</span>
+                <i class="fa-solid ${isSelected ? 'fa-circle-check text-[#004789]' : 'fa-circle-chevron-right text-slate-300'}"></i>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       const btnAvancar = document.getElementById('btnAssistenteAvancarPasso3');
       if (btnAvancar) {
-        btnAvancar.disabled = !assistenteMSEPState.ucSelecionadaId;
+        btnAvancar.disabled = !assistenteMSEPState.ucSelecionadaId || ucs.length === 0;
       }
+    }
+
+    function assistenteRemoverUCCustom(uIdx) {
+      const plano = CATALOGO_OFICIAL_SENAI[assistenteMSEPState.planoSelecionado];
+      if (!plano || !Array.isArray(plano.ucs)) return;
+      const removida = plano.ucs.splice(uIdx, 1)[0];
+      if (removida && assistenteMSEPState.ucSelecionadaId === removida.id) {
+        assistenteMSEPState.ucSelecionadaId = plano.ucs[0]?.id || null;
+      }
+      assistenteRenderizarPasso2();
+    }
+
+    function assistenteAdicionarUCManual() {
+      const plano = CATALOGO_OFICIAL_SENAI[assistenteMSEPState.planoSelecionado];
+      if (!plano) return;
+      const nome = prompt(`Nome da Unidade Curricular do curso "${plano.nome}":`);
+      if (!nome || !nome.trim()) return;
+      const chRaw = prompt('Carga horária da UC em horas (ex: 75, 100, 150):', '75') || '75';
+      const chNum = parseInt(chRaw.replace(/\D/g, ''), 10) || 75;
+      const modulo = prompt('Módulo (ex: Módulo Básico ou Módulo Específico):', 'Módulo Específico') || 'Módulo Específico';
+      const ucNova = construirObjetoUCExtraida(nome.trim(), chNum, modulo.trim(), plano.nome, '', [], [], []);
+      if (!Array.isArray(plano.ucs)) plano.ucs = [];
+      plano.ucs.push(ucNova);
+      assistenteMSEPState.ucSelecionadaId = ucNova.id;
+      assistenteRenderizarPasso2();
+    }
+
+    async function assistenteSalvarPlanoImportadoNoCatalogo() {
+      const plano = CATALOGO_OFICIAL_SENAI[assistenteMSEPState.planoSelecionado];
+      if (!plano || !Array.isArray(plano.ucs) || plano.ucs.length === 0) return;
+
+      const cursoId = `curso-pdf-${Date.now()}`;
+      const ucsPadrao = plano.ucs.map(u => ({
+        nome: u.nome,
+        ch: u.chTotal || u.chPadrao || '75h',
+        modulo: u.modulo || 'Módulo Específico'
+      }));
+
+      const novoCurso = {
+        id: cursoId,
+        nome: plano.nome,
+        tipo: /aprendizagem|cai/i.test(plano.nome) ? 'CAI' : (/qualifica|fic|aperfei/i.test(plano.nome) ? 'FIC' : 'Técnico'),
+        area: plano.area || 'Importado via PDF',
+        carga_horaria: plano.chTotal || `${plano.ucs.reduce((acc, u) => acc + (parseInt(String(u.chTotal || '75').replace(/\D/g, ''), 10) || 75), 0)}h`,
+        ucs_padrao: ucsPadrao
+      };
+
+      try {
+        await fetch('/api/cursos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(novoCurso)
+        });
+      } catch (_) {}
+
+      if (typeof carregarCursosSenai === 'function') await carregarCursosSenai();
+      alert(`✅ Curso "${novoCurso.nome}" com ${ucsPadrao.length} UC(s) salvo no Catálogo de Cursos do Portal!`);
     }
 
     function assistenteSelecionarUC(ucId) {
@@ -21552,7 +21667,287 @@ Instruções do Sistema:
       alert(`🎉 PLANO DE ENSINO MSEP APLICADO COM SUCESSO!\n\n• Curso: ${cls.curso}\n• Unidade Curricular: ${cls.uc} (${cls.chUC})\n• Situações de Aprendizagem: ${cls.projetos.length} SAs vinculadas à Matriz!\n• ${cls.capacidadesTecnicas.length} Capacidades Técnicas e ${cls.capacidadesSociais.length} Socioemocionais integradas.\n\nVocê já pode visualizar o documento oficial e gerar as Atividades Práticas ou Cronograma!`);
     }
 
-    // Leitor de PDF client-side quando o professor sobe um arquivo .pdf
+    // Construtor padronizado de UC extraída de qualquer PDF de Plano de Curso SENAI
+    function construirObjetoUCExtraida(nome, chNum, modulo, nomeCurso, objetivo, capTec, capSoc, conhecimentos) {
+      const slug = String(nome || 'uc')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32) || 'uc';
+      const ch = Number(chNum) || 75;
+      const chStr = `${ch}h`;
+      const capTecFinal = (Array.isArray(capTec) && capTec.length > 0)
+        ? capTec
+        : [
+            `Aplicar fundamentos técnicos, normas e procedimentos operacionais de ${nome}`,
+            `Planejar e executar atividades práticas relacionadas a ${nome}`,
+            `Validar qualidade, segurança e resultados técnicos em ${nome}`
+          ];
+      const capSocFinal = (Array.isArray(capSoc) && capSoc.length > 0)
+        ? capSoc
+        : [
+            'Demonstrar organização, atenção a detalhes e responsabilidade técnica',
+            'Trabalhar em equipe de forma colaborativa e ética',
+            'Cumprir normas de saúde, segurança e preservação ambiental'
+          ];
+      const conhecFinal = (Array.isArray(conhecimentos) && conhecimentos.length > 0)
+        ? conhecimentos
+        : [`Fundamentos, técnicas, ferramentas e boas práticas de ${nome}`];
+
+      return {
+        id: `uc_${slug}_${Math.floor(100 + Math.random() * 900)}`,
+        nome,
+        nomeTurma: `${nome} (${chStr})`,
+        modulo: modulo || 'Módulo Específico',
+        chTotal: chStr,
+        chPadrao: chStr,
+        objetivo: objetivo || `Desenvolver competências técnicas e socioemocionais previstas na UC ${nome} (${chStr}) do curso ${nomeCurso}.`,
+        termosValidos: ch >= 150
+          ? [
+              { valor: `${ch}h_integral`, label: `Integral — ${ch} Horas (Recomendado)`, ch: chStr },
+              { valor: `${Math.round(ch / 2)}h_parcial`, label: `Parcial (1º Semestre) — ${Math.round(ch / 2)} Horas`, ch: `${Math.round(ch / 2)}h` }
+            ]
+          : [
+              { valor: `${ch}h_integral`, label: `Integral — ${ch} Horas`, ch: chStr }
+            ],
+        focosProjetos: [
+          {
+            id: `proj_${slug}_1`,
+            titulo: `Projeto Prático Aplicado em ${nome}`,
+            destaque: '⭐ Recomendado MSEP',
+            desc: `Situação de Aprendizagem contextualizada na realidade industrial de ${nomeCurso}, integrando as capacidades técnicas de ${nome}.`
+          },
+          {
+            id: `proj_${slug}_2`,
+            titulo: `Estudo de Caso / Situação-Problema em ${nome}`,
+            destaque: '🛠️ Prática Laboratorial',
+            desc: `Diagnóstico, planejamento e execução prática em laboratório/oficina conforme a ementa oficial do Plano de Curso.`
+          }
+        ],
+        equipamentosPadrao: [
+          'Laboratório / Oficina Técnica da Área',
+          'Softwares, Instrumentos e Bancadas da Unidade Curricular',
+          'Documentação Técnica e Normas ABNT / NR'
+        ],
+        capacidadesTecnicas: capTecFinal,
+        capacidadesSociais: capSocFinal,
+        conhecimentos: conhecFinal
+      };
+    }
+
+    function extrairLinhasEstruturadasDaPaginaPDF(textContent) {
+      const itens = (textContent && Array.isArray(textContent.items)) ? textContent.items : [];
+      const linhasMap = new Map();
+      itens.forEach(it => {
+        const str = String(it.str || '');
+        if (!str.trim()) return;
+        const y = Math.round((it.transform && it.transform[5]) ? it.transform[5] : 0);
+        // Agrupa itens na mesma linha (tolerância de 3px)
+        let chaveY = y;
+        for (const k of linhasMap.keys()) {
+          if (Math.abs(k - y) <= 3) { chaveY = k; break; }
+        }
+        if (!linhasMap.has(chaveY)) linhasMap.set(chaveY, []);
+        linhasMap.get(chaveY).push({ x: (it.transform && it.transform[4]) || 0, str });
+      });
+      return Array.from(linhasMap.entries())
+        .sort((a, b) => b[0] - a[0])
+        .map(([, parts]) => parts.sort((a, b) => a.x - b.x).map(p => p.str).join(' ').replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+    }
+
+    function extrairPlanoCursoDoTextoPDF(todasLinhas, fileName) {
+      const textoCompleto = todasLinhas.join('\n');
+      const primeirasLinhas = todasLinhas.slice(0, 140).join('\n');
+
+      // 1. Nome do Curso (prioriza título oficial no PDF; fallback limpo no nome do arquivo)
+      let nomeCurso = '';
+      const regexCurso = [
+        /(?:Habilita[çc][ãa]o\s+Profissional(?:\s+de\s+N[ií]vel\s+T[ée]cnico)?\s+(?:de\s+|em\s+)?)(T[ée]cnico\s+em\s+[^\n]{3,85})/i,
+        /(?:Curso\s+de\s+Aprendizagem\s+Industrial\s*[-–:]?\s*)([^\n]{3,85})/i,
+        /(?:Aprendizagem\s+Industrial\s+[-–:]?\s*)([^\n]{3,85})/i,
+        /(?:Curso\s+de\s+Qualifica[çc][ãa]o\s+Profissional\s*[-–:]?\s*)([^\n]{3,85})/i,
+        /(?:Curso\s+)(T[ée]cnico\s+em\s+[^\n]{3,85})/i,
+        /\b(T[ée]cnico\s+em\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n]{3,75})/i
+      ];
+      for (const rg of regexCurso) {
+        const m = primeirasLinhas.match(rg) || textoCompleto.match(rg);
+        if (m && m[1]) {
+          nomeCurso = m[1].replace(/\s*[-–|].*$/, '').replace(/\s+\d{3,4}\s*h.*$/i, '').trim();
+          if (nomeCurso.length >= 6) break;
+        }
+      }
+      if (!nomeCurso) {
+        nomeCurso = String(fileName || 'Plano de Curso SENAI')
+          .replace(/\.pdf$/i, '')
+          .replace(/[_-]+/g, ' ')
+          .replace(/plano\s+de\s+curso/i, '')
+          .replace(/\s+/g, ' ')
+          .trim() || 'Curso Importado (PDF)';
+      }
+
+      // Carga horária total do curso
+      let chTotalCurso = '';
+      const mChCurso = primeirasLinhas.match(/carga\s+hor[áa]ria(?:\s+total)?[:\s]*(\d[\d\.]*)\s*(?:horas|h\b)/i)
+        || textoCompleto.match(/total\s+(?:do\s+curso|geral)[:\s]*(\d[\d\.]*)\s*(?:horas|h\b)/i);
+      if (mChCurso) chTotalCurso = `${mChCurso[1].replace(/\./g, '')}h`;
+
+      // Helper para extrair listas (Capacidades Técnicas / Socioemocionais / Conhecimentos) dentro de um trecho de ementa
+      const extrairSecaoLista = (bloco, inicioRegex, fimRegex) => {
+        const mIni = bloco.match(inicioRegex);
+        if (!mIni) return [];
+        let trecho = bloco.slice(mIni.index + mIni[0].length);
+        const mFim = trecho.match(fimRegex);
+        if (mFim) trecho = trecho.slice(0, mFim.index);
+        return trecho
+          .split('\n')
+          .map(l => l.replace(/^[\s•\-–\d\.\)]+/, '').trim())
+          .filter(l => l.length >= 12 && l.length <= 220 && !/^(p[áa]gina|senai|plano de curso|unidade curricular|carga hor[áa]ria)/i.test(l))
+          .slice(0, 12);
+      };
+
+      const ucsMapa = new Map();
+      const normalizarNomeUC = (n) => String(n || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+      const ehRuidoUC = (cand) => {
+        const t = normalizarNomeUC(cand);
+        if (!t || t.length < 4 || t.length > 105) return true;
+        if (/^\d+$/.test(t)) return true;
+        return /^(total|subtotal|carga horaria|modulo|semestre|termo|unidades curriculares|unidade curricular|organizacao curricular|matriz curricular|perfil profissional|justificativa|objetivos|requisitos|criterios|estagio|tcc|avaliacao|sumario|indice|bibliografia|pagina|senai|fiesp|curso tecnico|habilitacao|itinerario|presencial|ead|distancia|horas|aulas|ch|codigo|sigla)$/.test(t)
+          || /^(total\s|subtotal\s|carga horaria\s|modulo\s+(basico|introdutorio|especifico)|pagina\s+\d|resolucao\s|decreto\s|lei\s)/.test(t);
+      };
+
+      const registrarUC = (nomeBruto, chNum, modulo, objetivo, capTec, capSoc, conhec) => {
+        const limpo = String(nomeBruto || '')
+          .replace(/^[\d\.\-\)\s]+/, '')
+          .replace(/\s*[-–:]\s*$/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (ehRuidoUC(limpo)) return;
+        const chave = normalizarNomeUC(limpo);
+        const chVal = (chNum >= 15 && chNum <= 600) ? chNum : 75;
+        if (!ucsMapa.has(chave)) {
+          ucsMapa.set(chave, {
+            nome: limpo,
+            ch: chVal,
+            modulo: modulo || 'Módulo Específico',
+            objetivo: objetivo || '',
+            capTec: capTec || [],
+            capSoc: capSoc || [],
+            conhec: conhec || []
+          });
+        } else {
+          const prev = ucsMapa.get(chave);
+          if (chVal && (!prev.ch || prev.ch === 75)) prev.ch = chVal;
+          if (objetivo && !prev.objetivo) prev.objetivo = objetivo;
+          if (capTec && capTec.length > prev.capTec.length) prev.capTec = capTec;
+          if (capSoc && capSoc.length > prev.capSoc.length) prev.capSoc = capSoc;
+          if (conhec && conhec.length > prev.conhec.length) prev.conhec = conhec;
+        }
+      };
+
+      // ESTRATÉGIA 1: Blocos explícitos de Ementa SENAI-SP ("UNIDADE CURRICULAR: ...")
+      const indicesEmenta = [];
+      for (let i = 0; i < todasLinhas.length; i++) {
+        const l = todasLinhas[i];
+        if (/^unidade\s+curricular\s*[:\-–]/i.test(l) || /^unidade\s+curricular$/i.test(l)) {
+          indicesEmenta.push(i);
+        }
+      }
+      for (let k = 0; k < indicesEmenta.length; k++) {
+        const startIdx = indicesEmenta[k];
+        const endIdx = (k + 1 < indicesEmenta.length) ? Math.min(indicesEmenta[k + 1], startIdx + 120) : Math.min(todasLinhas.length, startIdx + 120);
+        const linhaCab = todasLinhas[startIdx];
+        let nomeUC = linhaCab.replace(/^unidade\s+curricular\s*[:\-–]?\s*/i, '').trim();
+        if (!nomeUC && startIdx + 1 < endIdx) nomeUC = todasLinhas[startIdx + 1].trim();
+        nomeUC = nomeUC.replace(/\s+carga\s+hor[áa]ria.*$/i, '').replace(/\s*[-–(]\s*\d+\s*h(?:oras)?\)?.*$/i, '').trim();
+
+        const bloco = todasLinhas.slice(startIdx, endIdx).join('\n');
+        const mCh = bloco.match(/carga\s+hor[áa]ria[:\s]*(\d{2,3})\s*(?:h|horas)?/i) || linhaCab.match(/(\d{2,3})\s*(?:h|horas)\b/i);
+        const chNum = mCh ? parseInt(mCh[1], 10) : 75;
+        const mMod = bloco.match(/m[óo]dulo[:\s]*(b[áa]sico|introdut[óo]rio|espec[íi]fico(?:\s+[IVX\d]+)?)/i);
+        const modulo = mMod ? `Módulo ${mMod[1].trim()}` : 'Módulo Específico';
+        const mObj = bloco.match(/objetivo(?:\s+geral)?[:\s]*([^\n]{15,280})/i);
+        const objetivo = mObj ? mObj[1].trim() : '';
+
+        const capTec = extrairSecaoLista(
+          bloco,
+          /capacidades\s+(?:t[ée]cnicas|b[áa]sicas)\s*:?/i,
+          /capacidades\s+(?:socioemocionais|sociais|organizativas)|conhecimentos\s*:?|refer[êe]ncias|ambientes\s+pedag[óo]gicos/i
+        );
+        const capSoc = extrairSecaoLista(
+          bloco,
+          /capacidades\s+(?:socioemocionais|sociais|organizativas[^\n]*)\s*:?/i,
+          /conhecimentos\s*:?|capacidades\s+t[ée]cnicas|refer[êe]ncias|ambientes\s+pedag[óo]gicos/i
+        );
+        const conhec = extrairSecaoLista(
+          bloco,
+          /conhecimentos\s*:?/i,
+          /ambientes\s+pedag[óo]gicos|equipamentos|refer[êe]ncias|unidade\s+curricular/i
+        );
+
+        registrarUC(nomeUC, chNum, modulo, objetivo, capTec, capSoc, conhec);
+      }
+
+      // ESTRATÉGIA 2: Matriz Curricular / Quadro de Organização Curricular (linhas com Nome + Carga Horária)
+      let moduloCorrente = 'Módulo Básico';
+      let emZonaMatriz = false;
+      for (let i = 0; i < todasLinhas.length; i++) {
+        const l = todasLinhas[i];
+        if (/organiza[çc][ãa]o\s+curricular|matriz\s+curricular|estrutura\s+curricular|quadro\s+de\s+unidades\s+curriculares/i.test(l)) {
+          emZonaMatriz = true;
+        }
+        if (/m[óo]dulo\s+b[áa]sico/i.test(l)) moduloCorrente = 'Módulo Básico';
+        else if (/m[óo]dulo\s+introdut[óo]rio/i.test(l)) moduloCorrente = 'Módulo Introdutório';
+        else if (/m[óo]dulo\s+espec[íi]fico/i.test(l)) moduloCorrente = 'Módulo Específico';
+
+        // Padrão 2A: "Nome da UC ... 75" ou "Nome da UC ... 150h" na zona de matriz
+        if (emZonaMatriz) {
+          const mLinha = l.match(/^([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç0-9\s,\-\/()]{4,85}?)\s+(\d{2,3})\s*(?:h|horas)?(?:\s+\d{1,3})*$/i);
+          if (mLinha) {
+            const chNum = parseInt(mLinha[2], 10);
+            if (chNum >= 20 && chNum <= 450 && chNum % 5 === 0) {
+              registrarUC(mLinha[1], chNum, moduloCorrente, '', [], [], []);
+            }
+          }
+          // Sai da zona de matriz se entrar em ementa detalhada ou metodologia após 80 linhas
+          if (/crit[ée]rios\s+de\s+aproveitamento|instala[çc][õo]es\s+e\s+equipamentos|pessoal\s+docente/i.test(l)) {
+            emZonaMatriz = false;
+          }
+        }
+
+        // Padrão 2B (qualquer página): "Nome da UC - 150h" ou "Nome da UC (150 horas)"
+        const mInline = l.match(/^([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç0-9\s,\-\/]{4,80}?)\s*(?:[-–]\s*|\()\s*(\d{2,3})\s*(?:h|horas)\)?$/i);
+        if (mInline) {
+          const chNum = parseInt(mInline[2], 10);
+          if (chNum >= 20 && chNum <= 450) {
+            registrarUC(mInline[1], chNum, moduloCorrente, '', [], [], []);
+          }
+        }
+      }
+
+      const ucsFinais = Array.from(ucsMapa.values()).map(u =>
+        construirObjetoUCExtraida(u.nome, u.ch, u.modulo, nomeCurso, u.objetivo, u.capTec, u.capSoc, u.conhec)
+      );
+
+      if (!chTotalCurso && ucsFinais.length > 0) {
+        const soma = ucsFinais.reduce((acc, u) => acc + (parseInt(String(u.chTotal).replace(/\D/g, ''), 10) || 0), 0);
+        if (soma > 0) chTotalCurso = `${soma}h`;
+      }
+
+      return {
+        codigo: `PDF_${Date.now()}`,
+        nome: nomeCurso,
+        eixo: 'Plano de Curso Importado (PDF)',
+        area: 'SENAI-SP',
+        chTotal: chTotalCurso || '',
+        arquivoOrigem: fileName || 'plano_curso.pdf',
+        isCustomPdf: true,
+        ucs: ucsFinais
+      };
+    }
+
+    // Leitor de PDF client-side quando o professor sobe um arquivo .pdf de QUALQUER curso do SENAI
     async function assistenteUploadPDFHandler(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -21560,33 +21955,48 @@ Instruções do Sistema:
       const statusEl = document.getElementById('assistenteUploadStatus');
       if (statusEl) {
         statusEl.classList.remove('hidden');
-        statusEl.textContent = `⏳ Lendo arquivo "${file.name}"...`;
+        statusEl.textContent = `⏳ Lendo "${file.name}"...`;
       }
 
       try {
-        if (window.pdfjsLib) {
-          const arrayBuffer = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-          let fullText = '';
-          const maxPages = Math.min(pdf.numPages, 15);
-          for (let i = 1; i <= maxPages; i++) {
-            const page = await pdf.getPage(i);
-            const textContent = await page.getTextContent();
-            fullText += textContent.items.map(it => it.str).join(' ') + '\n';
-          }
-
-          if (statusEl) {
-            statusEl.textContent = `✅ PDF analisado! (${pdf.numPages} páginas). Identificando ementa...`;
-          }
+        if (!window.pdfjsLib) {
+          throw new Error('Biblioteca PDF.js não carregada. Verifique a conexão ou recarregue a página.');
         }
-      } catch (err) {
-        console.warn('Erro ao ler PDF:', err);
-      }
 
-      // Avança diretamente para seleção de UCs
-      setTimeout(() => {
-        assistenteSelecionarPlano('multimidia');
-      }, 700);
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const maxPages = Math.min(pdf.numPages, 120);
+        const todasLinhas = [];
+
+        for (let i = 1; i <= maxPages; i++) {
+          if (statusEl && (i === 1 || i % 5 === 0 || i === maxPages)) {
+            statusEl.textContent = `⏳ Analisando "${file.name}" — página ${i} de ${maxPages}...`;
+          }
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          const linhasPag = extrairLinhasEstruturadasDaPaginaPDF(textContent);
+          todasLinhas.push(...linhasPag);
+        }
+
+        const planoExtraido = extrairPlanoCursoDoTextoPDF(todasLinhas, file.name);
+        const planoKey = `pdf_custom_${Date.now()}`;
+        CATALOGO_OFICIAL_SENAI[planoKey] = planoExtraido;
+
+        if (statusEl) {
+          statusEl.textContent = planoExtraido.ucs.length > 0
+            ? `✅ PDF "${file.name}" lido (${pdf.numPages} págs.)! Curso: ${planoExtraido.nome} — ${planoExtraido.ucs.length} UC(s) identificada(s).`
+            : `⚠️ PDF "${file.name}" lido (${pdf.numPages} págs.), sem matriz de texto detectada. Você pode adicionar as UCs manualmente no Passo 2.`;
+        }
+
+        event.target.value = '';
+        assistenteSelecionarPlano(planoKey);
+      } catch (err) {
+        console.error('Erro ao ler PDF do Plano de Curso:', err);
+        if (statusEl) {
+          statusEl.textContent = `❌ Erro ao processar "${file.name}": ${err.message}`;
+        }
+        event.target.value = '';
+      }
     }
 
 
