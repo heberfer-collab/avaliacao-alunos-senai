@@ -8864,7 +8864,11 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
     }
 
     function getActiveStudents() {
-      return appData.students.filter(s => s.classId === appData.activeClassId || !s.classId);
+      const cls = getActiveClass();
+      if (cls && cls.turmaIsolada) {
+        return (appData.students || []).filter(s => String(s.classId || '') === String(appData.activeClassId));
+      }
+      return (appData.students || []).filter(s => String(s.classId || '') === String(appData.activeClassId) || !s.classId);
     }
 
     function getActiveClass() {
@@ -9387,8 +9391,9 @@ DANIEL FERREIRA..." class="w-full bg-slate-50 border border-slate-200 rounded-lg
         projContainer.appendChild(div);
       });
 
-      // Renderiza a Tabela do Item C Oficial no Plano de Ensino
+      // Renderiza a Tabela do Item C Oficial no Plano de Ensino e sincroniza visibilidade do relatório legado
       renderItemCOficialPlano();
+      if (typeof renderizarRelatorioOficialTelas === 'function') renderizarRelatorioOficialTelas();
 
       const niveisBody = document.getElementById("pe-niveis-desempenho-body");
       if (niveisBody) {
@@ -19489,6 +19494,20 @@ Instruções do Sistema:
 
     // Renderiza o quadro consolidado e os feedbacks nos dois alvos (Plano de Ensino e Modal)
     function renderizarRelatorioOficialTelas() {
+      const containerPlano = document.getElementById("containerRelatorioOficialPlano");
+      const cls = typeof getActiveClass === 'function' ? getActiveClass() : null;
+      const alunosAtivos = typeof getActiveStudents === 'function' ? getActiveStudents() : [];
+      const ehTurmaLegadaFdd2A = Boolean(
+        cls &&
+        cls.id === 'fdd375' &&
+        !cls.turmaIsolada &&
+        alunosAtivos.length > 0 &&
+        /design digital|fdd/i.test(String(cls.uc || ''))
+      );
+      if (containerPlano) {
+        containerPlano.classList.toggle('hidden', !ehTurmaLegadaFdd2A);
+      }
+
       const tbodyPlano = document.getElementById("tbody-quadro-consolidado-plano");
       const tbodyModal = document.getElementById("tbody-quadro-consolidado-modal");
       const gridFeedbacksPlano = document.getElementById("grid-feedbacks-pedagogicos-plano");
@@ -21854,7 +21873,8 @@ Instruções do Sistema:
           chPlano: res.chTotal,
           projetos: [],
           tarefasFormativas: [],
-          tarefasConfig: {}
+          tarefasConfig: {},
+          turmaIsolada: true
         };
         appData.activeClassId = novaId;
         cls = appData.classes[novaId];
