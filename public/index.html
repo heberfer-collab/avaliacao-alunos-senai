@@ -1665,12 +1665,12 @@
           </div>
 
           <!-- Seletor de Situação de Aprendizagem e Modalidade Avaliativa (Formativa / Somativa) -->
-          <div class="no-print bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-slate-700 flex items-center gap-1.5">
+          <div class="no-print bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs overflow-hidden">
+            <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+              <span class="font-bold text-slate-700 flex items-center gap-1.5 flex-shrink-0">
                 <i class="fa-solid fa-layer-group text-senai-red"></i> Tabela de Avaliação por Situação de Aprendizagem:
               </span>
-              <select id="selectFiltroSAItemC" onchange="filtrarTabelaItemCPorSA(this.value)" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-senai-red cursor-pointer">
+              <select id="selectFiltroSAItemC" onchange="filtrarTabelaItemCPorSA(this.value)" class="w-full sm:w-auto max-w-full sm:max-w-md truncate bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-senai-red cursor-pointer">
                 <option value="TODAS">Todas as Situações de Aprendizagem (Consolidado da UC)</option>
               </select>
             </div>
@@ -6011,6 +6011,24 @@
             </div>
           </div>
 
+          <!-- Pergunta 0: Seleção da Turma Destino (Vinculada pela Coordenação/Gestão ou Nova Turma) -->
+          <div class="bg-[#EBF3FA]/70 border border-[#004789]/30 rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block font-bold text-[#002F5F] text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-users-rectangle text-[#004789]"></i>
+                <span>0. Em qual turma deseja aplicar este Plano de Ensino e as Tarefas?</span>
+              </label>
+              <span class="text-[10px] font-bold text-[#004789] bg-white border border-[#004789]/25 px-2 py-0.5 rounded-full">Turmas cadastradas pela Coordenação / Gestão</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select id="assistenteSelectTurmaDestino" onchange="assistenteAoMudarTurmaDestino()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#004789]"></select>
+              <div id="assistenteNovaTurmaBox" class="hidden">
+                <input type="text" id="assistenteInputNovaTurmaNome" placeholder="Código/Nome da Nova Turma (Ex: DS_2027_1A)" class="w-full bg-white border border-[#004789]/40 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">As turmas e os alunos são vinculados pela <strong>Gestão Escolar / Coordenador</strong> em <em>Gestão de Alunos</em>. Selecione uma turma existente ou crie uma nova turma dedicada a esta UC.</p>
+          </div>
+
           <!-- Pergunta 1: Termo e Carga Horária -->
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
             <label class="block font-bold text-slate-800 text-xs flex items-center gap-1.5">
@@ -6044,11 +6062,35 @@
           <!-- Pergunta 3: Infraestrutura e Softwares do Laboratório -->
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
             <label class="block font-bold text-slate-800 text-xs flex items-center gap-1.5">
-              <i class="fa-solid fa-laptop-code text-indigo-600"></i>
+              <i class="fa-solid fa-laptop-code text-[#004789]"></i>
               <span>3. Quais ferramentas, softwares e equipamentos serão utilizados no laboratório?</span>
             </label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1" id="assistenteOpcoesEquipamentos">
               <!-- Checkboxes com ferramentas -->
+            </div>
+          </div>
+
+          <!-- Pergunta 4: Banco de Tarefas Prontas de Sugestão + Inserir Tarefas Próprias -->
+          <div class="bg-white border-2 border-[#004789]/25 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label class="block font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                  <i class="fa-solid fa-list-check text-senai-red"></i>
+                  <span>4. Tarefas Práticas da Situação de Aprendizagem (Sugestões Prontas ou Personalizar)</span>
+                </label>
+                <p class="text-[11px] text-slate-500 mt-0.5">Marque as tarefas prontas sugeridas para esta UC, edite os títulos ou adicione suas próprias tarefas — elas já aparecerão prontas na coluna <strong>Tarefas</strong> da Matriz.</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="assistenteRecarregarSugestoesTarefas()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer" title="Restaurar sugestões prontas para esta UC">
+                  <i class="fa-solid fa-sparkles text-[#004789] mr-1"></i> Sugestões Prontas
+                </button>
+                <button type="button" onclick="assistenteAdicionarTarefaPasso3()" class="bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i> Inserir Tarefa
+                </button>
+              </div>
+            </div>
+            <div id="assistenteOpcoesTarefasSugeridas" class="space-y-2">
+              <!-- Renderizado dinamicamente via assistenteRenderizarTarefasPasso3() -->
             </div>
           </div>
 
@@ -6057,7 +6099,7 @@
             <button type="button" onclick="assistenteIrParaPasso(2)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
               ← Voltar à Escolha da UC
             </button>
-            <button type="button" id="btnAssistenteGerarPlano" onclick="assistenteGerarPlanoMSEP()" class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-md">
+            <button type="button" id="btnAssistenteGerarPlano" onclick="assistenteGerarPlanoMSEP()" class="bg-[#004789] hover:bg-[#002F5F] text-white font-extrabold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-md">
               <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
               <span>Gerar Plano de Ensino MSEP com o Assistente</span>
             </button>
@@ -6698,9 +6740,12 @@ Desenvolvimento Web (200h)" class="w-full bg-slate-50 border border-slate-300 ro
         
         <!-- Barra de Ações Rápidas -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="mostrarFormNovaTarefa()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="mostrarFormNovaTarefa()" class="bg-[#004789] hover:bg-[#002F5F] text-white font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer">
               <i class="fa-solid fa-plus-circle"></i> Adicionar Nova Tarefa
+            </button>
+            <button type="button" onclick="aplicarSugestoesTarefasNaTurmaAtiva()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer" title="Carrega tarefas prontas sugeridas automaticamente para a UC ativa">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> Sugerir Tarefas Prontas da UC
             </button>
             <button type="button" onclick="restaurarTarefasPadraoSenai()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer" title="Restaura as tarefas padrão T13, T16, T17, T18 e T19">
               <i class="fa-solid fa-rotate-left text-slate-500"></i> Restaurar Padrão SENAI
@@ -21385,6 +21430,20 @@ Instruções do Sistema:
         elTitulo.textContent = `Entrevista Pedagógica: ${uc.nome} (${plano.nome})`;
       }
 
+      // 0. Popula Seletor de Turma Destino (Turmas já cadastradas pela Coordenação/Gestão + opção Criar Nova Turma)
+      const selTurma = document.getElementById('assistenteSelectTurmaDestino');
+      if (selTurma) {
+        const turmasLista = Object.values(appData.classes || {});
+        const turmaAtivaId = String(appData.activeClassId || '');
+        const qtdAlunosBase = (appData.students || []).length;
+        selTurma.innerHTML = turmasLista.map(c => {
+          const rotulo = `${c.nome || c.id} — ${c.uc || 'Sem UC'} (${c.chUC || '—'}) • ${qtdAlunosBase} alunos`;
+          return `<option value="${c.id}" ${String(c.id) === turmaAtivaId ? 'selected' : ''}>${escaparHtmlSaida(rotulo)}</option>`;
+        }).join('') + `<option value="__NOVA__">➕ Criar Nova Turma para esta UC (${escaparHtmlSaida(uc.nome)})</option>`;
+        assistenteMSEPState.turmaDestinoId = selTurma.value || turmaAtivaId;
+        assistenteAoMudarTurmaDestino();
+      }
+
       // 1. Carga Horária e Termo (com opção de ajuste manual pelo docente)
       const containerTermo = document.getElementById('assistenteOpcoesTermo');
       if (containerTermo) {
@@ -21451,6 +21510,147 @@ Instruções do Sistema:
           </label>
         `).join('');
       }
+
+      // 4. Tarefas Prontas de Sugestão (carrega automaticamente para esta UC)
+      assistenteMSEPState.tarefasSelecionadas = gerarSugestoesTarefasPorUC(uc, plano.nome);
+      assistenteRenderizarTarefasPasso3();
+    }
+
+    function assistenteAoMudarTurmaDestino() {
+      const sel = document.getElementById('assistenteSelectTurmaDestino');
+      const boxNova = document.getElementById('assistenteNovaTurmaBox');
+      const inpNova = document.getElementById('assistenteInputNovaTurmaNome');
+      if (!sel) return;
+      assistenteMSEPState.turmaDestinoId = sel.value;
+      const ehNova = sel.value === '__NOVA__';
+      if (boxNova) boxNova.classList.toggle('hidden', !ehNova);
+      if (ehNova && inpNova && !inpNova.value.trim()) {
+        const plano = CATALOGO_OFICIAL_SENAI[assistenteMSEPState.planoSelecionado];
+        const uc = plano?.ucs.find(u => u.id === assistenteMSEPState.ucSelecionadaId);
+        const sigla = String(uc?.nome || 'UC').split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 5);
+        inpNova.value = `${sigla}_${new Date().getFullYear()}_T1`;
+      }
+    }
+
+    function gerarSugestoesTarefasPorUC(uc, nomeCurso = '') {
+      const textoBase = `${uc?.nome || ''} ${nomeCurso || ''}`.toLowerCase();
+      const cores = [
+        { bg: 'bg-[#E30613]', text: 'text-white', hex: '#E30613' },
+        { bg: 'bg-[#004789]', text: 'text-white', hex: '#004789' },
+        { bg: 'bg-emerald-600', text: 'text-white', hex: '#059669' },
+        { bg: 'bg-amber-500', text: 'text-slate-950', hex: '#f59e0b' },
+        { bg: 'bg-cyan-600', text: 'text-white', hex: '#0891b2' },
+        { bg: 'bg-slate-700', text: 'text-white', hex: '#334155' }
+      ];
+
+      let lista = [];
+      if (/sistema|programa|web|front|back|banco de dados|dados|algorit|rede|iot|mobile|software|teste|requisito|ti\b/.test(textoBase)) {
+        lista = [
+          { id: 'T1', titulo: `Levantamento de Requisitos, Regras de Negócio e Arquitetura (${uc.nome})`, tipo: 'Formativa' },
+          { id: 'T2', titulo: `Prototipação / Modelagem Técnica (Wireframe, MER/DER ou Diagramas)`, tipo: 'Formativa' },
+          { id: 'T3', titulo: `Implementação Prática em Laboratório (Código-Fonte & Versionamento Git)`, tipo: 'Formativa' },
+          { id: 'T4', titulo: `Testes Funcionais, Depuração e Validação de Critérios Críticos`, tipo: 'Formativa' },
+          { id: 'T5', titulo: `Entrega Final Integradora, Documentação (README) e Apresentação Técnica`, tipo: 'Somativa' }
+        ];
+      } else if (/audio|áudio|video|vídeo|foto|design|multim|gamif|m[íi]dia/.test(textoBase)) {
+        lista = [
+          { id: 'T1', titulo: `Briefing Criativo, Roteiro e Planejamento de Produção (${uc.nome})`, tipo: 'Formativa' },
+          { id: 'T2', titulo: `Captação Prática em Estúdio / Oficina (Fotografia, Áudio ou Vídeo)`, tipo: 'Formativa' },
+          { id: 'T3', titulo: `Edição, Tratamento Visual/Sonoro e Sincronismo Técnico`, tipo: 'Formativa' },
+          { id: 'T4', titulo: `Revisão Técnica, Mixagem / Finalização e Padrões de Exportação`, tipo: 'Formativa' },
+          { id: 'T5', titulo: `Apresentação do Produto Final e Memorial Descritivo no Portfólio`, tipo: 'Somativa' }
+        ];
+      } else {
+        const cap1 = uc?.capacidadesTecnicas?.[0] || `Diagnóstico e planejamento técnico em ${uc?.nome || 'UC'}`;
+        const cap2 = uc?.capacidadesTecnicas?.[1] || `Execução prática em oficina/laboratório conforme normas`;
+        lista = [
+          { id: 'T1', titulo: `Planejamento, Leitura Técnica e Preparação de Recursos (${uc?.nome || 'UC'})`, tipo: 'Formativa' },
+          { id: 'T2', titulo: `Prática Guiada 1: ${cap1.slice(0, 75)}`, tipo: 'Formativa' },
+          { id: 'T3', titulo: `Prática Guiada 2: ${cap2.slice(0, 75)}`, tipo: 'Formativa' },
+          { id: 'T4', titulo: `Verificação de Qualidade, Segurança (NRs) e Correção de Falhas`, tipo: 'Formativa' },
+          { id: 'T5', titulo: `Entrega Somativa Final e Validação de Competências MSEP`, tipo: 'Somativa' }
+        ];
+      }
+
+      return lista.map((t, i) => ({
+        ...t,
+        ...cores[i % cores.length],
+        marcada: true
+      }));
+    }
+
+    function assistenteRecarregarSugestoesTarefas() {
+      const plano = CATALOGO_OFICIAL_SENAI[assistenteMSEPState.planoSelecionado];
+      const uc = plano?.ucs.find(u => u.id === assistenteMSEPState.ucSelecionadaId);
+      if (!uc) return;
+      assistenteMSEPState.tarefasSelecionadas = gerarSugestoesTarefasPorUC(uc, plano.nome);
+      assistenteRenderizarTarefasPasso3();
+    }
+
+    function assistenteRenderizarTarefasPasso3() {
+      const box = document.getElementById('assistenteOpcoesTarefasSugeridas');
+      if (!box) return;
+      const lista = Array.isArray(assistenteMSEPState.tarefasSelecionadas) ? assistenteMSEPState.tarefasSelecionadas : [];
+      if (lista.length === 0) {
+        box.innerHTML = `<div class="text-xs text-slate-400 italic py-2">Nenhuma tarefa listada. Clique em <strong>+ Inserir Tarefa</strong> ou em <strong>Sugestões Prontas</strong>.</div>`;
+        return;
+      }
+      box.innerHTML = lista.map((t, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl border ${t.marcada ? 'border-[#004789]/35 bg-[#EBF3FA]/40' : 'border-slate-200 bg-slate-50 opacity-65'}">
+          <input type="checkbox" ${t.marcada ? 'checked' : ''} onchange="assistenteMSEPState.tarefasSelecionadas[${idx}].marcada = this.checked; assistenteRenderizarTarefasPasso3();" class="w-4 h-4 accent-[#004789] cursor-pointer flex-shrink-0">
+          <span class="px-2 py-0.5 rounded-md font-mono font-black text-[10px] ${t.bg} ${t.text} flex-shrink-0">${escaparHtmlSaida(t.id)}</span>
+          <input type="text" value="${escaparHtmlSaida(t.titulo)}" oninput="assistenteMSEPState.tarefasSelecionadas[${idx}].titulo = this.value" class="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800">
+          <span class="hidden sm:inline-block text-[9px] font-extrabold uppercase px-2 py-0.5 rounded ${t.tipo === 'Somativa' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-[#002F5F]'} flex-shrink-0">${escaparHtmlSaida(t.tipo || 'Formativa')}</span>
+          <button type="button" onclick="assistenteRemoverTarefaPasso3(${idx})" class="text-slate-400 hover:text-rose-600 px-1 text-sm font-bold cursor-pointer" title="Remover tarefa">×</button>
+        </div>
+      `).join('');
+    }
+
+    function assistenteAdicionarTarefaPasso3() {
+      const lista = Array.isArray(assistenteMSEPState.tarefasSelecionadas) ? assistenteMSEPState.tarefasSelecionadas : (assistenteMSEPState.tarefasSelecionadas = []);
+      const num = lista.length + 1;
+      const titulo = prompt(`Título da nova tarefa (T${num}):`, `Atividade Prática ${num}`);
+      if (!titulo || !titulo.trim()) return;
+      const pal = CORES_PALETA_TAREFAS[lista.length % CORES_PALETA_TAREFAS.length];
+      lista.push({
+        id: `T${num}`,
+        titulo: titulo.trim(),
+        tipo: 'Formativa',
+        bg: pal.bg,
+        text: pal.text,
+        hex: pal.hex,
+        marcada: true
+      });
+      assistenteRenderizarTarefasPasso3();
+    }
+
+    function assistenteRemoverTarefaPasso3(idx) {
+      if (!Array.isArray(assistenteMSEPState.tarefasSelecionadas)) return;
+      assistenteMSEPState.tarefasSelecionadas.splice(idx, 1);
+      assistenteRenderizarTarefasPasso3();
+    }
+
+    function aplicarSugestoesTarefasNaTurmaAtiva() {
+      const cls = getActiveClass();
+      if (!cls) return;
+      const sugestoes = gerarSugestoesTarefasPorUC({ nome: cls.uc, capacidadesTecnicas: cls.capacidadesTecnicas || [] }, cls.curso || '');
+      if (!confirm(`Carregar ${sugestoes.length} tarefas prontas sugeridas para "${cls.uc}" (T1 a T${sugestoes.length})? Você poderá editar qualquer título depois.`)) return;
+      cls.tarefasFormativas = sugestoes.map(t => ({ id: t.id, bg: t.bg, text: t.text, hex: t.hex, titulo: `${t.id}: ${t.titulo}` }));
+      if (!cls.tarefasConfig) cls.tarefasConfig = {};
+      sugestoes.forEach(t => {
+        cls.tarefasConfig[t.id] = {
+          ...(cls.tarefasConfig[t.id] || {}),
+          titulo: `${t.id} — ${t.titulo}`,
+          tipo: t.tipo || 'Formativa',
+          contexto: `Atividade prática da UC ${cls.uc} (${cls.curso || 'SENAI'}).`
+        };
+      });
+      saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
+      renderListaTarefasGerenciador();
+      renderMatrizOficialItemC();
+      renderItemCOficialPlano();
+      alert(`✅ ${sugestoes.length} tarefas prontas aplicadas na turma "${cls.uc}"!`);
     }
 
     async function assistenteGerarPlanoMSEP() {
@@ -21535,12 +21735,20 @@ Instruções do Sistema:
         };
       }
 
+      const tarefasAtivas = (Array.isArray(assistenteMSEPState.tarefasSelecionadas) ? assistenteMSEPState.tarefasSelecionadas : [])
+        .filter(t => t.marcada && t.titulo && t.titulo.trim());
+      const turmaDestinoId = document.getElementById('assistenteSelectTurmaDestino')?.value || assistenteMSEPState.turmaDestinoId || appData.activeClassId;
+      const novaTurmaNome = (document.getElementById('assistenteInputNovaTurmaNome')?.value || '').trim();
+
       assistenteMSEPState.resultadoPlanoGerado = {
         curso: plano.nome,
         ucNome: (uc.id === 'audiovideo' && chTotal.includes('150')) ? 'Projetos de Áudio e Vídeo 1' : uc.nome,
         modulo: uc.modulo,
         chTotal: chTotal,
         docente: currentUser.name || 'Prof. Heber Roberto Ferreira',
+        turmaDestinoId,
+        novaTurmaNome,
+        tarefasProntas: tarefasAtivas,
         capacidadesTecnicas: uc.capacidadesTecnicas,
         capacidadesSociais: uc.capacidadesSociais,
         conhecimentos: uc.conhecimentos,
@@ -21574,9 +21782,19 @@ Instruções do Sistema:
               ${res.capacidadesTecnicas.length} Capacidades Técnicas • ${res.capacidadesSociais.length} Socioemocionais
             </span>
           </div>
-          <div class="text-[11px] text-slate-600">
-            <strong>Docente Responsável:</strong> ${res.docente} | <strong>Módulo:</strong> ${res.modulo}
+          <div class="text-[11px] text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+            <span><strong>Docente Responsável:</strong> ${escaparHtmlSaida(res.docente)}</span>
+            <span><strong>Módulo:</strong> ${escaparHtmlSaida(res.modulo)}</span>
+            <span><strong>Turma Destino:</strong> ${res.turmaDestinoId === '__NOVA__' ? `➕ Nova Turma (${escaparHtmlSaida(res.novaTurmaNome || 'Automática')})` : escaparHtmlSaida(appData.classes?.[res.turmaDestinoId]?.nome || res.turmaDestinoId || 'Turma Ativa')}</span>
           </div>
+          ${Array.isArray(res.tarefasProntas) && res.tarefasProntas.length > 0 ? `
+            <div class="pt-2 border-t border-slate-100">
+              <span class="text-[10px] font-extrabold uppercase text-[#004789] block mb-1.5">Tarefas Práticas que serão criadas na Matriz (${res.tarefasProntas.length}):</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${res.tarefasProntas.map(t => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-800"><span class="px-1.5 py-0.2 rounded font-mono font-black text-[9px] ${t.bg} ${t.text}">${escaparHtmlSaida(t.id)}</span>${escaparHtmlSaida(t.titulo)}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
         </div>
 
         ${res.situacoesAprendizagem.map((sa, idx) => `
@@ -21620,7 +21838,32 @@ Instruções do Sistema:
       const res = assistenteMSEPState.resultadoPlanoGerado;
       if (!res) return;
 
-      const cls = getActiveClass();
+      let cls = null;
+      if (res.turmaDestinoId === '__NOVA__') {
+        const baseId = (res.novaTurmaNome || `TURMA_${Date.now()}`).toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_|_$/g, '') || `turma_${Date.now()}`;
+        const novaId = appData.classes[baseId] ? `${baseId}_${Date.now().toString().slice(-3)}` : baseId;
+        const baseCls = getActiveClass() || {};
+        appData.classes[novaId] = {
+          ...JSON.parse(JSON.stringify(baseCls)),
+          id: novaId,
+          nome: res.novaTurmaNome || novaId.toUpperCase(),
+          curso: res.curso,
+          uc: res.ucNome,
+          modulo: res.modulo,
+          chUC: res.chTotal,
+          chPlano: res.chTotal,
+          projetos: [],
+          tarefasFormativas: [],
+          tarefasConfig: {}
+        };
+        appData.activeClassId = novaId;
+        cls = appData.classes[novaId];
+      } else {
+        if (res.turmaDestinoId && appData.classes && appData.classes[res.turmaDestinoId]) {
+          appData.activeClassId = res.turmaDestinoId;
+        }
+        cls = getActiveClass();
+      }
       if (!cls) return;
 
       // 1. Atualiza cabeçalho oficial da turma
@@ -21662,17 +21905,39 @@ Instruções do Sistema:
         }))
       }));
 
-      // 4. Salva no banco de dados e localStorage
+      // 4. Aplica as Tarefas Prontas/Personalizadas (T1, T2, T3...) na Matriz da Turma
+      if (Array.isArray(res.tarefasProntas) && res.tarefasProntas.length > 0) {
+        cls.tarefasFormativas = res.tarefasProntas.map(t => ({
+          id: t.id,
+          bg: t.bg || 'bg-[#004789]',
+          text: t.text || 'text-white',
+          hex: t.hex || '#004789',
+          titulo: `${t.id}: ${t.titulo}`
+        }));
+        if (!cls.tarefasConfig) cls.tarefasConfig = {};
+        res.tarefasProntas.forEach(t => {
+          cls.tarefasConfig[t.id] = {
+            ...(cls.tarefasConfig[t.id] || {}),
+            titulo: `${t.id} — ${t.titulo}`,
+            tipo: t.tipo || 'Formativa',
+            contexto: `Atividade prática da UC ${cls.uc} (${cls.curso}).`
+          };
+        });
+      }
+
+      // 5. Salva no banco de dados e localStorage
       saveStateToStorage();
+      if (typeof syncAppStateToCloud === 'function') syncAppStateToCloud();
       populateClassSelector();
       atualizarSeletoresSituacaoAprendizagemUI();
       renderActiveTab();
       fecharAssistentePlanoCursoMSEP();
 
-      // 5. Redireciona para a aba do Plano de Ensino
+      // 6. Redireciona para a aba do Plano de Ensino
       switchTab('planoEnsino');
 
-      alert(`🎉 PLANO DE ENSINO MSEP APLICADO COM SUCESSO!\n\n• Curso: ${cls.curso}\n• Unidade Curricular: ${cls.uc} (${cls.chUC})\n• Situações de Aprendizagem: ${cls.projetos.length} SAs vinculadas à Matriz!\n• ${cls.capacidadesTecnicas.length} Capacidades Técnicas e ${cls.capacidadesSociais.length} Socioemocionais integradas.\n\nVocê já pode visualizar o documento oficial e gerar as Atividades Práticas ou Cronograma!`);
+      const qtdTarefas = Array.isArray(res.tarefasProntas) ? res.tarefasProntas.length : 0;
+      alert(`🎉 PLANO DE ENSINO MSEP APLICADO COM SUCESSO!\n\n• Turma: ${cls.nome || cls.id}\n• Curso: ${cls.curso}\n• Unidade Curricular: ${cls.uc} (${cls.chUC})\n• Tarefas Práticas vinculadas: ${qtdTarefas} tarefa(s) prontas na Matriz!\n• Situações de Aprendizagem: ${cls.projetos.length} SAs vinculadas.`);
     }
 
     // Construtor padronizado de UC extraída de qualquer PDF de Plano de Curso SENAI
