@@ -434,7 +434,7 @@ const server = http.createServer(async (req, res) => {
         databaseEngine: db.getEngine(),
         timestamp: new Date().toISOString(),
         uptime: Math.floor(process.uptime()),
-        version: '2.0.0-senai-mysql'
+        version: '2.5.0-senai-mysql'
       }));
       return;
     }
